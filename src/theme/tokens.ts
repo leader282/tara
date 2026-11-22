@@ -80,6 +80,13 @@ export const motion = {
   fast: 140,
   normal: 220,
   slow: 320,
+  stagger: 60,
+} as const;
+
+export const springs = {
+  gentle: { damping: 18, stiffness: 180, mass: 1 },
+  bouncy: { damping: 11, stiffness: 220, mass: 0.9 },
+  snappy: { damping: 22, stiffness: 340, mass: 0.8 },
 } as const;
 
 export const tokens = {
@@ -90,6 +97,7 @@ export const tokens = {
   radii,
   shadows,
   motion,
+  springs,
 } as const;
 
 export type AppTokens = typeof tokens;

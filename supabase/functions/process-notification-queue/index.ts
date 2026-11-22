@@ -41,6 +41,7 @@ interface NotificationPreferencesRow {
   rituals_enabled: boolean;
   capsules_enabled: boolean;
   countdown_enabled: boolean;
+  games_enabled: boolean;
 }
 
 interface PushTokenRow {
@@ -113,6 +114,10 @@ function allowsNotificationType(
       return preferences.capsules_enabled;
     case "countdown_reminder":
       return preferences.countdown_enabled;
+    case "game_invite":
+    case "game_turn":
+    case "game_result":
+      return preferences.games_enabled;
     default:
       return false;
   }
@@ -143,7 +148,7 @@ async function loadNotificationPreferences(
 ): Promise<NotificationPreferencesRow | null> {
   const { data, error } = await supabase
     .from("notification_preferences")
-    .select("presence_enabled,rituals_enabled,capsules_enabled,countdown_enabled")
+    .select("presence_enabled,rituals_enabled,capsules_enabled,countdown_enabled,games_enabled")
     .eq("user_id", userId)
     .maybeSingle<NotificationPreferencesRow>();
 

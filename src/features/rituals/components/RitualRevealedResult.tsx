@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
+import { Entrance } from "@/components/motion";
 import { AppText, Avatar } from "@/components/ui";
 import { MediaGallery } from "@/features/media/components/MediaGallery";
 import type { RitualCompletion } from "@/features/rituals/types";
@@ -83,13 +84,17 @@ export function RitualRevealedResult({
         <AppText variant="subtitle">Both answers are revealed</AppText>
       </View>
 
-      <AnswerBubble
-        completion={partnerCompletion}
-        isMine={false}
-        mediaLabel={`${partnerDisplayName} ritual`}
-        name={partnerDisplayName}
-      />
-      <AnswerBubble completion={myCompletion} isMine mediaLabel="Your ritual" name="You" />
+      <Entrance index={1}>
+        <AnswerBubble
+          completion={partnerCompletion}
+          isMine={false}
+          mediaLabel={`${partnerDisplayName} ritual`}
+          name={partnerDisplayName}
+        />
+      </Entrance>
+      <Entrance index={2}>
+        <AnswerBubble completion={myCompletion} isMine mediaLabel="Your ritual" name="You" />
+      </Entrance>
 
       {completedLabel ? (
         <AppText color="textTertiary" variant="caption">

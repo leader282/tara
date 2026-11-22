@@ -9,6 +9,7 @@ import { PRESENCE_PULSE_OPTIONS } from "@/features/presence/constants";
 import { usePresenceRealtime } from "@/features/presence/hooks/usePresenceRealtime";
 import { claimPulseAnnouncement } from "@/features/presence/services/pulseAnnouncements";
 import type { RecentPresencePulse } from "@/features/presence/types";
+import { heartbeatHaptic } from "@/lib/haptics/haptics";
 
 export function PartnerPresenceAlerts() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export function PartnerPresenceAlerts() {
       }
 
       const option = PRESENCE_PULSE_OPTIONS[pulse.type];
+      heartbeatHaptic();
       toast.show({
         tone: "love",
         emoji: option.emoji,

@@ -30,6 +30,20 @@ describe("notification route mapping", () => {
     expect(route).toBe(`/(couple)/capsules/${CAPSULE_ID}`);
   });
 
+  it("routes game notifications to the round they're about", () => {
+    expect(
+      resolveNotificationRouteFromData({
+        type: "game_turn",
+        game_session_id: CAPSULE_ID,
+        game_type: "tic_tac_toe",
+      })
+    ).toBe(`/(couple)/play/${CAPSULE_ID}`);
+    expect(resolveNotificationRouteFromData({ type: "game_result" })).toBe("/(couple)/play");
+    expect(resolveNotificationRouteFromData({ type: "game_invite", game_type: "tap_together" })).toBe(
+      "/(couple)/play/tap-together"
+    );
+  });
+
   it("routes capsule notifications to capsule list when id is absent", () => {
     const route = resolveNotificationRouteFromData({
       type: "capsule_unlocked",

@@ -1,0 +1,34 @@
+appId: com.leader282.tara
+---
+# From the Play tab: open the waiting doodle, miss once, then guess WORD.
+- extendedWaitUntil:
+    visible:
+      id: "play-your-turn"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "game-tile-doodle_guess"
+    direction: DOWN
+- tapOn:
+    id: "game-tile-doodle_guess"
+- extendedWaitUntil:
+    visible:
+      id: "doodle-replay"
+    timeout: 20000
+- assertVisible: "3 tries left"
+- tapOn:
+    id: "doodle-guess-input"
+- inputText: "zebra"
+- tapOn:
+    id: "doodle-guess-submit"
+- extendedWaitUntil:
+    visible: "2 tries left"
+    timeout: 20000
+- tapOn:
+    id: "doodle-guess-input"
+- inputText: ${WORD}
+- tapOn:
+    id: "doodle-guess-submit"
+- extendedWaitUntil:
+    visible: "You guessed it!"
+    timeout: 20000

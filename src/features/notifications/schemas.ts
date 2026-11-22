@@ -65,6 +65,7 @@ export const notificationPreferencesSchema = z.object({
   rituals_enabled: z.boolean(),
   capsules_enabled: z.boolean(),
   countdown_enabled: z.boolean(),
+  games_enabled: z.boolean().default(true),
   quiet_hours_enabled: z.boolean(),
   created_at: z.string().min(1),
   updated_at: z.string().min(1),
@@ -76,6 +77,7 @@ export const upsertNotificationPreferencesInputSchema = z.object({
   ritualsEnabled: optionalBooleanSchema,
   capsulesEnabled: optionalBooleanSchema,
   countdownEnabled: optionalBooleanSchema,
+  gamesEnabled: optionalBooleanSchema,
   quietHoursEnabled: optionalBooleanSchema,
 });
 
@@ -86,5 +88,7 @@ export const notificationTapPayloadSchema = z
     capsuleId: z.string().uuid().optional(),
     couple_ritual_id: z.string().uuid().optional(),
     presence_event_id: z.string().uuid().optional(),
+    game_session_id: z.string().uuid().optional(),
+    game_type: z.string().trim().min(1).optional(),
   })
   .strict();

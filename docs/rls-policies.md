@@ -324,6 +324,42 @@ Notes:
 - Recipient preferences, quiet hours, and pauses always win over sender intent.
 - Preferences must not become partner-visible pressure signals.
 
+### `game_sessions` (1.3.0)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | Active couple members can read their couple's rounds and matches (`private.is_active_couple_member(couple_id)`). |
+| `INSERT` / `UPDATE` / `DELETE` | No direct writes. Rounds start, change, and end only through the game RPCs. |
+
+Notes:
+
+- `state` holds only what both partners may see: questions, boards, scores, doodle strokes, the blanks of a doodle's word, and guesses. Hidden answers never go here before the round is finished.
+- The table is in the Realtime publication; Realtime checks the select policy for each subscriber.
+
+### `game_answers` (1.3.0)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | A user can always read their own answer. The partner's answer is readable only once the session is `finished` (`private.game_answers_are_revealed`), never while it's active or after it was ended early (`cancelled`). |
+| `INSERT` / `UPDATE` / `DELETE` | No direct writes. Only `submit_game_answer` and `start_doodle_round` write answers. |
+
+Notes:
+
+- This holds This or That picks, Guess my answer answers and guesses, and the secret word behind a doodle.
+- Answers aren't published to Realtime; the finished session row tells the partner's app to fetch them.
+
+### `realtime.messages` (Tap together, 1.3.0)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | Receive broadcasts and presence on a private channel only if its topic is `tap-together:<couple id>` and the user is an active member of that couple (`private.can_use_couple_channel`). |
+| `INSERT` | Send broadcasts and presence under the same rule. |
+
+Notes:
+
+- Touch positions and presence on this channel are ephemeral; nothing is stored except an optional `tap_together` timeline moment written by `record_tap_together`.
+- Presence on this channel is visible only while both partners have the Tap together screen open, which the screen says plainly. It is not a general "online" signal.
+
 ## 6. RPC workflows and required checks
 
 ### `create_couple_with_invite`
@@ -423,6 +459,7 @@ Realtime is a UX accelerator, not an authorization layer.
 - Reconnect handling should re-query authoritative tables instead of trusting missed or cached Realtime events.
 - Presence events are intentional product events, not ambient online status.
 - Channels, topics, or filters should not reveal private couple ids to users who are not active members.
+- Tap together uses a private channel (`config: { private: true }`); `realtime.messages` policies admit only the couple's two active members.
 
 ## 9. Notification privacy expectations
 

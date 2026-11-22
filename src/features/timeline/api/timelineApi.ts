@@ -77,6 +77,8 @@ const TIMELINE_TITLES: Record<TimelineDisplayItemType, string> = {
   capsule_opened: "Memory capsule opened",
   countdown_updated: "Reunion plans updated",
   parallel_moment_completed: "Parallel moment completed",
+  game_finished: "Played a game",
+  tap_together: "Held on together",
   unknown: "Shared moment",
 };
 

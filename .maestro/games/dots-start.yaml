@@ -1,0 +1,17 @@
+appId: com.leader282.tara
+---
+# From the Play tab: start dots and boxes and draw the top-left line.
+- scrollUntilVisible:
+    element:
+      id: "game-tile-dots_and_boxes"
+    direction: DOWN
+- tapOn:
+    id: "game-tile-dots_and_boxes"
+- extendedWaitUntil:
+    visible: "Your turn"
+    timeout: 20000
+- tapOn:
+    id: "dots-h-0"
+- extendedWaitUntil:
+    visible: ".*'s turn, whenever they're ready"
+    timeout: 20000

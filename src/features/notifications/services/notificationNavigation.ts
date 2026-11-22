@@ -53,6 +53,16 @@ export function resolveNotificationRouteFromData(data: unknown): NotificationRou
     }
     case "countdown_reminder":
       return "/(couple)";
+    case "game_invite":
+    case "game_turn":
+    case "game_result": {
+      if (payload.game_type === "tap_together") {
+        return "/(couple)/play/tap-together";
+      }
+
+      const gameSessionId = toUuidOrNull(payload.game_session_id);
+      return gameSessionId ? `/(couple)/play/${gameSessionId}` : "/(couple)/play";
+    }
     default:
       return null;
   }

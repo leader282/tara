@@ -1,22 +1,20 @@
-import { StyleSheet, View } from "react-native";
-
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useToast } from "@/components/feedback/ToastProvider";
 import { useGoBack } from "@/components/navigation/useGoBack";
-import { Card, EmptyState, ErrorState, LoadingState, Screen } from "@/components/ui";
+import { EmptyState, ErrorState, LoadingState, Screen } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
 import { RitualLockedState } from "@/features/rituals/components/RitualLockedState";
 import { RitualPromptCard } from "@/features/rituals/components/RitualPromptCard";
 import { RitualResponseForm } from "@/features/rituals/components/RitualResponseForm";
 import { RitualRevealedResult } from "@/features/rituals/components/RitualRevealedResult";
+import { RitualRevealFlip } from "@/features/rituals/components/RitualRevealFlip";
 import { getRitualSavedToast } from "@/features/rituals/feedback";
 import { useCompleteRitual } from "@/features/rituals/hooks/useCompleteRitual";
 import { useRitualDetail } from "@/features/rituals/hooks/useRitualDetail";
 import { queryKeys } from "@/lib/query/queryKeys";
-import { spacing } from "@/theme/tokens";
 
 export function RitualDetailScreen() {
   const router = useRouter();
@@ -183,37 +181,29 @@ export function RitualDetailScreen() {
         template={detail.template}
       />
 
-      <Card>
-        <View style={styles.stateSection}>
-          {!detail.revealState.hasCompleted ? (
+      <RitualRevealFlip
+        isRevealed={detail.revealState.isRevealed}
+        revealed={
+          <RitualRevealedResult
+            completedAt={detail.coupleRitual.updated_at}
+            myCompletion={detail.myCompletion}
+            partnerCompletion={detail.partnerCompletion}
+            partnerDisplayName={partnerDisplayName}
+          />
+        }
+        unrevealed={
+          !detail.revealState.hasCompleted ? (
             <RitualResponseForm
               inputType={detail.template.input_type}
               isSubmitting={completeRitualMutation.isPending}
               onSubmit={handleSubmitResponse}
               submitError={completeRitualMutation.friendlyError}
             />
-          ) : null}
-
-          {detail.revealState.hasCompleted && !detail.revealState.isRevealed ? (
+          ) : (
             <RitualLockedState partnerDisplayName={partnerDisplayName} />
-          ) : null}
-
-          {detail.revealState.isRevealed ? (
-            <RitualRevealedResult
-              completedAt={detail.coupleRitual.updated_at}
-              myCompletion={detail.myCompletion}
-              partnerCompletion={detail.partnerCompletion}
-              partnerDisplayName={partnerDisplayName}
-            />
-          ) : null}
-        </View>
-      </Card>
+          )
+        }
+      />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  stateSection: {
-    gap: spacing.md,
-  },
-});

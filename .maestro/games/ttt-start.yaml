@@ -1,0 +1,18 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play, start tic-tac-toe, and take the first spot.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000
+- tapOn:
+    id: "game-tile-tic_tac_toe"
+- extendedWaitUntil:
+    visible: "Your turn"
+    timeout: 20000
+- tapOn:
+    id: "ttt-cell-0"
+- extendedWaitUntil:
+    visible: ".*'s turn, whenever they're ready"
+    timeout: 20000

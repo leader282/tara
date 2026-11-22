@@ -65,6 +65,18 @@ Use this checklist for internal QA on real devices. Complete with at least two u
 - [ ] Timeline item taps navigate to expected destination screens.
 - [ ] No private locked capsule note text appears in timeline cards.
 
+## 8b) Play (two phones, both signed in to the same couple)
+
+- [ ] This or That: A plays a round; B gets a "played This or That" notification (if the app is closed) and sees "Your turn" on Play; A's picks stay hidden from B until B plays; both see the cards flip to reveal matches.
+- [ ] Guess my answer: both play; each card flips to show answers and whether each guess was right.
+- [ ] Doodle and guess: A picks a word and draws; B sees the drawing replay and the blanks, never the word; a wrong guess shakes, a right one (plural forgiven) celebrates; the word shows for both once it ends.
+- [ ] Tic-tac-toe and dots and boxes: moves appear on the other phone within a second or two; out-of-turn taps do nothing; closing a box gives another line; winning lines and results show on both phones; Rematch starts a new game.
+- [ ] Tap together: presence shows "is here" only while both have the screen open; each sees the other's touch; holding together for 3 seconds blooms with a heartbeat haptic; a "Held on together" moment lands on the timeline.
+- [ ] Tap together invite: notifies the partner; during the partner's quiet hours it says so and sends nothing.
+- [ ] Ending a round early from the header keeps the other partner's hidden answers hidden.
+- [ ] Turning off Games in notification settings stops game notifications.
+- [ ] With the system's Reduce Motion on, bursts and loops don't play and everything still works.
+
 ## 9) Media upload/access
 
 - [ ] Photo picker flow works on both iOS and Android physical devices.

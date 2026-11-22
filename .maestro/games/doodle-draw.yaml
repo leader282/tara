@@ -1,0 +1,40 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play, pick the first word, draw three strokes, and send.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "game-tile-doodle_guess"
+    direction: DOWN
+- tapOn:
+    id: "game-tile-doodle_guess"
+- extendedWaitUntil:
+    visible: "Pick a word"
+    timeout: 20000
+- tapOn:
+    id: "doodle-word-0"
+- extendedWaitUntil:
+    visible:
+      id: "doodle-canvas"
+    timeout: 10000
+- swipe:
+    start: 25%, 35%
+    end: 75%, 35%
+    duration: 800
+- swipe:
+    start: 25%, 35%
+    end: 50%, 55%
+    duration: 800
+- swipe:
+    start: 75%, 35%
+    end: 50%, 55%
+    duration: 800
+- tapOn:
+    id: "doodle-send"
+- extendedWaitUntil:
+    visible: "Waiting for .* to guess"
+    timeout: 20000

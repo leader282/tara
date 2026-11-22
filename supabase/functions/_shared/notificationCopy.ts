@@ -31,9 +31,28 @@ const FALLBACK_COPY_BY_TYPE: Record<string, { title: string; body: string }> = {
     title: "🔔 Notification test",
     body: "This is a Tara notification test.",
   },
+  game_invite: {
+    title: "🎲 Your partner wants to play",
+    body: "Open Play in Tara whenever you're ready.",
+  },
+  game_turn: {
+    title: "🎲 It's your turn",
+    body: "Your partner played. Take your turn whenever you like.",
+  },
+  game_result: {
+    title: "✨ Your game is finished",
+    body: "See how it went in Play.",
+  },
 };
 
-const PARTNER_INITIATED_TYPES = new Set(["presence_pulse", "ritual_ready", "capsule_unlocked"]);
+const PARTNER_INITIATED_TYPES = new Set([
+  "presence_pulse",
+  "ritual_ready",
+  "capsule_unlocked",
+  "game_invite",
+  "game_turn",
+  "game_result",
+]);
 
 function fallbackCopyForType(notificationType: string): { title: string; body: string } {
   return FALLBACK_COPY_BY_TYPE[notificationType] ?? {

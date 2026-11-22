@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { AppText, Icon, type IconName } from "@/components/ui";
+import { GAME_DETAILS } from "@/features/games/constants";
 import { PRESENCE_PULSE_OPTIONS } from "@/features/presence/constants";
 import type { TimelineDisplayItem } from "@/features/timeline/types";
 import { colors, radii, type ColorName } from "@/theme/tokens";
@@ -19,10 +20,25 @@ const ICON_BY_TYPE: Record<
   capsule_opened: { icon: "mail-open-outline", color: "success", background: colors.successSoft },
   countdown_updated: { icon: "airplane-outline", color: "info", background: colors.infoSoft },
   parallel_moment_completed: { icon: "people-outline", color: "info", background: colors.infoSoft },
+  game_finished: { icon: "game-controller-outline", color: "primaryStrong", background: colors.primarySoft },
+  tap_together: { icon: "hand-left-outline", color: "primaryStrong", background: colors.primarySoft },
   unknown: { icon: "ellipse-outline", color: "textSecondary", background: colors.surfaceMuted },
 };
 
 function getPulseEmoji(item: TimelineDisplayItem): { emoji: string; tint: string } | null {
+  if (item.payload.type === "tap_together") {
+    return { emoji: GAME_DETAILS.tap_together.emoji, tint: GAME_DETAILS.tap_together.tint };
+  }
+
+  if (item.payload.type === "game_finished") {
+    const gameType = item.payload.value.game_type;
+    if (!gameType || !(gameType in GAME_DETAILS)) {
+      return null;
+    }
+    const details = GAME_DETAILS[gameType as keyof typeof GAME_DETAILS];
+    return { emoji: details.emoji, tint: details.tint };
+  }
+
   if (item.payload.type !== "presence_sent") {
     return null;
   }

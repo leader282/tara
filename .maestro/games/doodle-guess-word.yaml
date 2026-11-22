@@ -1,0 +1,11 @@
+appId: com.leader282.tara
+---
+# On an open doodle: guesses WORD and expects to get it.
+- tapOn:
+    id: "doodle-guess-input"
+- inputText: ${WORD}
+- tapOn:
+    id: "doodle-guess-submit"
+- extendedWaitUntil:
+    visible: "You guessed it!"
+    timeout: 20000

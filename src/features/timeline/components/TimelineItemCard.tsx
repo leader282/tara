@@ -7,6 +7,7 @@ import {
   getTimelineAccessibilityLabel,
   getTimelineDetailLines,
   getTimelineTitle,
+  type TimelinePersonName,
 } from "@/features/timeline/details";
 import type { TimelineDisplayItem } from "@/features/timeline/types";
 import { colors, radii, spacing } from "@/theme/tokens";
@@ -17,13 +18,21 @@ type TimelineItemCardProps = {
   item: TimelineDisplayItem;
   // "You" or the partner's name, for moments one of you sent.
   actorName?: string | null;
+  // The same, for anyone a moment mentions, like who won a game.
+  getPersonName?: TimelinePersonName;
   isFirst?: boolean;
   isLast?: boolean;
 };
 
-export function TimelineItemCard({ item, actorName = null, isFirst = false, isLast = false }: TimelineItemCardProps) {
+export function TimelineItemCard({
+  item,
+  actorName = null,
+  getPersonName,
+  isFirst = false,
+  isLast = false,
+}: TimelineItemCardProps) {
   const title = getTimelineTitle(item, actorName);
-  const lines = getTimelineDetailLines(item);
+  const lines = getTimelineDetailLines(item, getPersonName);
   const lineStyle =
     isFirst && isLast
       ? null

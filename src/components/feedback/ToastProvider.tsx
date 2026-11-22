@@ -20,6 +20,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { EmojiBurst } from "@/components/motion/EmojiBurst";
 import { AppText } from "@/components/ui/AppText";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { colors, gradients, layout, radii, shadows, spacing, type ColorName } from "@/theme/tokens";
@@ -77,6 +78,7 @@ type ToastCardProps = {
 function ToastCard({ toast, translateY, opacity, badgeScale, topInset, onDismiss }: ToastCardProps) {
   const isLove = toast.tone === "love";
   const toneStyle = toast.tone !== "love" ? toneStyles[toast.tone ?? "success"] : null;
+  const burstEmojis = useMemo(() => [toast.emoji ?? "💗", "💗", "✨"], [toast.emoji]);
 
   const [panResponder] = useState(() =>
     PanResponder.create({
@@ -131,6 +133,9 @@ function ToastCard({ toast, translateY, opacity, badgeScale, topInset, onDismiss
               size={22}
             />
           )}
+          {isLove ? (
+            <EmojiBurst count={8} distance={56} emojis={burstEmojis} spread="around" trigger={toast.key} />
+          ) : null}
         </Animated.View>
         <View style={styles.copy}>
           <AppText

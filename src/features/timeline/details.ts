@@ -1,7 +1,8 @@
 import type { IconName } from "@/components/ui";
+import { GAME_DETAILS } from "@/features/games/constants";
 import { PRESENCE_PULSE_OPTIONS } from "@/features/presence/constants";
 import { normalizeRitualCategory, RITUAL_CATEGORY_LABELS } from "@/features/rituals/constants";
-import type { TimelineDisplayItem } from "@/features/timeline/types";
+import type { GameFinishedPayload, TimelineDisplayItem } from "@/features/timeline/types";
 import { formatDateOnly, formatMeetupDateTime, formatTimelineDateTime } from "@/lib/dates/format";
 
 export type TimelineDetailLine = {
@@ -17,13 +18,81 @@ function getPulseLabel(pulseType: string | undefined): string {
   return "A gentle pulse";
 }
 
+function getGameName(gameType: string | undefined): string | null {
+  if (!gameType || !(gameType in GAME_DETAILS)) {
+    return null;
+  }
+
+  const { name } = GAME_DETAILS[gameType as keyof typeof GAME_DETAILS];
+  // The classics read better in lowercase mid-sentence.
+  return gameType === "tic_tac_toe" || gameType === "dots_and_boxes" ? name.toLowerCase() : name;
+}
+
 // Pulses are the one moment that goes from one partner to the other, so say who sent it.
 export function getTimelineTitle(item: TimelineDisplayItem, actorName: string | null): string {
+  if (item.payload.type === "game_finished") {
+    const gameName = getGameName(item.payload.value.game_type);
+    return gameName ? `Played ${gameName}` : item.title;
+  }
+
   return item.type === "presence_sent" && actorName ? `${actorName} sent a pulse` : item.title;
 }
 
+/** "You" or the partner's name for a user in the couple. */
+export type TimelinePersonName = (userId: string | null) => string | null;
+
+function getGameLines(payload: GameFinishedPayload, getPersonName: TimelinePersonName): TimelineDetailLine[] {
+  switch (payload.game_type) {
+    case "this_or_that":
+      return payload.matches !== undefined && payload.total !== undefined
+        ? [{ icon: "git-compare-outline", label: `Matched on ${payload.matches} of ${payload.total}.` }]
+        : [];
+    case "guess_my_answer":
+      return payload.correct_total !== undefined && payload.total !== undefined
+        ? [{ icon: "bulb-outline", label: `Guessed ${payload.correct_total} of ${payload.total} between you.` }]
+        : [];
+    case "doodle_guess": {
+      const lines: TimelineDetailLine[] = [];
+      const drawer = getPersonName(payload.drawer_id ?? null);
+      if (drawer) {
+        lines.push({ icon: "brush-outline", label: `Drawn by ${drawer}.` });
+      }
+      if (payload.word) {
+        lines.push({
+          icon: payload.guessed ? "checkmark-circle-outline" : "eye-outline",
+          label: payload.guessed ? `Guessed "${payload.word}".` : `The word was "${payload.word}".`,
+        });
+      }
+      return lines;
+    }
+    case "tic_tac_toe":
+    case "dots_and_boxes": {
+      const winner = payload.winner_user_id ? getPersonName(payload.winner_user_id) : null;
+      const lines: TimelineDetailLine[] = [
+        {
+          icon: "trophy-outline",
+          label: payload.winner_user_id ? `${winner ?? "Someone"} won.` : "It ended in a draw.",
+        },
+      ];
+      if (payload.scores && payload.players) {
+        const [first, second] = payload.players;
+        lines.push({
+          icon: "grid-outline",
+          label: `${getPersonName(first) ?? "One of you"} ${payload.scores[0]} · ${getPersonName(second) ?? "the other"} ${payload.scores[1]}`,
+        });
+      }
+      return lines;
+    }
+    default:
+      return [];
+  }
+}
+
 // The card's own time already says when it happened, so these lines never repeat it.
-export function getTimelineDetailLines(item: TimelineDisplayItem): TimelineDetailLine[] {
+export function getTimelineDetailLines(
+  item: TimelineDisplayItem,
+  getPersonName: TimelinePersonName = () => null
+): TimelineDetailLine[] {
   const { payload } = item;
 
   switch (payload.type) {
@@ -76,6 +145,14 @@ export function getTimelineDetailLines(item: TimelineDisplayItem): TimelineDetai
         lines.push({ icon: "location-outline", label: "Includes a place." });
       }
       return lines;
+    }
+    case "game_finished":
+      return getGameLines(payload.value, getPersonName);
+    case "tap_together": {
+      const seconds = payload.value.held_seconds;
+      return seconds
+        ? [{ icon: "hand-left-outline", label: `Held the screen for ${seconds} ${seconds === 1 ? "second" : "seconds"}, at the same time.` }]
+        : [];
     }
     default:
       return [{ icon: "shield-checkmark-outline", label: "This shared moment is saved safely." }];

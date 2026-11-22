@@ -1,3 +1,4 @@
+import { GAME_EMOJIS } from "@/features/games/constants";
 import { NOTIFICATION_TYPE_EMOJI, NOTIFICATION_TYPES } from "@/features/notifications/constants";
 import { resolveNotificationRouteFromData } from "@/features/notifications/services/notificationNavigation";
 import type { NotificationRoute, NotificationType } from "@/features/notifications/types";
@@ -22,6 +23,7 @@ const COPY_EMOJIS = Array.from(
   new Set([
     ...Object.values(PRESENCE_PULSE_OPTIONS).map((option) => option.emoji),
     ...Object.values(NOTIFICATION_TYPE_EMOJI),
+    ...GAME_EMOJIS,
   ])
 );
 

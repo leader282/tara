@@ -7,8 +7,10 @@ import {
   capsuleCreatedPayloadSchema,
   capsuleOpenedPayloadSchema,
   countdownUpdatedPayloadSchema,
+  gameFinishedPayloadSchema,
   presenceSentPayloadSchema,
   ritualCompletedPayloadSchema,
+  tapTogetherPayloadSchema,
   timelinePayloadObjectSchema,
   unknownPayloadSchema,
 } from "@/features/timeline/schemas";
@@ -150,6 +152,28 @@ export function parseTimelinePayload(rawType: string, payload: TimelineItemRow["
         type: rawType,
         value: unknownPayloadSchema.parse(safePayloadObject),
       };
+    case "game_finished": {
+      const parsedPayload = gameFinishedPayloadSchema.safeParse(safePayloadObject);
+      if (!parsedPayload.success) {
+        return toUnknownPayload();
+      }
+
+      return {
+        type: rawType,
+        value: parsedPayload.data,
+      };
+    }
+    case "tap_together": {
+      const parsedPayload = tapTogetherPayloadSchema.safeParse(safePayloadObject);
+      if (!parsedPayload.success) {
+        return toUnknownPayload();
+      }
+
+      return {
+        type: rawType,
+        value: parsedPayload.data,
+      };
+    }
     default:
       return toUnknownPayload();
   }

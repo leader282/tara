@@ -14,7 +14,7 @@ let nextChannelId = 0;
 const RESUME_REFRESH_AFTER_MS = 30_000;
 
 // Keeps everything both partners see in sync while the couple space is open: rituals, capsules,
-// the timeline, the partner's profile, and shared settings. Unpairing archives the couple before
+// games, the timeline, the partner's profile, and shared settings. Unpairing archives the couple before
 // this member can be told, so it arrives as an update to their own membership row.
 export function useCoupleLiveUpdates(coupleId: string | null | undefined): void {
   const { isAuthenticated, user } = useAuth();
@@ -45,6 +45,7 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
     const refreshCapsules = () =>
       refresh(queryKeys.capsules.all, queryKeys.timeline.all, queryKeys.couple.home(userId));
     const refreshTimeline = () => refresh(queryKeys.timeline.all);
+    const refreshGames = () => refresh(queryKeys.games.all, queryKeys.timeline.all);
     const refreshPartnerProfile = () => refresh(queryKeys.couple.home(userId));
     const refreshCoupleSettings = () =>
       refresh(queryKeys.settings.couple(coupleId), queryKeys.couple.home(userId));
@@ -56,7 +57,8 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
         queryKeys.rituals.all,
         queryKeys.capsules.all,
         queryKeys.timeline.all,
-        queryKeys.presence.all
+        queryKeys.presence.all,
+        queryKeys.games.all
       );
 
     const coupleFilter = `couple_id=eq.${coupleId}`;
@@ -99,6 +101,16 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "timeline_items", filter: coupleFilter },
         refreshTimeline
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "game_sessions", filter: coupleFilter },
+        refreshGames
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "game_sessions", filter: coupleFilter },
+        refreshGames
       )
       // Profiles only reach their owner and their active partner.
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, refreshPartnerProfile)

@@ -99,6 +99,8 @@ describe("couple live updates", () => {
       ["memory_capsules", "INSERT", `couple_id=eq.${COUPLE_ID}`],
       ["memory_capsules", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
       ["timeline_items", "INSERT", `couple_id=eq.${COUPLE_ID}`],
+      ["game_sessions", "INSERT", `couple_id=eq.${COUPLE_ID}`],
+      ["game_sessions", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
       ["profiles", "UPDATE", undefined],
       ["couple_settings", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
     ]);
@@ -129,6 +131,16 @@ describe("couple live updates", () => {
     expect(refreshedKeys(invalidateQueries)).toEqual(["rituals", "timeline"]);
   });
 
+  it("refreshes games and the timeline when the partner plays", () => {
+    const queryClient = new QueryClient();
+    const invalidateQueries = jest.spyOn(queryClient, "invalidateQueries");
+    renderListener(queryClient, COUPLE_ID);
+
+    triggerChange("game_sessions");
+
+    expect(refreshedKeys(invalidateQueries)).toEqual(["games", "timeline"]);
+  });
+
   it("refreshes the partner card when the partner edits their profile", () => {
     const queryClient = new QueryClient();
     const invalidateQueries = jest.spyOn(queryClient, "invalidateQueries");
@@ -156,6 +168,7 @@ describe("couple live updates", () => {
       "capsules",
       "timeline",
       "presence",
+      "games",
     ]);
   });
 
@@ -173,7 +186,7 @@ describe("couple live updates", () => {
     appStateListener?.("background");
     jest.advanceTimersByTime(60_000);
     appStateListener?.("active");
-    expect(invalidateQueries).toHaveBeenCalledTimes(6);
+    expect(invalidateQueries).toHaveBeenCalledTimes(7);
   });
 
   it("stops listening once there is no couple", () => {

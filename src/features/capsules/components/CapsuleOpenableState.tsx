@@ -20,7 +20,7 @@ export function CapsuleOpenableState({
 }: CapsuleOpenableStateProps) {
   return (
     <View style={styles.container}>
-      <CapsuleHero capsule={capsule} emoji="🎁" />
+      <CapsuleHero breathing={!isOpening} capsule={capsule} emoji="🎁" />
       <AppText align="center" color="textSecondary" variant="bodyMuted">
         This capsule is ready when you are. Open it to see what&apos;s inside.
       </AppText>

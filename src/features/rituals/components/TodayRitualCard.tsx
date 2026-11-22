@@ -5,6 +5,7 @@ import { RitualLockedState } from "@/features/rituals/components/RitualLockedSta
 import { RitualPromptCard } from "@/features/rituals/components/RitualPromptCard";
 import { RitualResponseForm } from "@/features/rituals/components/RitualResponseForm";
 import { RitualRevealedResult } from "@/features/rituals/components/RitualRevealedResult";
+import { RitualRevealFlip } from "@/features/rituals/components/RitualRevealFlip";
 import type { TodayRitualState } from "@/features/rituals/types";
 import { radii, spacing } from "@/theme/tokens";
 
@@ -63,39 +64,39 @@ export function TodayRitualCard({
   return (
     <View style={styles.container}>
       <RitualPromptCard coupleRitual={ritual.coupleRitual} template={ritual.template} />
-      <Card>
-        {state.status === "not_started" ? (
-          <RitualResponseForm
-            inputType={ritual.template.input_type}
-            isSubmitting={isSubmitting}
-            onSubmit={async ({ textResponse, mediaAssetIds }) => {
-              if (!onSubmitResponse) {
-                return;
-              }
-
-              await onSubmitResponse({
-                coupleRitualId: ritual.coupleRitual.id,
-                textResponse,
-                mediaAssetIds,
-              });
-            }}
-            submitError={submitError}
-          />
-        ) : null}
-
-        {state.status === "completed_by_me_waiting" ? (
-          <RitualLockedState partnerDisplayName={partnerDisplayName} />
-        ) : null}
-
-        {state.status === "revealed" ? (
+      <RitualRevealFlip
+        isRevealed={state.status === "revealed"}
+        revealed={
           <RitualRevealedResult
             completedAt={ritual.coupleRitual.updated_at}
             myCompletion={ritual.myCompletion}
             partnerCompletion={ritual.partnerCompletion}
             partnerDisplayName={partnerDisplayName}
           />
-        ) : null}
-      </Card>
+        }
+        unrevealed={
+          state.status === "not_started" ? (
+            <RitualResponseForm
+              inputType={ritual.template.input_type}
+              isSubmitting={isSubmitting}
+              onSubmit={async ({ textResponse, mediaAssetIds }) => {
+                if (!onSubmitResponse) {
+                  return;
+                }
+
+                await onSubmitResponse({
+                  coupleRitualId: ritual.coupleRitual.id,
+                  textResponse,
+                  mediaAssetIds,
+                });
+              }}
+              submitError={submitError}
+            />
+          ) : (
+            <RitualLockedState partnerDisplayName={partnerDisplayName} />
+          )
+        }
+      />
     </View>
   );
 }

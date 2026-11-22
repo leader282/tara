@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 
 import { useToast } from "@/components/feedback/ToastProvider";
+import { Entrance } from "@/components/motion";
 import { EmptyState, ErrorState, LoadingState, Screen } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
@@ -162,32 +163,36 @@ export function RitualsHomeScreen() {
       subtitle="Small prompts you both answer in your own time, from wherever you are."
       title="Rituals"
     >
-      <TodayRitualCard
-        isSubmitting={completeRitualMutation.isPending}
-        onRetry={() => {
-          void todayRitual.refetch();
-        }}
-        onSubmitResponse={handleSubmitResponse}
-        partnerDisplayName={partnerDisplayName}
-        state={todayRitual.state}
-        submitError={completeRitualMutation.friendlyError}
-      />
+      <Entrance>
+        <TodayRitualCard
+          isSubmitting={completeRitualMutation.isPending}
+          onRetry={() => {
+            void todayRitual.refetch();
+          }}
+          onSubmitResponse={handleSubmitResponse}
+          partnerDisplayName={partnerDisplayName}
+          state={todayRitual.state}
+          submitError={completeRitualMutation.friendlyError}
+        />
+      </Entrance>
 
-      <RitualHistoryList
-        errorMessage={ritualHistory.friendlyError}
-        history={ritualHistory.history}
-        isLoading={ritualHistory.isLoading}
-        onItemPress={handleOpenRitualDetail}
-        onRetry={() => {
-          if (!coupleId) {
-            return;
-          }
+      <Entrance index={1}>
+        <RitualHistoryList
+          errorMessage={ritualHistory.friendlyError}
+          history={ritualHistory.history}
+          isLoading={ritualHistory.isLoading}
+          onItemPress={handleOpenRitualDetail}
+          onRetry={() => {
+            if (!coupleId) {
+              return;
+            }
 
-          void queryClient.invalidateQueries({
-            queryKey: queryKeys.rituals.historyList(coupleId),
-          });
-        }}
-      />
+            void queryClient.invalidateQueries({
+              queryKey: queryKeys.rituals.historyList(coupleId),
+            });
+          }}
+        />
+      </Entrance>
     </Screen>
   );
 }

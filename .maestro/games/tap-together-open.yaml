@@ -1,0 +1,18 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play and open Tap together.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "game-tile-tap_together"
+    direction: DOWN
+- tapOn:
+    id: "game-tile-tap_together"
+- extendedWaitUntil:
+    visible:
+      id: "tap-together-pad"
+    timeout: 20000

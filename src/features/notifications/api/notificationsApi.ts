@@ -123,6 +123,10 @@ export async function upsertNotificationPreferences(
       payload.countdown_enabled = parsedInput.countdownEnabled;
     }
 
+    if (parsedInput.gamesEnabled !== undefined) {
+      payload.games_enabled = parsedInput.gamesEnabled;
+    }
+
     if (parsedInput.quietHoursEnabled !== undefined) {
       payload.quiet_hours_enabled = parsedInput.quietHoursEnabled;
     }

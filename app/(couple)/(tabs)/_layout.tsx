@@ -45,6 +45,14 @@ export default function CoupleTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="play"
+        options={{
+          title: "Play",
+          tabBarButtonTestID: "tab-play",
+          tabBarIcon: tabIcon("game-controller", "game-controller-outline"),
+        }}
+      />
+      <Tabs.Screen
         name="capsules"
         options={{
           title: "Capsules",

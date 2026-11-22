@@ -29,6 +29,7 @@ type PreferenceToggleField =
   | "ritualsEnabled"
   | "capsulesEnabled"
   | "countdownEnabled"
+  | "gamesEnabled"
   | "quietHoursEnabled";
 
 export function NotificationSettingsScreen() {
@@ -46,6 +47,7 @@ export function NotificationSettingsScreen() {
       ritualsEnabled: notificationPreferences.data?.rituals_enabled ?? true,
       capsulesEnabled: notificationPreferences.data?.capsules_enabled ?? true,
       countdownEnabled: notificationPreferences.data?.countdown_enabled ?? true,
+      gamesEnabled: notificationPreferences.data?.games_enabled ?? true,
       quietHoursEnabled: notificationPreferences.data?.quiet_hours_enabled ?? true,
     }),
     [notificationPreferences.data],
@@ -157,6 +159,15 @@ export function NotificationSettingsScreen() {
             label="Countdown reminders"
             onValueChange={(nextValue) => void handleUpdatePreference("countdownEnabled", nextValue)}
             value={preferences.countdownEnabled}
+          />
+          <NotificationPreferenceToggle
+            accessibilityLabel="Game notification preference"
+            description="When your partner plays a round, makes a move, or invites you to tap together."
+            disabled={notificationPreferences.isUpdating}
+            icon="game-controller-outline"
+            label="Games"
+            onValueChange={(nextValue) => void handleUpdatePreference("gamesEnabled", nextValue)}
+            value={preferences.gamesEnabled}
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Respect quiet hours preference"

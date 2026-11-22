@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Alert } from "react-native";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,6 +17,7 @@ import { useOpenCapsule } from "@/features/capsules/hooks/useOpenCapsule";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
 import { CapsuleActionError } from "@/lib/errors/capsuleErrorMessages";
+import { celebrateHaptic } from "@/lib/haptics/haptics";
 import { queryKeys } from "@/lib/query/queryKeys";
 
 export function CapsuleDetailScreen() {
@@ -35,6 +37,7 @@ export function CapsuleDetailScreen() {
   const capsuleDetail = useCapsuleDetail(routeCapsuleId ?? null, currentUserId);
   const openCapsuleMutation = useOpenCapsule(coupleId);
   const deleteCapsuleMutation = useDeleteCapsule(coupleId);
+  const [openedHere, setOpenedHere] = useState(false);
 
   const handleRetryCoupleHome = () => {
     if (!user?.id) {
@@ -66,6 +69,8 @@ export function CapsuleDetailScreen() {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.capsules.detail(routeCapsuleId, currentUserId),
       });
+      setOpenedHere(true);
+      celebrateHaptic();
       toast.show({
         tone: "success",
         emoji: "💌",
@@ -216,6 +221,7 @@ export function CapsuleDetailScreen() {
       {isOpened ? (
         <CapsuleOpenedContent
           capsule={capsule}
+          celebrate={openedHere}
           content={detail.content}
           isRefreshing={capsuleDetail.isFetching}
           media={detail.media}

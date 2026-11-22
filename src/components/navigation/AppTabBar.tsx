@@ -3,6 +3,7 @@ import { Animated, Pressable, StyleSheet, View } from "react-native";
 import type { Tabs } from "expo-router";
 
 import { AppText } from "@/components/ui/AppText";
+import { selectionHaptic } from "@/lib/haptics/haptics";
 import { colors, radii, spacing } from "@/theme/tokens";
 
 export type AppTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
@@ -28,6 +29,7 @@ function TabBarItem({
   onLongPress,
 }: TabBarItemProps) {
   const [progress] = useState(() => new Animated.Value(focused ? 1 : 0));
+  const [iconScale] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.spring(progress, {
@@ -36,7 +38,14 @@ function TabBarItem({
       stiffness: 220,
       useNativeDriver: true,
     }).start();
-  }, [focused, progress]);
+
+    if (focused) {
+      Animated.sequence([
+        Animated.timing(iconScale, { toValue: 1.16, duration: 110, useNativeDriver: true }),
+        Animated.spring(iconScale, { toValue: 1, damping: 9, stiffness: 260, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [focused, iconScale, progress]);
 
   const tint = focused ? colors.primaryStrong : colors.textTertiary;
 
@@ -60,7 +69,9 @@ function TabBarItem({
             },
           ]}
         />
-        {renderIcon?.({ focused, color: tint, size: 22 })}
+        <Animated.View style={{ transform: [{ scale: iconScale }] }}>
+          {renderIcon?.({ focused, color: tint, size: 22 })}
+        </Animated.View>
       </View>
       <AppText
         maxFontSizeMultiplier={1.2}
@@ -101,6 +112,7 @@ export function AppTabBar({ state, descriptors, navigation, insets }: AppTabBarP
               });
 
               if (!isFocused && !event.defaultPrevented) {
+                selectionHaptic();
                 navigation.navigate(route.name, route.params);
               }
             }}

@@ -439,6 +439,33 @@ Constraints:
 - Recipient quiet hours and pauses always win over sender intent.
 - No guilt, urgency, or engagement-pressure notification categories.
 
+### Games (added in 1.3.0)
+
+The Play tab's games share two tables. Migrations: `20261122120000_couple_games.sql` (tables, policies, notification and timeline types, Tap together channel access) and `20261122120100_couple_game_workflows.sql` (every write path).
+
+`game_sessions`: one row per round or match, readable by both partners.
+
+- `couple_id`, `game_type` (`this_or_that`, `guess_my_answer`, `doodle_guess`, `tic_tac_toe`, `dots_and_boxes`), `status` (`active`, `finished`, `cancelled`).
+- `created_by`, `current_turn_user_id`, `winner_user_id`, `submitted_user_ids`, `move_count`, `last_move_at`, `finished_at`.
+- `state jsonb`: what both partners may see (questions, board, scores, doodle strokes on a 1000-unit grid, the word's blanks, guesses, and the result once finished). Capped at 200 KB.
+- At most one `active` round per game per couple (partial unique index), so starting is safe to retry.
+
+`game_answers`: anything that stays hidden until a round is finished, one row per partner per round.
+
+- This or That `{ "picks": ["a", "b", ...] }`, Guess my answer `{ "mine": [...], "guesses": [...] }`, the doodle drawer's `{ "word": "..." }`.
+- Readable by the partner only once the session is `finished`.
+
+RPCs, all `security definer` and couple-checked:
+
+- `start_game_session(p_game_type, p_content)`: starts This or That, Guess my answer (questions come from the app and are cleaned to known fields and lengths), tic-tac-toe, or dots and boxes (4 x 4 boxes). Returns the active round instead if one exists.
+- `submit_game_answer(p_game_session_id, p_answer)`: one submission per partner; the second one finishes the round, saves the result, and adds a timeline moment.
+- `play_game_move(p_game_session_id, p_move)`: validates turn, cell, or line; finds wins, draws, and closed boxes (closing a box earns another line).
+- `start_doodle_round(p_word, p_strokes)` and `submit_doodle_guess(p_game_session_id, p_guess)`: three tries, forgiving case, spacing, and plurals. The word reaches the guesser only when the round ends.
+- `cancel_game_session(p_game_session_id)`: either partner ends a round early; hidden answers stay hidden and pending notifications for it are skipped.
+- `invite_partner_to_tap_together()` and `record_tap_together(p_held_seconds)`: a live invite (skipped, not deferred, during the partner's quiet hours; at most every ten minutes) and one timeline moment per half hour of holding on together.
+
+Notifications use `game_invite`, `game_turn`, and `game_result`, behind `notification_preferences.games_enabled`. Turn notifications are skipped while both partners are playing live (a move within the last two minutes). Finished and ended rounds are pruned with the timeline's retention by `prune_couple_history`; rounds untouched for 30 days are cleared too.
+
 ## 5. Key constraints
 
 - All shared domain rows must be scoped by `couple_id`.

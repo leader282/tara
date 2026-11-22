@@ -1,0 +1,17 @@
+appId: com.leader282.tara
+---
+# Signs in and opens the Play tab. Pass E2E_EMAIL, E2E_PASSWORD, and E2E_BUILD=release.
+- runFlow: ../shared/launch-app.yaml
+- runFlow: ../shared/sign-in.yaml
+- extendedWaitUntil:
+    visible:
+      id: "couple-home"
+    timeout: 60000
+- tapOn:
+    id: "tab-play"
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000
+- assertVisible: "This or That"
+- assertVisible: "Tap together"

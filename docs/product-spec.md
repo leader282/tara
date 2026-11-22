@@ -149,6 +149,7 @@ Principles → how they show up:
 - **Romantic without being cheesy** — Sincere over saccharine. Avoid clichés, excessive hearts, and pet-name presumptions.
 - **Supportive without being therapeutic** — We hold space for feelings; we do not diagnose, counsel, or use clinical language.
 - **Playful when appropriate** — Light delight in the right moments (a sweet animation when a pulse lands), never silly in tender ones.
+- **Motion with meaning** — Motion marks moments: a pulse sent or received, a ritual or round revealing, a capsule opening, the countdown ticking, cards settling in. It is short and soft, and turns off with the system's Reduce Motion setting. Haptics follow the same moments and the system's touch-feedback setting.
 
 Copy do/don't:
 
@@ -237,6 +238,17 @@ Each feature is described in product terms with the behavior an engineer can bui
 ### 11.11 Privacy controls
 - Pause/mute notifications, leave the couple space, export data, and delete account/data.
 - Leaving or deletion is handled gracefully and clearly (see Section 12).
+
+### 11.12 Play (added in 1.3.0)
+A Play tab with small games for two. They follow the same rules as everything else in Tara:
+- **This or That** and **Guess my answer**: each partner plays privately; picks and answers stay hidden at the data layer until both have played, then reveal together.
+- **Doodle and guess**: one partner draws a secret word, the other gets three tries. The word reaches the guesser only when the round ends.
+- **Tic-tac-toe** and **dots and boxes**: turn-based, playable live or across time zones.
+- **Tap together**: both partners hold the screen at the same moment and it blooms. Each sees the other's touch only while both have the screen open; nothing is stored but a small timeline moment.
+- Cooperative framing first: results say how you matched or who knew whom; wins are light and a rematch is one tap away. No streaks, leaderboards, or "you haven't played" nudges.
+- One round of each game at a time; either partner can end a round early, and hidden answers stay hidden.
+- Notifications are invitations, behind their own Games preference: "Kavya played This or That", never "Kavya is waiting". Turn notifications pause while both are playing live, and live invites are skipped during the partner's quiet hours rather than delivered late.
+- Finished rounds land on the timeline and are pruned with it.
 
 ---
 

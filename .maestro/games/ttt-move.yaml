@@ -1,0 +1,9 @@
+appId: com.leader282.tara
+---
+# Waits for this partner's turn, then plays CELL (0-8).
+- extendedWaitUntil:
+    visible: "Your turn"
+    timeout: 30000
+- tapOn:
+    id: "ttt-cell-${CELL}"
+- waitForAnimationToEnd

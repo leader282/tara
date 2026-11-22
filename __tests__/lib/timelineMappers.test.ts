@@ -1,8 +1,54 @@
 import { describe, expect, it } from "@jest/globals";
 
+import { getTimelineDetailLines, getTimelineTitle } from "@/features/timeline/details";
 import { parseTimelinePayload } from "@/features/timeline/mappers";
+import type { TimelineDisplayItem } from "@/features/timeline/types";
+import type { Json } from "@/lib/supabase/database.types";
 
 const UUID = "11111111-1111-4111-8111-111111111111";
+const PARTNER_ID = "22222222-2222-4222-8222-222222222222";
+
+function displayItem(rawType: "game_finished" | "tap_together", payload: Json): TimelineDisplayItem {
+  return {
+    id: UUID,
+    coupleId: UUID,
+    actorId: UUID,
+    title: "Played a game",
+    createdAt: "2026-11-22T10:00:00.000Z",
+    createdAtLabel: "Nov 22",
+    type: rawType,
+    rawType,
+    typeLabel: "Game",
+    iconText: "PLAY",
+    payload: parseTimelinePayload(rawType, payload),
+    message: null,
+  };
+}
+
+const nameFor = (userId: string | null) => (userId === UUID ? "You" : userId === PARTNER_ID ? "Kavya" : null);
+
+describe("timeline game moments", () => {
+  it("names the game and who won, from this partner's side", () => {
+    const item = displayItem("game_finished", {
+      game_session_id: UUID,
+      game_type: "dots_and_boxes",
+      winner_user_id: PARTNER_ID,
+      scores: [7, 9],
+      players: [UUID, PARTNER_ID],
+    });
+
+    expect(getTimelineTitle(item, "You")).toBe("Played dots and boxes");
+    expect(getTimelineDetailLines(item, nameFor).map((line) => line.label)).toEqual(["Kavya won.", "You 7 · Kavya 9"]);
+  });
+
+  it("shows how long you held on together", () => {
+    const item = displayItem("tap_together", { held_seconds: 12 });
+
+    expect(getTimelineDetailLines(item).map((line) => line.label)).toEqual([
+      "Held the screen for 12 seconds, at the same time.",
+    ]);
+  });
+});
 
 describe("timeline payload mappers", () => {
   it("does not crash on unknown timeline types", () => {

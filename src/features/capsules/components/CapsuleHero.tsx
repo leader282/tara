@@ -1,23 +1,35 @@
 import { StyleSheet, View } from "react-native";
 
+import { Breathing, EmojiBurst } from "@/components/motion";
 import { AppText, Badge } from "@/components/ui";
 import type { MemoryCapsule } from "@/features/capsules/types";
 import { formatCapsuleCountdown, formatUnlockDateTime } from "@/lib/dates/format";
 import { colors, gradients, radii, shadows, spacing } from "@/theme/tokens";
 
+const OPEN_BURST_EMOJIS = ["💌", "✨", "💗", "🎁"];
+
 type CapsuleHeroProps = {
   capsule: MemoryCapsule;
   emoji: string;
+  /** Gently swells to invite opening. */
+  breathing?: boolean;
+  /** Showers the emoji once when it changes, like when the capsule is opened. */
+  burstTrigger?: number;
 };
 
-export function CapsuleHero({ capsule, emoji }: CapsuleHeroProps) {
+export function CapsuleHero({ capsule, emoji, breathing = false, burstTrigger = 0 }: CapsuleHeroProps) {
   const unlockLabel = formatUnlockDateTime(capsule.unlock_at) ?? "Unlock date unavailable";
   const countdownLabel = formatCapsuleCountdown(capsule.unlock_at, capsule.opened_at);
 
   return (
     <View style={styles.hero}>
-      <View style={styles.emojiWell}>
-        <AppText style={styles.emoji}>{emoji}</AppText>
+      <View>
+        <Breathing active={breathing} scaleTo={1.08}>
+          <View style={styles.emojiWell}>
+            <AppText style={styles.emoji}>{emoji}</AppText>
+          </View>
+        </Breathing>
+        <EmojiBurst count={14} emojis={OPEN_BURST_EMOJIS} spread="around" trigger={burstTrigger} />
       </View>
       <View style={styles.copy}>
         <AppText align="center" variant="headline">

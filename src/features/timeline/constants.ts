@@ -5,6 +5,8 @@ export const TIMELINE_ITEM_TYPES = [
   "capsule_opened",
   "countdown_updated",
   "parallel_moment_completed",
+  "game_finished",
+  "tap_together",
 ] as const;
 
 export const DEFAULT_TIMELINE_PAGE_SIZE = 20;
@@ -37,6 +39,14 @@ export const TIMELINE_TYPE_DISPLAY = {
   parallel_moment_completed: {
     label: "Parallel moment",
     iconText: "SYNC",
+  },
+  game_finished: {
+    label: "Game",
+    iconText: "PLAY",
+  },
+  tap_together: {
+    label: "Tap together",
+    iconText: "TOUCH",
   },
 } as const satisfies Record<
   (typeof TIMELINE_ITEM_TYPES)[number],

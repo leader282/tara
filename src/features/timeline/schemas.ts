@@ -53,4 +53,22 @@ export const countdownUpdatedPayloadSchema = z.object({
   has_location: z.boolean().optional(),
 });
 
+export const gameFinishedPayloadSchema = z.object({
+  game_session_id: z.string().uuid().optional(),
+  game_type: z.string().optional(),
+  matches: z.number().int().optional(),
+  total: z.number().int().optional(),
+  correct_total: z.number().int().optional(),
+  guessed: z.boolean().optional(),
+  word: z.string().max(40).optional(),
+  drawer_id: z.string().uuid().optional(),
+  winner_user_id: z.string().uuid().optional(),
+  scores: z.tuple([z.number().int(), z.number().int()]).optional(),
+  players: z.tuple([z.string().uuid(), z.string().uuid()]).optional(),
+});
+
+export const tapTogetherPayloadSchema = z.object({
+  held_seconds: z.number().int().optional(),
+});
+
 export const unknownPayloadSchema = z.object({});

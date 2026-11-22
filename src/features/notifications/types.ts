@@ -28,6 +28,7 @@ export type UpsertNotificationPreferencesInput = {
   ritualsEnabled?: boolean;
   capsulesEnabled?: boolean;
   countdownEnabled?: boolean;
+  gamesEnabled?: boolean;
   quietHoursEnabled?: boolean;
 };
 
@@ -59,4 +60,6 @@ export type NotificationRoute =
   | "/(couple)"
   | "/(couple)/rituals"
   | "/(couple)/capsules"
-  | `/(couple)/capsules/${string}`;
+  | `/(couple)/capsules/${string}`
+  | "/(couple)/play"
+  | `/(couple)/play/${string}`;

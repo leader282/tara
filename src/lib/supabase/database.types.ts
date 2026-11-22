@@ -285,6 +285,100 @@ export type Database = {
         }
         Relationships: []
       }
+      game_answers: {
+        Row: {
+          answer: Json
+          created_at: string
+          game_session_id: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answer: Json
+          created_at?: string
+          game_session_id: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answer?: Json
+          created_at?: string
+          game_session_id?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_answers_game_session_id_fkey"
+            columns: ["game_session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_sessions: {
+        Row: {
+          couple_id: string
+          created_at: string
+          created_by: string | null
+          current_turn_user_id: string | null
+          finished_at: string | null
+          game_type: string
+          id: string
+          last_move_at: string | null
+          move_count: number
+          state: Json
+          status: string
+          submitted_user_ids: string[]
+          updated_at: string
+          winner_user_id: string | null
+        }
+        Insert: {
+          couple_id: string
+          created_at?: string
+          created_by?: string | null
+          current_turn_user_id?: string | null
+          finished_at?: string | null
+          game_type: string
+          id?: string
+          last_move_at?: string | null
+          move_count?: number
+          state?: Json
+          status?: string
+          submitted_user_ids?: string[]
+          updated_at?: string
+          winner_user_id?: string | null
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          created_by?: string | null
+          current_turn_user_id?: string | null
+          finished_at?: string | null
+          game_type?: string
+          id?: string
+          last_move_at?: string | null
+          move_count?: number
+          state?: Json
+          status?: string
+          submitted_user_ids?: string[]
+          updated_at?: string
+          winner_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_sessions_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       media_assets: {
         Row: {
           couple_id: string
@@ -524,6 +618,7 @@ export type Database = {
           capsules_enabled: boolean
           countdown_enabled: boolean
           created_at: string
+          games_enabled: boolean
           presence_enabled: boolean
           quiet_hours_enabled: boolean
           rituals_enabled: boolean
@@ -534,6 +629,7 @@ export type Database = {
           capsules_enabled?: boolean
           countdown_enabled?: boolean
           created_at?: string
+          games_enabled?: boolean
           presence_enabled?: boolean
           quiet_hours_enabled?: boolean
           rituals_enabled?: boolean
@@ -544,6 +640,7 @@ export type Database = {
           capsules_enabled?: boolean
           countdown_enabled?: boolean
           created_at?: string
+          games_enabled?: boolean
           presence_enabled?: boolean
           quiet_hours_enabled?: boolean
           rituals_enabled?: boolean
@@ -979,6 +1076,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      cancel_game_session: {
+        Args: { p_game_session_id: string }
+        Returns: string
+      }
       claim_storage_cleanup_batch: {
         Args: { p_limit?: number }
         Returns: {
@@ -1048,6 +1149,7 @@ export type Database = {
           couple_ritual_id: string
         }[]
       }
+      invite_partner_to_tap_together: { Args: never; Returns: string }
       leave_current_couple: {
         Args: { p_confirmation: string }
         Returns: {
@@ -1111,6 +1213,16 @@ export type Database = {
           updated_at: string
         }[]
       }
+      play_game_move: {
+        Args: { p_game_session_id: string; p_move: Json }
+        Returns: {
+          current_turn_user_id: string
+          game_session_id: string
+          move_count: number
+          status: string
+          winner_user_id: string
+        }[]
+      }
       prune_couple_history: {
         Args: {
           p_previous_rituals_to_keep?: number
@@ -1122,6 +1234,10 @@ export type Database = {
           deleted_timeline_items: number
           queued_files: number
         }[]
+      }
+      record_tap_together: {
+        Args: { p_held_seconds: number }
+        Returns: boolean
       }
       register_push_token: {
         Args: {
@@ -1233,6 +1349,36 @@ export type Database = {
           optional_message: string
           sender_id: string
           type: string
+        }[]
+      }
+      start_doodle_round: {
+        Args: { p_strokes: Json; p_word: string }
+        Returns: {
+          game_session_id: string
+        }[]
+      }
+      start_game_session: {
+        Args: { p_content?: Json; p_game_type: string }
+        Returns: {
+          created: boolean
+          game_session_id: string
+        }[]
+      }
+      submit_doodle_guess: {
+        Args: { p_game_session_id: string; p_guess: string }
+        Returns: {
+          game_session_id: string
+          guesses_left: number
+          is_correct: boolean
+          status: string
+        }[]
+      }
+      submit_game_answer: {
+        Args: { p_answer: Json; p_game_session_id: string }
+        Returns: {
+          game_session_id: string
+          status: string
+          submitted_count: number
         }[]
       }
       unregister_push_token: { Args: { p_token: string }; Returns: boolean }

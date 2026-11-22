@@ -2,6 +2,7 @@ import { type ReactElement } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Entrance } from "@/components/motion";
 import { AppText, InlineMessage } from "@/components/ui";
 import { TimelineEmptyState } from "@/features/timeline/components/TimelineEmptyState";
 import { TimelineItemCard } from "@/features/timeline/components/TimelineItemCard";
@@ -10,6 +11,9 @@ import type { TimelineDisplayItem } from "@/features/timeline/types";
 import { toDateKey } from "@/lib/dates/calendar";
 import { formatDate } from "@/lib/dates/format";
 import { colors, layout, spacing } from "@/theme/tokens";
+
+// Only the first screenful slides in; cards further down appear as they scroll into view.
+const ENTERING_ITEMS = 6;
 
 type TimelineListProps = {
   items: TimelineDisplayItem[];
@@ -113,6 +117,15 @@ export function TimelineList({
         const dayKey = getDayKey(item.createdAt);
         const isFirstOfDay = !previous || getDayKey(previous.createdAt) !== dayKey;
         const isLastOfDay = !next || getDayKey(next.createdAt) !== dayKey;
+        const card = (
+          <TimelineItemCard
+            actorName={getActorName?.(item.actorId) ?? null}
+            getPersonName={getActorName}
+            isFirst={isFirstOfDay}
+            isLast={isLastOfDay}
+            item={item}
+          />
+        );
 
         return (
           <View>
@@ -125,12 +138,7 @@ export function TimelineList({
                 {formatDayLabel(item.createdAt)}
               </AppText>
             ) : null}
-            <TimelineItemCard
-              actorName={getActorName?.(item.actorId) ?? null}
-              isFirst={isFirstOfDay}
-              isLast={isLastOfDay}
-              item={item}
-            />
+            {index < ENTERING_ITEMS ? <Entrance index={index}>{card}</Entrance> : card}
           </View>
         );
       }}

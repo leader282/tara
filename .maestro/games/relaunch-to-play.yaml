@@ -1,0 +1,15 @@
+appId: com.leader282.tara
+---
+# Relaunches a signed-in build (keeping its data) and opens the Play tab.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "couple-home"
+    timeout: 60000
+- tapOn:
+    id: "tab-play"
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000

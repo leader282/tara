@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
+import { Entrance } from "@/components/motion";
 import { AppText, Button, Card, EmptyState } from "@/components/ui";
 import { CapsuleHero } from "@/features/capsules/components/CapsuleHero";
 import { MediaGallery } from "@/features/media/components/MediaGallery";
@@ -14,6 +15,8 @@ type CapsuleOpenedContentProps = {
   media: AttachedMedia[];
   isRefreshing?: boolean;
   onRetry?: () => void;
+  /** It was opened just now, on this screen. */
+  celebrate?: boolean;
 };
 
 export function CapsuleOpenedContent({
@@ -22,6 +25,7 @@ export function CapsuleOpenedContent({
   media,
   isRefreshing = false,
   onRetry,
+  celebrate = false,
 }: CapsuleOpenedContentProps) {
   const openedLabel = formatUnlockDateTime(capsule.opened_at) ?? "Just now";
   const normalizedNote = content?.note?.trim() ?? null;
@@ -29,25 +33,27 @@ export function CapsuleOpenedContent({
 
   return (
     <View style={styles.container}>
-      <CapsuleHero capsule={capsule} emoji="💌" />
+      <CapsuleHero burstTrigger={celebrate ? 1 : 0} capsule={capsule} emoji="💌" />
 
       {hasVisibleContent ? (
-        <Card>
-          <View style={styles.content}>
-            <AppText color="textSecondary" variant="overline">
-              Memory content
-            </AppText>
-            {normalizedNote ? (
-              <AppText style={styles.note} variant="body">
-                {normalizedNote}
+        <Entrance index={celebrate ? 3 : 1}>
+          <Card>
+            <View style={styles.content}>
+              <AppText color="textSecondary" variant="overline">
+                Memory content
               </AppText>
-            ) : null}
-            <MediaGallery label="Capsule" media={media} />
-            <AppText color="textTertiary" variant="caption">
-              Opened {openedLabel}
-            </AppText>
-          </View>
-        </Card>
+              {normalizedNote ? (
+                <AppText style={styles.note} variant="body">
+                  {normalizedNote}
+                </AppText>
+              ) : null}
+              <MediaGallery label="Capsule" media={media} />
+              <AppText color="textTertiary" variant="caption">
+                Opened {openedLabel}
+              </AppText>
+            </View>
+          </Card>
+        </Entrance>
       ) : (
         <Card>
           <EmptyState

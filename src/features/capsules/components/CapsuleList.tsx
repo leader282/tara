@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
+import { Entrance } from "@/components/motion";
 import { AppText } from "@/components/ui";
 import { CapsuleCard } from "@/features/capsules/components/CapsuleCard";
 import type { CapsuleListItem as CapsuleListItemModel } from "@/features/capsules/types";
@@ -20,25 +21,28 @@ const SECTIONS: { title: string; matches: (item: CapsuleListItemModel) => boolea
 ];
 
 export function CapsuleList({ capsules, onCapsulePress }: CapsuleListProps) {
+  const sections = SECTIONS.map((section) => ({
+    title: section.title,
+    items: capsules.filter(section.matches),
+  })).filter((section) => section.items.length > 0);
+  const firstIndexBySection = sections.map((_, sectionIndex) =>
+    sections.slice(0, sectionIndex).reduce((count, section) => count + section.items.length, 0)
+  );
+
   return (
     <View style={styles.container}>
-      {SECTIONS.map((section) => {
-        const sectionItems = capsules.filter(section.matches);
-        if (sectionItems.length === 0) {
-          return null;
-        }
-
-        return (
-          <View key={section.title} style={styles.section}>
-            <AppText color="textSecondary" variant="overline">
-              {section.title} · {sectionItems.length}
-            </AppText>
-            {sectionItems.map((capsuleItem) => (
-              <CapsuleCard item={capsuleItem} key={capsuleItem.capsule.id} onPress={onCapsulePress} />
-            ))}
-          </View>
-        );
-      })}
+      {sections.map((section, sectionIndex) => (
+        <View key={section.title} style={styles.section}>
+          <AppText color="textSecondary" variant="overline">
+            {section.title} · {section.items.length}
+          </AppText>
+          {section.items.map((capsuleItem, itemIndex) => (
+            <Entrance index={firstIndexBySection[sectionIndex] + itemIndex} key={capsuleItem.capsule.id}>
+              <CapsuleCard item={capsuleItem} onPress={onCapsulePress} />
+            </Entrance>
+          ))}
+        </View>
+      ))}
     </View>
   );
 }

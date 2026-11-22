@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import { useToast } from "@/components/feedback/ToastProvider";
+import { EmojiBurst } from "@/components/motion";
 import { Button, Card, InlineMessage, SectionHeader, TextField } from "@/components/ui";
 import {
   PRESENCE_PULSE_OPTIONS,
@@ -11,6 +12,7 @@ import {
 import { PresencePulseButton } from "@/features/presence/components/PresencePulseButton";
 import { useSendPresencePulse } from "@/features/presence/hooks/useSendPresencePulse";
 import type { PresencePulseType } from "@/features/presence/types";
+import { confirmHaptic } from "@/lib/haptics/haptics";
 import { spacing } from "@/theme/tokens";
 
 const GRID_CELL_GUTTER = spacing.xs;
@@ -25,7 +27,9 @@ export function PresencePulsePanel({ partnerDisplayName = "your partner" }: Pres
   const sendPulseMutation = useSendPresencePulse();
   const [selectedType, setSelectedType] = useState<PresencePulseType>(PRESENCE_PULSE_TYPES[0]);
   const [optionalMessage, setOptionalMessage] = useState("");
+  const [sentCount, setSentCount] = useState(0);
   const selectedOption = PRESENCE_PULSE_OPTIONS[selectedType];
+  const burstEmojis = useMemo(() => [selectedOption.emoji, "💗", "✨"], [selectedOption.emoji]);
 
   const handleSendPulse = async () => {
     const hasNote = optionalMessage.trim().length > 0;
@@ -37,6 +41,8 @@ export function PresencePulsePanel({ partnerDisplayName = "your partner" }: Pres
       });
 
       setOptionalMessage("");
+      setSentCount((count) => count + 1);
+      confirmHaptic();
       Keyboard.dismiss();
       toast.show({
         tone: "success",
@@ -92,13 +98,16 @@ export function PresencePulsePanel({ partnerDisplayName = "your partner" }: Pres
           <InlineMessage message={sendPulseMutation.friendlyError} tone="danger" />
         ) : null}
 
-        <Button
-          accessibilityLabel={`Send ${selectedOption.label.toLowerCase()} to ${partnerDisplayName}`}
-          disabled={sendPulseMutation.isPending}
-          loading={sendPulseMutation.isPending}
-          onPress={handleSendPulse}
-          title={`Send ${selectedOption.emoji} to ${partnerDisplayName}`}
-        />
+        <View>
+          <Button
+            accessibilityLabel={`Send ${selectedOption.label.toLowerCase()} to ${partnerDisplayName}`}
+            disabled={sendPulseMutation.isPending}
+            loading={sendPulseMutation.isPending}
+            onPress={handleSendPulse}
+            title={`Send ${selectedOption.emoji} to ${partnerDisplayName}`}
+          />
+          <EmojiBurst count={14} distance={150} emojis={burstEmojis} trigger={sentCount} />
+        </View>
       </View>
     </Card>
   );

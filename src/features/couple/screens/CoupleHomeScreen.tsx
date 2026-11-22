@@ -4,6 +4,7 @@ import { RefreshControl, StyleSheet, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 
+import { Entrance } from "@/components/motion";
 import { EmptyState, ErrorState, Screen, Skeleton } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { HomeHeader } from "@/features/couple/components/HomeHeader";
@@ -150,28 +151,38 @@ export function CoupleHomeScreen() {
       scroll
       testID="couple-home"
     >
-      <HomeHeader
-        displayName={coupleHomeData.currentUserProfile.display_name}
-        onOpenSettings={() => router.push("/(settings)")}
-      />
-      <PartnerHeroCard
-        nextMeetupAt={coupleHomeData.nextMeetupAt}
-        nextMeetupLocation={coupleHomeData.nextMeetupLocation}
-        onEditMeetup={() => router.push("/(couple)/edit-meetup")}
-        partnerProfile={coupleHomeData.partnerProfile}
-      />
-      <HomeShortcuts
-        onCreateCapsule={() => router.push("/(couple)/capsules/create")}
-        onOpenRituals={() => router.navigate("/(couple)/rituals")}
-      />
-      <PresencePulsePanel partnerDisplayName={partnerDisplayName} />
-      <RecentPulsesCard
-        currentUserId={user?.id ?? ""}
-        errorMessage={recentPresencePulses.friendlyError}
-        isLoading={recentPresencePulses.isLoading}
-        partnerDisplayName={partnerDisplayName}
-        pulses={recentPresencePulses.pulses}
-      />
+      <Entrance>
+        <HomeHeader
+          displayName={coupleHomeData.currentUserProfile.display_name}
+          onOpenSettings={() => router.push("/(settings)")}
+        />
+      </Entrance>
+      <Entrance index={1}>
+        <PartnerHeroCard
+          nextMeetupAt={coupleHomeData.nextMeetupAt}
+          nextMeetupLocation={coupleHomeData.nextMeetupLocation}
+          onEditMeetup={() => router.push("/(couple)/edit-meetup")}
+          partnerProfile={coupleHomeData.partnerProfile}
+        />
+      </Entrance>
+      <Entrance index={2}>
+        <HomeShortcuts
+          onCreateCapsule={() => router.push("/(couple)/capsules/create")}
+          onOpenRituals={() => router.navigate("/(couple)/rituals")}
+        />
+      </Entrance>
+      <Entrance index={3}>
+        <PresencePulsePanel partnerDisplayName={partnerDisplayName} />
+      </Entrance>
+      <Entrance index={4}>
+        <RecentPulsesCard
+          currentUserId={user?.id ?? ""}
+          errorMessage={recentPresencePulses.friendlyError}
+          isLoading={recentPresencePulses.isLoading}
+          partnerDisplayName={partnerDisplayName}
+          pulses={recentPresencePulses.pulses}
+        />
+      </Entrance>
     </Screen>
   );
 }

@@ -5,6 +5,9 @@ export const NOTIFICATION_TYPES = [
   "capsule_unlocked",
   "countdown_reminder",
   "system_test",
+  "game_invite",
+  "game_turn",
+  "game_result",
 ] as const;
 
 export const NOTIFICATION_PERMISSION_STATES = [
@@ -21,12 +24,18 @@ export const NOTIFICATION_TYPE_EMOJI: Record<(typeof NOTIFICATION_TYPES)[number]
   capsule_unlocked: "🎁",
   countdown_reminder: "✈️",
   system_test: "🔔",
+  game_invite: "🎲",
+  game_turn: "🎲",
+  game_result: "✨",
 };
 
 export const PARTNER_NOTIFICATION_TYPES: readonly string[] = [
   "presence_pulse",
   "ritual_ready",
   "capsule_unlocked",
+  "game_invite",
+  "game_turn",
+  "game_result",
 ];
 
 export const NOTIFICATION_ANDROID_CHANNEL_ID = "tara-gentle-updates";

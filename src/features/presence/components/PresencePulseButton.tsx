@@ -4,6 +4,7 @@ import { Animated, Pressable, StyleSheet } from "react-native";
 import { AppText } from "@/components/ui";
 import { PulseTypeIcon } from "@/features/presence/components/PulseTypeIcon";
 import type { PresencePulseOption, PresencePulseType } from "@/features/presence/types";
+import { selectionHaptic } from "@/lib/haptics/haptics";
 import { colors, radii, spacing } from "@/theme/tokens";
 
 type PresencePulseButtonProps = {
@@ -41,7 +42,12 @@ export function PresencePulseButton({
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
-      onPress={() => onPress(option.type)}
+      onPress={() => {
+        if (!selected) {
+          selectionHaptic();
+        }
+        onPress(option.type);
+      }}
       style={({ pressed }) => [
         styles.tile,
         selected ? { backgroundColor: option.tint, borderColor: option.accent } : null,

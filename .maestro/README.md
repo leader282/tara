@@ -145,6 +145,18 @@ E2E_RUN_ID="debug1" npm run e2e:maestro:data:setup
 E2E_RUN_ID="debug1" npm run e2e:maestro:data:cleanup
 ```
 
+## Games (Play tab)
+
+`.maestro/games/` holds step flows for two signed-in devices, run one at a time with
+`maestro --device <id> test --no-reinstall-driver -e E2E_BUILD=release <flow>`. Each step expects
+the screen the previous one left on:
+
+1. `open-play.yaml` on both (the seeded owner and partner, with `E2E_EMAIL` and `E2E_PASSWORD`).
+2. This or That: `this-or-that-first.yaml` on A, then `this-or-that-second.yaml` on B (3 of 5 match).
+3. Tic-tac-toe: `ttt-start.yaml` on A, `ttt-join.yaml` on B, then `ttt-move.yaml` with `-e CELL=` 4 (B), 1 (A), 5 (B), 2 (A). A wins.
+4. Tap together: `tap-together-open.yaml` on both, then hold both at once from a shell, for example `adb -s <id> shell input swipe 500 1500 520 1520 6000 &` on each.
+5. Doodle: `doodle-draw.yaml` on A; read the word with `select answer->>'word' from game_answers` in local Postgres; `relaunch-to-play.yaml` and `doodle-guess.yaml` with `-e WORD=` on B.
+
 ## Android Dev Build Notes
 
 The smoke flow was first verified against the `TaraPhone` Android emulator. For

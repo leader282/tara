@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { Breathing, RollingNumber } from "@/components/motion";
 import { AppText, Avatar, Badge, Button, IconButton, type IconName } from "@/components/ui";
 import type { PartnerProfileSummary } from "@/features/couple/types";
 import { getCountdownParts } from "@/lib/dates/countdown";
@@ -86,11 +87,16 @@ function ReunionSection({
           style={styles.countdownLine}
         >
           {countdown.status === "upcoming" ? (
-            <AppText color="gold" style={styles.countdownNumber} variant="display">
-              {countdown.daysRemaining}
-            </AppText>
+            <RollingNumber
+              color="gold"
+              style={styles.countdownNumber}
+              value={countdown.daysRemaining ?? 0}
+              variant="display"
+            />
           ) : (
-            <AppText style={styles.countdownEmoji}>{countdown.status === "today" ? "✨" : "🛬"}</AppText>
+            <Breathing active={countdown.status === "today"} scaleTo={1.15}>
+              <AppText style={styles.countdownEmoji}>{countdown.status === "today" ? "✨" : "🛬"}</AppText>
+            </Breathing>
           )}
           <AppText color="inkText" style={styles.countdownLabel} variant="label">
             {headline}

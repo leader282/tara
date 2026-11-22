@@ -5,8 +5,10 @@ import type {
   capsuleCreatedPayloadSchema,
   capsuleOpenedPayloadSchema,
   countdownUpdatedPayloadSchema,
+  gameFinishedPayloadSchema,
   presenceSentPayloadSchema,
   ritualCompletedPayloadSchema,
+  tapTogetherPayloadSchema,
   unknownPayloadSchema,
 } from "@/features/timeline/schemas";
 import type { Tables } from "@/lib/supabase/database.types";
@@ -20,6 +22,8 @@ export type RitualCompletedPayload = z.infer<typeof ritualCompletedPayloadSchema
 export type CapsuleCreatedPayload = z.infer<typeof capsuleCreatedPayloadSchema>;
 export type CapsuleOpenedPayload = z.infer<typeof capsuleOpenedPayloadSchema>;
 export type CountdownUpdatedPayload = z.infer<typeof countdownUpdatedPayloadSchema>;
+export type GameFinishedPayload = z.infer<typeof gameFinishedPayloadSchema>;
+export type TapTogetherPayload = z.infer<typeof tapTogetherPayloadSchema>;
 export type UnknownPayload = z.infer<typeof unknownPayloadSchema>;
 
 export type TimelinePayload =
@@ -29,6 +33,8 @@ export type TimelinePayload =
   | { type: "capsule_opened"; value: CapsuleOpenedPayload }
   | { type: "countdown_updated"; value: CountdownUpdatedPayload }
   | { type: "parallel_moment_completed"; value: UnknownPayload }
+  | { type: "game_finished"; value: GameFinishedPayload }
+  | { type: "tap_together"; value: TapTogetherPayload }
   | { type: "unknown"; value: UnknownPayload };
 
 export type TimelineCursor = number;
