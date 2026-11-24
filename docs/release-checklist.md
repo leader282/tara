@@ -3,6 +3,27 @@
 This checklist is for QA/release hardening only.  
 Phase 14F does **not** include public store submission.
 
+## 1.3.0 internal build
+
+Adds the Play tab (This or That, Guess my answer, Doodle and guess, tic-tac-toe, dots and boxes,
+and Tap together) and motion and haptics for key moments. It adds the haptics and SVG native
+modules, so it needs a new build; 1.2.0 can't take it over the air.
+
+Already done on the hosted project: `20261122120000_couple_games` and
+`20261122120100_couple_game_workflows` are applied, and `process-notification-queue` (version 30)
+delivers the `game_invite`, `game_turn`, and `game_result` types behind the Games preference. Both
+are backward compatible, so 1.2.0 keeps working until the phones update.
+
+- [ ] Version is `1.3.0` (Android `versionCode` 4, iOS `buildNumber` 4).
+- [ ] `eas build --profile preview --platform android`, then install over 1.2.0 on both phones.
+
+On two physical phones signed in as a couple (see `docs/manual-test-checklist.md`, section 8b):
+
+- [ ] Each game plays through on both phones, with moves and reveals arriving without a refresh.
+- [ ] Tap together shows the partner's touch and blooms with a heartbeat you can feel.
+- [ ] Haptics feel light (selection ticks, a confirm on send, a soft heartbeat), and system touch
+      feedback off silences them.
+
 ## 1.2.0 internal build
 
 Adds up to five photos or 5-second videos per ritual answer or capsule (in-app camera, front lens
