@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tara",
     "slug": "tara",
-    "version": "1.3.0",
+    "version": "1.4.2",
     "scheme": "tara",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -21,6 +21,17 @@
       ],
       "expo-secure-store",
       "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Tara uses your location only while you choose to share where you are with your partner.",
+          "locationAlwaysAndWhenInUsePermission": "Tara keeps sharing where you are with your partner while your share is on, including when the app is in the background. You can stop anytime.",
+          "locationAlwaysPermission": "Tara keeps sharing where you are with your partner while your share is on. You can stop anytime.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
       "expo-notifications",
       [
         "expo-camera",
@@ -50,7 +61,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.leader282.tara",
-      "buildNumber": "4",
+      "buildNumber": "7",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -58,7 +69,7 @@
     "android": {
       "predictiveBackGestureEnabled": false,
       "package": "com.leader282.tara",
-      "versionCode": 4,
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",

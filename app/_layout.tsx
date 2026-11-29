@@ -1,3 +1,5 @@
+import "@/features/location/locationTask";
+
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DefaultTheme, Stack, ThemeProvider, useNavigationContainerRef } from "expo-router";

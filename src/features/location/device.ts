@@ -1,0 +1,255 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Location from "expo-location";
+import { Platform } from "react-native";
+
+import { recordLocationPlace } from "@/features/location/api/locationApi";
+import {
+  LOCATION_SHARE_TASK,
+  SHARE_STORAGE_KEY,
+  SHARE_UPDATE_DISTANCE_METERS,
+  SHARE_UPDATE_INTERVAL_MS,
+} from "@/features/location/constants";
+import { neighborhoodLabelFromAddress, normalizeCoordinate } from "@/features/location/logic";
+import { LocationActionError } from "@/lib/errors/locationErrorMessages";
+import { colors } from "@/theme/tokens";
+
+export type LocationAccess = "background" | "foreground" | "denied" | "unavailable";
+
+type StoredShare = {
+  shareId: string;
+  endsAt: string | null;
+};
+
+function storedShareEnded(share: StoredShare): boolean {
+  return typeof share.endsAt === "string" && Date.parse(share.endsAt) <= Date.now();
+}
+
+let foregroundWatch: Location.LocationSubscription | null = null;
+
+function locationSharingSupported(): boolean {
+  return Platform.OS === "ios" || Platform.OS === "android";
+}
+
+async function rememberShare(share: StoredShare | null): Promise<void> {
+  if (!share) {
+    await AsyncStorage.removeItem(SHARE_STORAGE_KEY);
+    return;
+  }
+
+  await AsyncStorage.setItem(SHARE_STORAGE_KEY, JSON.stringify(share));
+}
+
+async function readStoredShare(): Promise<StoredShare | null> {
+  const raw = await AsyncStorage.getItem(SHARE_STORAGE_KEY);
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<StoredShare>;
+    if (typeof parsed.shareId !== "string" || (parsed.endsAt !== null && typeof parsed.endsAt !== "string")) {
+      return null;
+    }
+
+    return { shareId: parsed.shareId, endsAt: parsed.endsAt ?? null };
+  } catch {
+    return null;
+  }
+}
+
+async function lookupNeighborhood(latitude: number, longitude: number): Promise<string | null> {
+  try {
+    const [address] = await Location.reverseGeocodeAsync({ latitude, longitude });
+    return neighborhoodLabelFromAddress(address ?? {});
+  } catch {
+    return null;
+  }
+}
+
+async function stopBackgroundUpdates(): Promise<void> {
+  try {
+    const started = await Location.hasStartedLocationUpdatesAsync(LOCATION_SHARE_TASK);
+    if (started) {
+      await Location.stopLocationUpdatesAsync(LOCATION_SHARE_TASK);
+    }
+  } catch {
+    // Nothing is running, or this binary can't see the task yet.
+  }
+}
+
+export async function stopDeviceUpdates(): Promise<void> {
+  foregroundWatch?.remove();
+  foregroundWatch = null;
+  await rememberShare(null);
+  if (!locationSharingSupported()) {
+    return;
+  }
+
+  await stopBackgroundUpdates();
+}
+
+export async function publishSharedFix(latitude: number, longitude: number): Promise<void> {
+  const share = await readStoredShare();
+  if (!share || storedShareEnded(share)) {
+    await stopDeviceUpdates();
+    return;
+  }
+
+  const nextLatitude = normalizeCoordinate(latitude, 90);
+  const nextLongitude = normalizeCoordinate(longitude, 180);
+  if (nextLatitude === null || nextLongitude === null || (nextLatitude === 0 && nextLongitude === 0)) {
+    return;
+  }
+
+  const placeLabel = await lookupNeighborhood(nextLatitude, nextLongitude);
+
+  try {
+    await recordLocationPlace({
+      shareId: share.shareId,
+      latitude: nextLatitude,
+      longitude: nextLongitude,
+      placeLabel,
+    });
+  } catch (error) {
+    if (error instanceof LocationActionError && (error.code === "ended" || error.code === "not_found")) {
+      await stopDeviceUpdates();
+    }
+  }
+}
+
+export async function refreshSharedFix(): Promise<void> {
+  if (!locationSharingSupported()) {
+    return;
+  }
+
+  const share = await readStoredShare();
+  if (!share || storedShareEnded(share)) {
+    return;
+  }
+
+  try {
+    const position = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    });
+    await publishSharedFix(position.coords.latitude, position.coords.longitude);
+  } catch {
+    // The next movement, or the next time the app opens, tries again.
+  }
+}
+
+function updateOptions(endsAt: string | null): Location.LocationTaskOptions {
+  const until = endsAt ? new Date(endsAt) : null;
+  const clock =
+    until && !Number.isNaN(until.getTime())
+      ? new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(until)
+      : null;
+
+  return {
+    accuracy: Location.Accuracy.High,
+    activityType: Location.ActivityType.Other,
+    deferredUpdatesDistance: SHARE_UPDATE_DISTANCE_METERS,
+    deferredUpdatesInterval: SHARE_UPDATE_INTERVAL_MS,
+    distanceInterval: SHARE_UPDATE_DISTANCE_METERS,
+    foregroundService: {
+      notificationBody: clock
+        ? `Until ${clock}. Your partner can see you on the map. Open Tara to stop.`
+        : "Until you stop. Your partner can see you on the map. Open Tara to stop.",
+      notificationColor: colors.primary,
+      notificationTitle: "Sharing where you are",
+    },
+    pausesUpdatesAutomatically: false,
+    showsBackgroundLocationIndicator: true,
+    timeInterval: SHARE_UPDATE_INTERVAL_MS,
+  };
+}
+
+async function startForegroundWatch(): Promise<void> {
+  if (foregroundWatch) {
+    return;
+  }
+
+  try {
+    foregroundWatch = await Location.watchPositionAsync(
+      {
+        accuracy: Location.Accuracy.High,
+        distanceInterval: SHARE_UPDATE_DISTANCE_METERS,
+        timeInterval: SHARE_UPDATE_INTERVAL_MS,
+      },
+      (position) => {
+        void publishSharedFix(position.coords.latitude, position.coords.longitude);
+      }
+    );
+  } catch {
+    foregroundWatch = null;
+  }
+}
+
+export async function readLocationAccess(): Promise<LocationAccess> {
+  if (!locationSharingSupported()) {
+    return "unavailable";
+  }
+
+  try {
+    const foreground = await Location.getForegroundPermissionsAsync();
+    if (foreground.status !== "granted") {
+      return "denied";
+    }
+
+    const background = await Location.getBackgroundPermissionsAsync();
+    return background.status === "granted" ? "background" : "foreground";
+  } catch {
+    return "unavailable";
+  }
+}
+
+export async function requestSharePermission(): Promise<LocationAccess> {
+  if (!locationSharingSupported()) {
+    return "unavailable";
+  }
+
+  try {
+    const foreground = await Location.requestForegroundPermissionsAsync();
+    if (foreground.status !== "granted") {
+      return "denied";
+    }
+
+    const background = await Location.requestBackgroundPermissionsAsync();
+    return background.status === "granted" ? "background" : "foreground";
+  } catch {
+    return "unavailable";
+  }
+}
+
+export async function beginDeviceUpdates(share: StoredShare, access: LocationAccess): Promise<void> {
+  await rememberShare(share);
+  if (!locationSharingSupported() || access === "denied" || access === "unavailable") {
+    return;
+  }
+
+  if (access === "background") {
+    foregroundWatch?.remove();
+    foregroundWatch = null;
+    try {
+      const started = await Location.hasStartedLocationUpdatesAsync(LOCATION_SHARE_TASK);
+      if (!started) {
+        await Location.startLocationUpdatesAsync(LOCATION_SHARE_TASK, updateOptions(share.endsAt));
+      }
+    } catch {
+      await startForegroundWatch();
+    }
+  } else {
+    await stopBackgroundUpdates();
+    await startForegroundWatch();
+  }
+
+  await refreshSharedFix();
+}
+
+export async function resumeDeviceUpdates(share: StoredShare): Promise<LocationAccess> {
+  const access = await readLocationAccess();
+  if (access === "background" || access === "foreground") {
+    await beginDeviceUpdates(share, access);
+  }
+
+  return access;
+}

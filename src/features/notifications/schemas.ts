@@ -66,6 +66,7 @@ export const notificationPreferencesSchema = z.object({
   capsules_enabled: z.boolean(),
   countdown_enabled: z.boolean(),
   games_enabled: z.boolean().default(true),
+  location_enabled: z.boolean().default(true),
   quiet_hours_enabled: z.boolean(),
   created_at: z.string().min(1),
   updated_at: z.string().min(1),
@@ -78,6 +79,7 @@ export const upsertNotificationPreferencesInputSchema = z.object({
   capsulesEnabled: optionalBooleanSchema,
   countdownEnabled: optionalBooleanSchema,
   gamesEnabled: optionalBooleanSchema,
+  locationEnabled: optionalBooleanSchema,
   quietHoursEnabled: optionalBooleanSchema,
 });
 

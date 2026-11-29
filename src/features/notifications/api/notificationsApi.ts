@@ -127,6 +127,10 @@ export async function upsertNotificationPreferences(
       payload.games_enabled = parsedInput.gamesEnabled;
     }
 
+    if (parsedInput.locationEnabled !== undefined) {
+      payload.location_enabled = parsedInput.locationEnabled;
+    }
+
     if (parsedInput.quietHoursEnabled !== undefined) {
       payload.quiet_hours_enabled = parsedInput.quietHoursEnabled;
     }

@@ -348,6 +348,29 @@ Notes:
 - This holds This or That picks, Guess my answer answers and guesses, and the secret word behind a doodle.
 - Answers aren't published to Realtime; the finished session row tells the partner's app to fetch them.
 
+### `location_shares` (1.4.0)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | Active couple members can read a share while `ends_at` is null (until they stop) or still in the future. |
+| `INSERT` / `UPDATE` / `DELETE` | No direct writes. Shares start and stop only through `start_location_share` and `stop_location_share`. |
+
+Notes:
+
+- One partner starting a share does not create a share for the other.
+- The table is in the Realtime publication. A share another couple cannot select is not delivered to them.
+
+### `location_places` (1.4.0)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | Active couple members can read places only while the parent share is still running. |
+| `INSERT` / `UPDATE` / `DELETE` | No direct writes. Only `record_location_place` inserts, and only for the person who is sharing. Stopping or expiry deletes the rows. |
+
+Notes:
+
+- Stored coordinates are `numeric(9,6)`, one current spot per share. The write function rounds to six decimal places and updates that row. Place labels with a digit are not stored. Notifications for a share do not include coordinates or labels. Only the person sharing can stop the share.
+
 ### `realtime.messages` (Tap together, 1.3.0)
 
 | Operation | Policy intent |

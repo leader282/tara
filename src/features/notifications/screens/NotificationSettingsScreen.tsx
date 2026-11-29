@@ -30,6 +30,7 @@ type PreferenceToggleField =
   | "capsulesEnabled"
   | "countdownEnabled"
   | "gamesEnabled"
+  | "locationEnabled"
   | "quietHoursEnabled";
 
 export function NotificationSettingsScreen() {
@@ -48,6 +49,7 @@ export function NotificationSettingsScreen() {
       capsulesEnabled: notificationPreferences.data?.capsules_enabled ?? true,
       countdownEnabled: notificationPreferences.data?.countdown_enabled ?? true,
       gamesEnabled: notificationPreferences.data?.games_enabled ?? true,
+      locationEnabled: notificationPreferences.data?.location_enabled ?? true,
       quietHoursEnabled: notificationPreferences.data?.quiet_hours_enabled ?? true,
     }),
     [notificationPreferences.data],
@@ -168,6 +170,15 @@ export function NotificationSettingsScreen() {
             label="Games"
             onValueChange={(nextValue) => void handleUpdatePreference("gamesEnabled", nextValue)}
             value={preferences.gamesEnabled}
+          />
+          <NotificationPreferenceToggle
+            accessibilityLabel="Where you are notification preference"
+            description="When your partner starts sharing the neighborhood they're in."
+            disabled={notificationPreferences.isUpdating}
+            icon="navigate-outline"
+            label="Where you are"
+            onValueChange={(nextValue) => void handleUpdatePreference("locationEnabled", nextValue)}
+            value={preferences.locationEnabled}
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Respect quiet hours preference"

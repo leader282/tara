@@ -29,6 +29,7 @@ export type UpsertNotificationPreferencesInput = {
   capsulesEnabled?: boolean;
   countdownEnabled?: boolean;
   gamesEnabled?: boolean;
+  locationEnabled?: boolean;
   quietHoursEnabled?: boolean;
 };
 
@@ -62,4 +63,5 @@ export type NotificationRoute =
   | "/(couple)/capsules"
   | `/(couple)/capsules/${string}`
   | "/(couple)/play"
-  | `/(couple)/play/${string}`;
+  | `/(couple)/play/${string}`
+  | "/(couple)/location";

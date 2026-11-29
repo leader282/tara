@@ -43,6 +43,10 @@ const FALLBACK_COPY_BY_TYPE: Record<string, { title: string; body: string }> = {
     title: "✨ Your game is finished",
     body: "See how it went in Play.",
   },
+  location_share: {
+    title: "Your partner is sharing where they are",
+    body: "Open Tara to see them on the map.",
+  },
 };
 
 const PARTNER_INITIATED_TYPES = new Set([
@@ -52,6 +56,7 @@ const PARTNER_INITIATED_TYPES = new Set([
   "game_invite",
   "game_turn",
   "game_result",
+  "location_share",
 ]);
 
 function fallbackCopyForType(notificationType: string): { title: string; body: string } {

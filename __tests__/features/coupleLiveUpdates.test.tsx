@@ -101,6 +101,11 @@ describe("couple live updates", () => {
       ["timeline_items", "INSERT", `couple_id=eq.${COUPLE_ID}`],
       ["game_sessions", "INSERT", `couple_id=eq.${COUPLE_ID}`],
       ["game_sessions", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
+      ["location_shares", "INSERT", `couple_id=eq.${COUPLE_ID}`],
+      ["location_shares", "DELETE", `couple_id=eq.${COUPLE_ID}`],
+      ["location_places", "INSERT", `couple_id=eq.${COUPLE_ID}`],
+      ["location_places", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
+      ["location_places", "DELETE", `couple_id=eq.${COUPLE_ID}`],
       ["profiles", "UPDATE", undefined],
       ["couple_settings", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
     ]);
@@ -141,6 +146,16 @@ describe("couple live updates", () => {
     expect(refreshedKeys(invalidateQueries)).toEqual(["games", "timeline"]);
   });
 
+  it("refreshes where you are when a place is shared", () => {
+    const queryClient = new QueryClient();
+    const invalidateQueries = jest.spyOn(queryClient, "invalidateQueries");
+    renderListener(queryClient, COUPLE_ID);
+
+    triggerChange("location_places", "INSERT");
+
+    expect(refreshedKeys(invalidateQueries)).toEqual(["location"]);
+  });
+
   it("refreshes the partner card when the partner edits their profile", () => {
     const queryClient = new QueryClient();
     const invalidateQueries = jest.spyOn(queryClient, "invalidateQueries");
@@ -169,6 +184,7 @@ describe("couple live updates", () => {
       "timeline",
       "presence",
       "games",
+      "location",
     ]);
   });
 
@@ -186,7 +202,7 @@ describe("couple live updates", () => {
     appStateListener?.("background");
     jest.advanceTimersByTime(60_000);
     appStateListener?.("active");
-    expect(invalidateQueries).toHaveBeenCalledTimes(7);
+    expect(invalidateQueries).toHaveBeenCalledTimes(8);
   });
 
   it("stops listening once there is no couple", () => {

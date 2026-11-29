@@ -379,6 +379,89 @@ export type Database = {
           },
         ]
       }
+      location_places: {
+        Row: {
+          arrived_at: string
+          couple_id: string
+          id: string
+          latitude: number
+          longitude: number
+          place_label: string | null
+          share_id: string
+          user_id: string
+        }
+        Insert: {
+          arrived_at?: string
+          couple_id: string
+          id?: string
+          latitude: number
+          longitude: number
+          place_label?: string | null
+          share_id: string
+          user_id: string
+        }
+        Update: {
+          arrived_at?: string
+          couple_id?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          place_label?: string | null
+          share_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_places_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "location_places_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "location_shares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      location_shares: {
+        Row: {
+          couple_id: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          couple_id: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          couple_id?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_shares_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       media_assets: {
         Row: {
           couple_id: string
@@ -619,6 +702,7 @@ export type Database = {
           countdown_enabled: boolean
           created_at: string
           games_enabled: boolean
+          location_enabled: boolean
           presence_enabled: boolean
           quiet_hours_enabled: boolean
           rituals_enabled: boolean
@@ -630,6 +714,7 @@ export type Database = {
           countdown_enabled?: boolean
           created_at?: string
           games_enabled?: boolean
+          location_enabled?: boolean
           presence_enabled?: boolean
           quiet_hours_enabled?: boolean
           rituals_enabled?: boolean
@@ -641,6 +726,7 @@ export type Database = {
           countdown_enabled?: boolean
           created_at?: string
           games_enabled?: boolean
+          location_enabled?: boolean
           presence_enabled?: boolean
           quiet_hours_enabled?: boolean
           rituals_enabled?: boolean
@@ -1235,6 +1321,16 @@ export type Database = {
           queued_files: number
         }[]
       }
+      purge_expired_location_shares: { Args: never; Returns: undefined }
+      record_location_place: {
+        Args: {
+          p_latitude: number
+          p_longitude: number
+          p_place_label?: string
+          p_share_id: string
+        }
+        Returns: string
+      }
       record_tap_together: {
         Args: { p_held_seconds: number }
         Returns: boolean
@@ -1364,6 +1460,14 @@ export type Database = {
           game_session_id: string
         }[]
       }
+      start_location_share: {
+        Args: { p_duration_minutes: number }
+        Returns: {
+          ends_at: string
+          share_id: string
+        }[]
+      }
+      stop_location_share: { Args: { p_share_id: string }; Returns: string }
       submit_doodle_guess: {
         Args: { p_game_session_id: string; p_guess: string }
         Returns: {

@@ -466,6 +466,23 @@ RPCs, all `security definer` and couple-checked:
 
 Notifications use `game_invite`, `game_turn`, and `game_result`, behind `notification_preferences.games_enabled`. Turn notifications are skipped while both partners are playing live (a move within the last two minutes). Finished and ended rounds are pruned with the timeline's retention by `prune_couple_history`; rounds untouched for 30 days are cleared too.
 
+### Where you are (added in 1.4.0)
+
+A share of one person's current spot on the map. Migrations: `20261128120000_location_shares.sql`, `20261128120100_location_share_workflows.sql`, `20261128120200_location_share_until_stopped.sql`, and `20261129120000_location_share_own_stop_and_map.sql`.
+
+`location_shares`: one row per person. `ends_at` is set for a 1-hour or 2-hour share, and null when they chose until they stop. Both partners can read it while it is still running (`ends_at` is null or still in the future). There is no ended row: stopping deletes it.
+
+`location_places`: one current spot per share, `numeric(9,6)` latitude and longitude, an optional neighborhood `place_label` with no digits, and `arrived_at`. A later fix moves that same row instead of leaving a trail. Deleted with the share.
+
+RPCs, all `security definer` and couple-checked:
+
+- `start_location_share(p_duration_minutes)`: 60, 120, or null for until they stop. Returns the share already running instead of starting a second one, and invites the partner once.
+- `record_location_place(p_share_id, p_latitude, p_longitude, p_place_label)`: only the person sharing. The function rounds before insert and drops labels that contain a number.
+- `stop_location_share(p_share_id)`: only the person who is sharing. Deletes the share and its place, and skips an unsent invitation.
+- `purge_expired_location_shares()`: deletes shares whose window has run out. Also runs every 15 minutes.
+
+The invitation type is `location_share`, behind `notification_preferences.location_enabled`. Its payload is `{ "type": "location_share" }` with no coordinates. If a timed share would already be over by the time quiet hours end, the invitation is not queued. An open-ended share can still be delivered after quiet hours. `purge_expired_location_shares` deletes only shares whose `ends_at` has passed.
+
 ## 5. Key constraints
 
 - All shared domain rows must be scoped by `couple_id`.
@@ -478,7 +495,7 @@ Notifications use `game_invite`, `game_turn`, and `game_result`, behind `notific
 - `ritual_completions` must allow only one completion per user per ritual occurrence.
 - Partner ritual responses must remain hidden until both partners complete the occurrence; this is an RLS requirement, not a client-only behavior.
 - `presence_events.optional_message` max length is 240.
-- No schema should include public profile discoverability, followers, full chat threads, read receipts, last-seen, live GPS, latitude, or longitude.
+- No schema should include public profile discoverability, followers, full chat threads, read receipts, last-seen, exact GPS, or a location trail that outlives a share. Coarse coordinates exist only on `location_places` while that person's share is still running.
 
 ## 6. Key indexes
 

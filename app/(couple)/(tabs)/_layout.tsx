@@ -37,19 +37,19 @@ export default function CoupleTabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="rituals"
-        options={{
-          title: "Rituals",
-          tabBarButtonTestID: "tab-rituals",
-          tabBarIcon: tabIcon("sparkles", "sparkles-outline"),
-        }}
-      />
-      <Tabs.Screen
         name="play"
         options={{
           title: "Play",
           tabBarButtonTestID: "tab-play",
           tabBarIcon: tabIcon("game-controller", "game-controller-outline"),
+        }}
+      />
+      <Tabs.Screen
+        name="location"
+        options={{
+          title: "Location",
+          tabBarButtonTestID: "tab-location",
+          tabBarIcon: tabIcon("navigate", "navigate-outline"),
         }}
       />
       <Tabs.Screen

@@ -6,7 +6,7 @@ Complete this checklist before approving any internal distribution build.
 
 - [ ] No public profiles exist in app routes or API behavior.
 - [ ] No public discovery, follower graph, or public feed exists.
-- [ ] No exact GPS collection, storage, or sharing is implemented.
+- [ ] Location is off until that person starts a share, shown as their current spot on the map, and deleted when the share ends. No route, leftover trail, or way for the partner to stop it.
 - [ ] No default last-seen behavior exists.
 - [ ] No default read receipts exist.
 

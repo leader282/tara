@@ -77,6 +77,18 @@ Use this checklist for internal QA on real devices. Complete with at least two u
 - [ ] Turning off Games in notification settings stops game notifications.
 - [ ] With the system's Reduce Motion on, bursts and loops don't play and everything still works.
 
+## 8c) Location (two phones on 1.4.1, both signed in to the same couple)
+
+Needs the 1.4.1 build, with a Google Maps key in the build. On an emulator, set a location with `adb emu geo fix <longitude> <latitude>` before starting a share. Background updates and the persistent notification need a real phone.
+
+- [ ] The tabs are Home, Play, Location, Capsules, Timeline. Home has no location card. Rituals open from Today's ritual on home.
+- [ ] A chooses 2 hours. The system location prompt appears, then a persistent "Sharing where you are" notification, and the map shows A's spot. Not a path.
+- [ ] B sees A's dot on the Location tab and gets one invitation. B does not start sharing just because A did, and B has no way to stop A's share.
+- [ ] Moving A moves the same dot. It does not draw a route.
+- [ ] A stops the share. The dot disappears on both, and nothing about it is left on the timeline.
+- [ ] Turning off "Where you are" in notification settings stops the invitation. The share still shows when B opens Tara.
+- [ ] Denying location leaves the share unstarted.
+
 ## 9) Media upload/access
 
 - [ ] Photo picker flow works on both iOS and Android physical devices.

@@ -44,8 +44,11 @@ tags:
     visible: ${"Hug sent to " + E2E_PARTNER_NAME}
     timeout: 30000
 
-- tapOn:
-    id: "tab-rituals"
+- scrollUntilVisible:
+    element: "Today's ritual"
+    direction: UP
+    timeout: 10000
+- tapOn: "Today's ritual"
 - extendedWaitUntil:
     visible: "Small prompts you both answer in your own time, from wherever you are."
     timeout: 20000

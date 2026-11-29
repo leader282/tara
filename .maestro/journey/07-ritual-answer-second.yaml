@@ -6,7 +6,8 @@ tags:
 ---
 - runFlow: ../shared/resume-to-tabs.yaml
 - tapOn:
-    id: "tab-rituals"
+    id: "tab-home"
+- tapOn: "Today's ritual"
 - extendedWaitUntil:
     visible: "Small prompts you both answer in your own time, from wherever you are."
     timeout: 20000

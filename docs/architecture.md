@@ -14,7 +14,7 @@
 
 - Exactly two members per couple space in MVP; every shared feature must be tenant-scoped by `couple_id`.
 - No public surfaces: no discovery, social graph, followers, or shareable public feeds.
-- No surveillance mechanics in MVP: no live GPS architecture, no exact location tracking, no default read receipts/last-seen model.
+- No surveillance mechanics: location is an explicit share of a live spot on the map (1 hour, 2 hours, or until they stop), not a route or an always-on trail, and there is no default read receipts/last-seen model. Only the person sharing can stop it.
 - No monetization architecture in MVP: no paywalls, subscriptions, billing services, or entitlement system.
 - No full chat system in MVP; interactions stay intentional and lightweight (signals, moments, rituals, capsules, timeline).
 - Locked capsule content must remain separate from capsule metadata, with unlock/privacy enforced at the data layer (RLS/RPC), not UI hiding.

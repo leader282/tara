@@ -54,6 +54,10 @@ export const queryKeys = {
     historyList: (coupleId: string) => ["rituals", "history", coupleId] as const,
     history: (coupleId: string, limit = 30) => ["rituals", "history", coupleId, limit] as const,
   },
+  location: {
+    all: ["location"] as const,
+    shares: (coupleId: string) => ["location", "shares", coupleId] as const,
+  },
   games: {
     all: ["games"] as const,
     summaries: (coupleId: string) => ["games", "summaries", coupleId] as const,

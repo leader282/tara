@@ -42,6 +42,7 @@ describe("notification route mapping", () => {
     expect(resolveNotificationRouteFromData({ type: "game_invite", game_type: "tap_together" })).toBe(
       "/(couple)/play/tap-together"
     );
+    expect(resolveNotificationRouteFromData({ type: "location_share" })).toBe("/(couple)/location");
   });
 
   it("routes capsule notifications to capsule list when id is absent", () => {

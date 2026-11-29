@@ -3,6 +3,29 @@
 This checklist is for QA/release hardening only.  
 Phase 14F does **not** include public store submission.
 
+## 1.4.1 internal build
+
+The Location tab replaces Rituals in the tab bar (Home, Play, Location, Capsules, Timeline).
+A share is a live spot on a Tara-styled Google map. Only the person sharing can stop it.
+The map is a native module and needs `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` at build time, so 1.4.0
+cannot take it over the air.
+
+Already on the hosted project: `20261128120000_location_shares`,
+`20261128120100_location_share_workflows`, `20261128120200_location_share_until_stopped`, and
+`20261129120000_location_share_own_stop_and_map`. `process-notification-queue` delivers
+`location_share` and tells them to open the map. Version is `1.4.2` (Android `versionCode` 7,
+iOS `buildNumber` 7). The 1.4.1 map was black because the Maps package removed the API key
+from the Android app.
+
+- [ ] Install the finished 1.4.2 preview build over 1.4.1 on both phones:
+      https://expo.dev/accounts/leader282/projects/tara/builds/5af04418-f660-4159-8786-469e7dc395a6
+
+On two physical phones (see `docs/manual-test-checklist.md`, section 8c):
+
+- [ ] Starting a share shows the persistent "Sharing where you are" notification and a dot on the map.
+- [ ] The other phone sees the dot and not a route. Only the person sharing can remove it.
+- [ ] Quiet hours don't deliver "they're sharing" after the share has already ended.
+
 ## 1.3.0 internal build
 
 Adds the Play tab (This or That, Guess my answer, Doodle and guess, tic-tac-toe, dots and boxes,

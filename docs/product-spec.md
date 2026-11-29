@@ -120,11 +120,11 @@ These are hard boundaries for MVP and the current roadmap direction. Anything ou
 - **Not a dating app.** No matching, no discovery of new people.
 - **Not a social network.** No public profiles, no followers, no audience, no feed of strangers.
 - **Not a generic chat app.** Tara is not trying to replace messaging; expression is intentional and lightweight, not high-volume.
-- **Not a surveillance app.** No exact GPS tracking in MVP, no covert monitoring, no "checking up on" mechanics.
+- **Not a surveillance app.** No covert monitoring and no checking-up mechanics. Location is a share someone starts, never something the other person turns on.
 - **No public profiles.**
 - **No followers or social graph.**
 - **No dating/discovery surfaces.**
-- **No exact GPS / live location tracking in MVP.**
+- **No routes or always-on location.** A partner can share where they are on the map for 1 hour, 2 hours, or until they stop. It is a live spot, not a path, and it is deleted when the share ends. It is never on until they start it, and only they can stop it.
 - **No "last seen" by default.** Presence is intentional and opt-in, never ambient surveillance.
 - **No read receipts by default.**
 - **No guilt-based streaks.** Rituals encourage rhythm, never punish a missed day.
@@ -250,6 +250,15 @@ A Play tab with small games for two. They follow the same rules as everything el
 - Notifications are invitations, behind their own Games preference: "Kavya played This or That", never "Kavya is waiting". Turn notifications pause while both are playing live, and live invites are skipped during the partner's quiet hours rather than delivered late.
 - Finished rounds land on the timeline and are pruned with it.
 
+### 11.13 Location (added in 1.4.0)
+
+- A Location tab: Home, Play, Location, Capsules, Timeline. It is not on the home screen. Rituals stay available from home.
+- Off until that person starts a window of 1 hour, 2 hours, or until they stop. One hour and two hours end on their own. Until they stop stays on until they stop it. One person sharing does not share the other.
+- The partner sees them as a dot on a Tara-styled map, like a ride app shows one person. Not a route, and nothing is kept after the window.
+- The current spot is stored at street level, with a neighborhood name only when it has no street number. Stopping, or the window ending, deletes the share and its place. Only the person sharing can stop it.
+- One invitation when a share starts ("Kavya is sharing where they are"), behind its own preference. No notification when it stops. Quiet hours can hold that invitation, but they will not deliver it after a 1-hour or 2-hour share has already ended. An until-you-stop share can still be delivered after quiet hours, because it is still on.
+- Needs a new native build. Background updates use a persistent notification on the sharer's phone for the whole window.
+
 ---
 
 ## 12. Privacy and emotional safety principles
@@ -260,7 +269,7 @@ Privacy is not a feature in Tara — it is the foundation. Emotional safety is t
 - **Two-partner isolation is absolute.** All content belongs to a couple space; a partner can only ever access data from their own couple space. This is enforced at the data layer (row-level security), not just the UI. (See `rls-policies.md`.)
 - **Private by default.** There are no public surfaces, profiles, links, or shares. Nothing in Tara is discoverable by anyone outside the couple.
 - **Sensitive reveal rules are data-enforced.** Locked capsule content and ritual partner responses are protected by RLS/RPC checks, never by UI hiding alone.
-- **Data minimization.** Collect only what a feature needs. No exact GPS/location in MVP.
+- **Data minimization.** Collect only what a feature needs. Location is collected only during a share that person started, kept as the current spot on the map, and deleted when the share ends.
 - **User control of data.** Each partner can export and delete their data and account.
 
 **Consent & presence**
@@ -275,7 +284,7 @@ Privacy is not a feature in Tara — it is the foundation. Emotional safety is t
 
 **Safety guardrails to keep in mind during build**
 - Default settings must be the safe/private ones; safety is never opt-in-only.
-- Any future presence feature must be mutual, explicit, reversible, and non-surveillance (no default-on or GPS-style tracking).
+- Any presence feature must be explicit, reversible, and non-surveillance. Where-you-are is the allowed shape: one person starts it, it is coarse, it ends on its own, and either person can delete it. Default-on tracking, exact pins, and routes are not.
 
 ---
 

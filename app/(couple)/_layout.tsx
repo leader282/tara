@@ -4,6 +4,7 @@ import { GateErrorScreen, GateLoadingScreen } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useActiveCoupleState } from "@/features/couple/hooks/useActiveCoupleState";
 import { useCoupleLiveUpdates } from "@/features/couple/hooks/useCoupleLiveUpdates";
+import { useLocationSharingSession } from "@/features/location/hooks/useLocationSharingSession";
 import { useRetryAppGates } from "@/features/couple/hooks/useRetryAppGates";
 import { useOnboardingGate } from "@/features/onboarding/hooks/useOnboardingGate";
 import { PartnerPresenceAlerts } from "@/features/presence/components/PartnerPresenceAlerts";
@@ -18,7 +19,9 @@ export default function CoupleLayout() {
   const onboardingGate = useOnboardingGate();
   const coupleGate = useActiveCoupleState();
   const retryGates = useRetryAppGates();
-  useCoupleLiveUpdates(coupleGate.state.status === "paired" ? coupleGate.state.couple.id : null);
+  const coupleId = coupleGate.state.status === "paired" ? coupleGate.state.couple.id : null;
+  useCoupleLiveUpdates(coupleId);
+  useLocationSharingSession(coupleId);
 
   if (isInitializing || onboardingGate.isLoading) {
     return <GateLoadingScreen label="Preparing your couple space..." />;

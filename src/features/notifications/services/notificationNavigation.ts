@@ -63,6 +63,8 @@ export function resolveNotificationRouteFromData(data: unknown): NotificationRou
       const gameSessionId = toUuidOrNull(payload.game_session_id);
       return gameSessionId ? `/(couple)/play/${gameSessionId}` : "/(couple)/play";
     }
+    case "location_share":
+      return "/(couple)/location";
     default:
       return null;
   }
