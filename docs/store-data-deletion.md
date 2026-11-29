@@ -10,12 +10,18 @@ Public pages, ready to redeploy with the invite site:
 - What is kept: a deletion record with the account removed, and the partner's account plus the photos the partner uploaded.
 - In-app copy of written data: Settings, Account and safety, Save a copy. Photos and videos are not in the file.
 
+Done from commit `6960343` on `main`:
+
+- Invite site redeployed. `https://tara-invite.vercel.app/privacy` and `https://tara-invite.vercel.app/delete-account` return the new pages.
+- Migration `20261129140000_production_account_lifecycle` is on the hosted project. The deletion job is scheduled at minute 20 of every hour.
+- `process-account-deletion-requests` is deployed. A live call returned `dryRun: false`.
+- One controlled deletion completed. A disposable account was removed (`completed: 1`, auth user gone). A separate throwaway upload was queued and removed, and its couple space was closed. No real account was deleted.
+
 Still required before `eas submit`:
 
-- Redeploy the invite site so those two URLs resolve.
-- Deploy `process-account-deletion-requests` from the same commit, with `ACCOUNT_DELETION_DRY_RUN` unset, and record one controlled deletion.
 - Put the developer email on the Play listing. That address is the support path named above.
 - Paste the Data safety answers below into Play Console.
+- Build and submit a production binary that includes the in-app location disclosure and Save a copy. Preview builds already on the phones do not have those screens until that build.
 
 ## Google Play Data safety answers
 
