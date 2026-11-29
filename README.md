@@ -212,6 +212,8 @@ Any privacy failure is a release blocker.
 
 ## EAS Builds
 
+Ship from GitHub first. Commit and push the change, and let CI run, before `eas build`, `eas update`, a hosted `supabase db push` or `supabase functions deploy`, or `vercel deploy` for the invite page. EAS uploads the local tree, so a build started from uncommitted work never reaches GitHub. Agents follow `.cursor/rules/ship-from-github.mdc`.
+
 Configured profiles live in `eas.json`:
 
 - `development`: internal development client

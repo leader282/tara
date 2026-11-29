@@ -148,7 +148,7 @@ npx eas whoami --non-interactive
 npx eas build:list --limit 3 --non-interactive
 ```
 
-Only run real builds after explicit local approval in Cursor:
+Only run real builds after explicit local approval in Cursor, and only from a commit already pushed to GitHub (`git status` clean, `HEAD` on `origin`). Apply any hosted migrations and function deploys from that same commit before starting the build. See `.cursor/rules/ship-from-github.mdc`.
 
 ```bash
 npx eas build --platform ios --profile preview

@@ -1,0 +1,35 @@
+---
+description: Ship app, database, and invite-page changes from a GitHub commit before Expo, Supabase, or Vercel
+alwaysApply: true
+---
+
+# Ship from GitHub first
+
+GitHub is the source of truth. EAS Build uploads the working tree, not the commit on GitHub, and hosted Supabase and the invite page are updated by hand. A preview on the phones can therefore exist while CI, review, and the next session never see the code.
+
+## Before any remote deploy
+
+Leave these unrun until the change is committed and pushed:
+
+- `eas build`, `eas update`, `eas submit`
+- `supabase db push`, `supabase functions deploy`, or SQL applied on the hosted project
+- `cd web/invite && vercel deploy`
+
+When the user asks to ship and `git status` is dirty, stop and ask them to commit and push. Continue only after the tree is clean and `git rev-parse HEAD` is on `origin`. Committing and pushing still require the user to ask for them.
+
+## Order
+
+1. Commit the app, migrations, `src/lib/supabase/database.types.ts`, edge functions, and the docs for the change. Push and open a pull request so CI runs typecheck, lint, unit tests, and database tests on that commit.
+2. Apply hosted Supabase from that commit. `supabase migration list --linked` must list the same migration files. Deploy only functions that commit changed.
+3. Start the EAS build from that commit. Use the `preview` or `development` profile. Write the build URL and the git SHA together in `docs/release-checklist.md`. The `production` profile and `eas submit` need explicit release-owner approval.
+4. Redeploy the invite page after its commit is pushed. The Vercel project is not connected to this repo, so `vercel deploy --prod` does not update GitHub.
+
+## Config that lives in two places
+
+Add a new `EXPO_PUBLIC_*` name to `.env.example` and to the matching EAS environment (`eas env:list --environment preview`). Add a new function secret name to `supabase/functions/.env.example` and to Supabase function secrets. Never commit values, `google-services.json`, or service-role keys.
+
+## Example
+
+A preview build is on the phones and `supabase migration list --linked` shows a migration that `git status` still lists as untracked. That feature is not shipped: CI never saw it.
+
+Push the commit, let CI finish, then `supabase db push` and `eas build --profile preview` from that SHA, and record the build link next to the SHA in `docs/release-checklist.md`.
