@@ -88,6 +88,9 @@ Needs the 1.4.1 build, with a Google Maps key in the build. On an emulator, set 
 - [ ] A stops the share. The dot disappears on both, and nothing about it is left on the timeline.
 - [ ] Turning off "Where you are" in notification settings stops the invitation. The share still shows when B opens Tara.
 - [ ] Denying location leaves the share unstarted.
+- [ ] Each person shows as an initials pin. When both are live, a dashed line joins them and the top chip shows how far apart they are.
+- [ ] A pins "At the bus stand". It appears as a bubble with the time on both maps, B gets one "pinned a note" notification, and tapping the note in the list moves the map to it.
+- [ ] Only A sees a delete button on A's note. Deleting it removes it from both maps.
 
 ## 9) Media upload/access
 

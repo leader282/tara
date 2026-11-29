@@ -10,6 +10,7 @@ export type LocationErrorCode =
   | "not_owner"
   | "ended"
   | "invalid_place"
+  | "invalid_note"
   | "network_error"
   | "unknown";
 
@@ -19,10 +20,11 @@ const locationErrorMessages: Record<LocationErrorCode, string> = {
   no_active_couple: "Your couple space isn't active yet.",
   not_paired_yet: "This opens once your partner has joined.",
   invalid_duration: "Choose 1 hour, 2 hours, or until you stop.",
-  not_found: "That share has already ended.",
-  not_owner: "Only you can change your own share.",
+  not_found: "That's already gone.",
+  not_owner: "That one isn't yours to change.",
   ended: "Sharing has ended.",
   invalid_place: "That place couldn't be saved.",
+  invalid_note: "Write a short note, up to 120 characters.",
   network_error: "Connection looks unstable right now. Please try again in a moment.",
   unknown: "We couldn't do that right now. Please try again.",
 };
@@ -54,7 +56,8 @@ const MESSAGE_CODES: [string[], LocationErrorCode][] = [
   [["active couple required", "expected exactly one active couple", "authentication required"], "no_active_couple"],
   [["choose 1 hour"], "invalid_duration"],
   [["could not be found"], "not_found"],
-  [["only you can update", "only you can stop"], "not_owner"],
+  [["only you can update", "only you can stop", "only you can delete"], "not_owner"],
+  [["write a short note"], "invalid_note"],
   [["sharing has ended"], "ended"],
   [["could not be saved"], "invalid_place"],
 ];

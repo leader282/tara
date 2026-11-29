@@ -1,13 +1,23 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { startLocationShare, stopLocationShare } from "@/features/location/api/locationApi";
+import {
+  deleteLocationNote,
+  dropLocationNote,
+  startLocationShare,
+  stopLocationShare,
+} from "@/features/location/api/locationApi";
 import type { ShareDurationMinutes } from "@/features/location/constants";
-import { beginDeviceUpdates, requestSharePermission, stopDeviceUpdates } from "@/features/location/device";
+import {
+  beginDeviceUpdates,
+  readSpotForNote,
+  requestSharePermission,
+  stopDeviceUpdates,
+} from "@/features/location/device";
 import "@/features/location/locationTask";
 import { LocationActionError, toLocationActionError, toLocationActionMessage } from "@/lib/errors/locationErrorMessages";
 import { queryKeys } from "@/lib/query/queryKeys";
 
-function invalidateShares(queryClient: ReturnType<typeof useQueryClient>) {
+function invalidateLocation(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.location.all });
 }
 
@@ -28,7 +38,7 @@ export function useLocationActions() {
       await beginDeviceUpdates({ shareId: share.shareId, endsAt: share.endsAt }, access);
       return access;
     },
-    onSuccess: () => invalidateShares(queryClient),
+    onSuccess: () => invalidateLocation(queryClient),
   });
 
   const stop = useMutation({
@@ -36,22 +46,38 @@ export function useLocationActions() {
       await stopLocationShare(shareId);
       await stopDeviceUpdates();
     },
-    onSuccess: () => invalidateShares(queryClient),
+    onSuccess: () => invalidateLocation(queryClient),
   });
+
+  const drop = useMutation({
+    mutationFn: async (body: string) => {
+      const spot = await readSpotForNote();
+      return dropLocationNote({ body, ...spot });
+    },
+    onSuccess: () => invalidateLocation(queryClient),
+  });
+
+  const remove = useMutation({
+    mutationFn: deleteLocationNote,
+    onSuccess: () => invalidateLocation(queryClient),
+  });
+
+  const failed = [start, stop, drop, remove].find((mutation) => mutation.error);
 
   return {
     startShare: start.mutateAsync,
     stopShare: stop.mutateAsync,
+    dropNote: drop.mutateAsync,
+    deleteNote: remove.mutateAsync,
     isStarting: start.isPending,
     isStopping: stop.isPending,
-    actionError: start.error
-      ? toLocationActionMessage(toLocationActionError(start.error))
-      : stop.error
-        ? toLocationActionMessage(toLocationActionError(stop.error))
-        : null,
+    isDropping: drop.isPending,
+    actionError: failed ? toLocationActionMessage(toLocationActionError(failed.error)) : null,
     clearActionError: () => {
       start.reset();
       stop.reset();
+      drop.reset();
+      remove.reset();
     },
   };
 }

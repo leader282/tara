@@ -13,6 +13,7 @@ Tara is a private space for exactly two partners. Tara does not provide public p
 - Couple-space content created by the two partners, such as presence pulses, ritual responses, memory capsule metadata/content, media attachments (up to five photos or videos of up to five seconds per ritual answer or capsule), reunion countdown details, and private timeline entries.
 - Device push-token data needed to send notifications when the user enables push notifications.
 - Location, only while that person has chosen to share it with their partner. A 1-hour or 2-hour share ends on its own. "Until I stop" stays on until they stop it. It is shown as their current spot on a map, not a path, and deleted when the share ends or they stop it. Their partner cannot turn it off.
+- A note someone pins on the map, with where they were when they pinned it. Both partners see it for 7 days, then it is deleted. The author can delete it sooner.
 - Account safety records, such as data export and deletion requests.
 - Operational diagnostics needed to keep the app reliable, with private content sanitized before logging or monitoring.
 

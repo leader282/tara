@@ -481,6 +481,11 @@ RPCs, all `security definer` and couple-checked:
 - `stop_location_share(p_share_id)`: only the person who is sharing. Deletes the share and its place, and skips an unsent invitation.
 - `purge_expired_location_shares()`: deletes shares whose window has run out. Also runs every 15 minutes.
 
+`location_notes` (migration `20261129130000_location_notes.sql`): a short note (1 to 120 characters) pinned where its author was, with `numeric(9,6)` coordinates, an optional neighborhood `place_label`, and `created_at`. Both partners can read notes from the last 7 days. Older notes are deleted hourly by `private.purge_old_location_notes()` and whenever a new note is pinned.
+
+- `drop_location_note(p_body, p_latitude, p_longitude, p_place_label)`: trims the note, rounds the coordinates, and notifies the partner with `location_note` (no note text or place in the notification). A notification that quiet hours would hold for more than an hour is not queued.
+- `delete_location_note(p_note_id)`: only the author. Skips an unsent notification.
+
 The invitation type is `location_share`, behind `notification_preferences.location_enabled`. Its payload is `{ "type": "location_share" }` with no coordinates. If a timed share would already be over by the time quiet hours end, the invitation is not queued. An open-ended share can still be delivered after quiet hours. `purge_expired_location_shares` deletes only shares whose `ends_at` has passed.
 
 ## 5. Key constraints
@@ -495,7 +500,7 @@ The invitation type is `location_share`, behind `notification_preferences.locati
 - `ritual_completions` must allow only one completion per user per ritual occurrence.
 - Partner ritual responses must remain hidden until both partners complete the occurrence; this is an RLS requirement, not a client-only behavior.
 - `presence_events.optional_message` max length is 240.
-- No schema should include public profile discoverability, followers, full chat threads, read receipts, last-seen, exact GPS, or a location trail that outlives a share. Coarse coordinates exist only on `location_places` while that person's share is still running.
+- No schema should include public profile discoverability, followers, full chat threads, read receipts, last-seen, exact GPS, or a location trail that outlives a share. Coordinates exist on `location_places` only while that person's share is still running, and on `location_notes` for 7 days after a note is pinned.
 
 ## 6. Key indexes
 

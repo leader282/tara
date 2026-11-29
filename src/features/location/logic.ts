@@ -1,4 +1,4 @@
-import type { LocationPlace, LocationShare } from "@/features/location/types";
+import type { LocationShare } from "@/features/location/types";
 
 const LABEL_PATTERN = /^[\p{L}\s.'-]+$/u;
 
@@ -49,14 +49,6 @@ export function isShareLive(share: Pick<LocationShare, "endsAt">, now = Date.now
   return Number.isFinite(endsAt) && endsAt > now;
 }
 
-export function shareUntilPhrase(endsAt: string | null, now = new Date()): string {
-  if (!endsAt) {
-    return "you stop";
-  }
-
-  return formatShareClock(endsAt, now);
-}
-
 export function formatShareClock(iso: string, now = new Date()): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
@@ -73,18 +65,37 @@ export function formatShareClock(iso: string, now = new Date()): string {
 }
 
 export function placeTitle(label: string | null): string {
-  return label ? `Near ${label}` : "A new place";
+  return label ? `Near ${label}` : "On the map";
 }
 
-export function shareDisclosure(partnerName: string, untilLabel: string): string {
-  return `${partnerName} can see where you are on the map until ${untilLabel}. Not the path you took.`;
+export function liveUntilCopy(endsAt: string | null, now = new Date()): string {
+  return endsAt ? `Live until ${formatShareClock(endsAt, now)}` : "Live until you stop";
 }
 
-export function partnerQuietCopy(partnerName: string): string {
-  return `${partnerName} isn't sharing where they are.`;
+export function noteTime(iso: string, now = new Date()): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const dayMs = 24 * 60 * 60 * 1000;
+  if (date.getTime() >= startOfToday) {
+    return clock;
+  }
+  if (date.getTime() >= startOfToday - dayMs) {
+    return `Yesterday, ${clock}`;
+  }
+
+  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+  return `${weekday}, ${clock}`;
 }
 
-function haversineKm(from: LocationPlace, to: LocationPlace): number {
+function haversineKm(
+  from: { latitude: number; longitude: number },
+  to: { latitude: number; longitude: number }
+): number {
   const earthRadiusKm = 6371;
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
   const latitudeDelta = toRadians(to.latitude - from.latitude);
@@ -98,12 +109,30 @@ function haversineKm(from: LocationPlace, to: LocationPlace): number {
   return 2 * earthRadiusKm * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-export function separationCopy(from: LocationPlace, to: LocationPlace): string {
+export function distanceKm(
+  from: { latitude: number; longitude: number },
+  to: { latitude: number; longitude: number }
+): number {
+  return haversineKm(from, to);
+}
+
+export function apartCopy(
+  from: { latitude: number; longitude: number },
+  to: { latitude: number; longitude: number }
+): string {
   const kilometers = haversineKm(from, to);
-  if (!Number.isFinite(kilometers) || kilometers < 2) {
-    return "In the same neighborhood";
+  if (!Number.isFinite(kilometers)) {
+    return "";
+  }
+  if (kilometers < 0.15) {
+    return "Together";
+  }
+  if (kilometers < 1) {
+    return `${Math.round((kilometers * 1000) / 50) * 50} m apart`;
+  }
+  if (kilometers < 10) {
+    return `${kilometers.toFixed(1)} km apart`;
   }
 
-  const rounded = kilometers >= 50 ? Math.round(kilometers / 10) * 10 : Math.round(kilometers);
-  return `About ${rounded.toLocaleString("en-US")} km apart`;
+  return `${Math.round(kilometers).toLocaleString("en-US")} km apart`;
 }

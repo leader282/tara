@@ -202,6 +202,49 @@ export async function readLocationAccess(): Promise<LocationAccess> {
   }
 }
 
+// Only frames the map on this phone. Never prompts and never shares anything.
+export async function readLastKnownSpot(): Promise<{ latitude: number; longitude: number } | null> {
+  if (!locationSharingSupported()) {
+    return null;
+  }
+
+  try {
+    const foreground = await Location.getForegroundPermissionsAsync();
+    if (foreground.status !== "granted") {
+      return null;
+    }
+
+    const position = await Location.getLastKnownPositionAsync();
+    return position ? { latitude: position.coords.latitude, longitude: position.coords.longitude } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function readSpotForNote(): Promise<{
+  latitude: number;
+  longitude: number;
+  placeLabel: string | null;
+}> {
+  if (!locationSharingSupported()) {
+    throw new LocationActionError("unavailable");
+  }
+
+  const permission = await Location.requestForegroundPermissionsAsync();
+  if (permission.status !== "granted") {
+    throw new LocationActionError("permission_denied");
+  }
+
+  const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+  const latitude = normalizeCoordinate(position.coords.latitude, 90);
+  const longitude = normalizeCoordinate(position.coords.longitude, 180);
+  if (latitude === null || longitude === null || (latitude === 0 && longitude === 0)) {
+    throw new LocationActionError("invalid_place");
+  }
+
+  return { latitude, longitude, placeLabel: await lookupNeighborhood(latitude, longitude) };
+}
+
 export async function requestSharePermission(): Promise<LocationAccess> {
   if (!locationSharingSupported()) {
     return "unavailable";

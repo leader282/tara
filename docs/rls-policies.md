@@ -371,6 +371,17 @@ Notes:
 
 - Stored coordinates are `numeric(9,6)`, one current spot per share. The write function rounds to six decimal places and updates that row. Place labels with a digit are not stored. Notifications for a share do not include coordinates or labels. Only the person sharing can stop the share.
 
+### `location_notes` (1.4.2)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | Active couple members can read notes created in the last 7 days. |
+| `INSERT` / `UPDATE` / `DELETE` | No direct writes. Only `drop_location_note` inserts, for the signed-in member. Only the author can delete, through `delete_location_note`. |
+
+Notes:
+
+- The table is in the Realtime publication. The `location_note` notification carries no note text, coordinates, or place.
+
 ### `realtime.messages` (Tap together, 1.3.0)
 
 | Operation | Policy intent |

@@ -64,6 +64,7 @@ export function resolveNotificationRouteFromData(data: unknown): NotificationRou
       return gameSessionId ? `/(couple)/play/${gameSessionId}` : "/(couple)/play";
     }
     case "location_share":
+    case "location_note":
       return "/(couple)/location";
     default:
       return null;

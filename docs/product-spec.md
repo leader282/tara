@@ -124,7 +124,7 @@ These are hard boundaries for MVP and the current roadmap direction. Anything ou
 - **No public profiles.**
 - **No followers or social graph.**
 - **No dating/discovery surfaces.**
-- **No routes or always-on location.** A partner can share where they are on the map for 1 hour, 2 hours, or until they stop. It is a live spot, not a path, and it is deleted when the share ends. It is never on until they start it, and only they can stop it.
+- **No routes or always-on location.** A partner can share where they are on the map for 1 hour, 2 hours, or until they stop. It is a live spot, not a path, and it is deleted when the share ends. It is never on until they start it, and only they can stop it. Either partner can pin a short note where they are ("At the bus stand"), which both see on the map with its time for a week.
 - **No "last seen" by default.** Presence is intentional and opt-in, never ambient surveillance.
 - **No read receipts by default.**
 - **No guilt-based streaks.** Rituals encourage rhythm, never punish a missed day.

@@ -379,6 +379,47 @@ export type Database = {
           },
         ]
       }
+      location_notes: {
+        Row: {
+          body: string
+          couple_id: string
+          created_at: string
+          id: string
+          latitude: number
+          longitude: number
+          place_label: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          couple_id: string
+          created_at?: string
+          id?: string
+          latitude: number
+          longitude: number
+          place_label?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          couple_id?: string
+          created_at?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          place_label?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_notes_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       location_places: {
         Row: {
           arrived_at: string
@@ -1226,7 +1267,17 @@ export type Database = {
           updated_at: string
         }[]
       }
+      delete_location_note: { Args: { p_note_id: string }; Returns: string }
       delete_memory_capsule: { Args: { p_capsule_id: string }; Returns: string }
+      drop_location_note: {
+        Args: {
+          p_body: string
+          p_latitude: number
+          p_longitude: number
+          p_place_label?: string
+        }
+        Returns: string
+      }
       enqueue_due_capsule_unlock_notifications: { Args: never; Returns: number }
       enqueue_due_ritual_reminders: { Args: never; Returns: number }
       ensure_daily_ritual: {

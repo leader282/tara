@@ -277,13 +277,13 @@ end;
 $$;
 
 select is(
-  (select count(*) from public.location_places),
+  (select count(*) from public.location_places where share_id = current_setting('test.share_id')::uuid),
   1::bigint,
   'where: repeated fixes keep a single pin'
 );
 
 select is(
-  (select latitude = 18 from public.location_places),
+  (select latitude = 18 from public.location_places where share_id = current_setting('test.share_id')::uuid),
   true,
   'where: the pin is the latest fix'
 );

@@ -1,18 +1,30 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE, type Region } from "react-native-maps";
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE, type LatLng, type Region } from "react-native-maps";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { AppText } from "@/components/ui";
-import type { LocationShare } from "@/features/location/types";
-import { colors, radii, shadows } from "@/theme/tokens";
+import { AppText, Avatar, IconButton } from "@/components/ui";
+import {
+  NoteDot,
+  NotePin,
+  PERSON_PIN_ANCHOR,
+  PersonPin,
+  type PinTone,
+} from "@/features/location/components/MapPins";
+import { readLastKnownSpot } from "@/features/location/device";
+import { apartCopy, noteTime } from "@/features/location/logic";
+import type { LocationNote } from "@/features/location/types";
+import { colors, radii, spacing } from "@/theme/tokens";
 
-const STREET_DELTA = 0.012;
+const STREET_DELTA = 0.01;
+const AREA_DELTA = 0.06;
+const RECENT_NOTE_MS = 24 * 60 * 60 * 1000;
 
 const EMPTY_REGION: Region = {
-  latitude: 20,
-  longitude: 0,
-  latitudeDelta: 40,
-  longitudeDelta: 40,
+  latitude: 22,
+  longitude: 79,
+  latitudeDelta: 30,
+  longitudeDelta: 30,
 };
 
 // A quiet Google map: warm ground, paper roads, Tara's water and parks.
@@ -23,6 +35,7 @@ const TARA_MAP_STYLE = [
   { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#E7DAD3" }] },
   { featureType: "poi", elementType: "geometry", stylers: [{ color: "#F4EDE8" }] },
   { featureType: "poi", elementType: "labels.icon", stylers: [{ saturation: -70 }] },
+  { featureType: "poi.business", stylers: [{ visibility: "off" }] },
   { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#E3F2EA" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#FFFFFF" }] },
   { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#E7DAD3" }] },
@@ -31,187 +44,359 @@ const TARA_MAP_STYLE = [
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#E7EEF8" }] },
 ];
 
-type MapPoint = {
-  id: string;
-  latitude: number;
-  longitude: number;
-  title: string;
-  tone: "own" | "partner";
-};
-
-function latestPoint(share: LocationShare | null, title: string, tone: MapPoint["tone"]): MapPoint | null {
-  const place = share?.places[0];
-  if (!place) {
-    return null;
-  }
+// Fits every point with room for pin height and bubble width. mapPadding keeps the region clear
+// of the top chip and the sheet.
+function regionAround(points: LatLng[]): Region {
+  const latitudes = points.map((point) => point.latitude);
+  const longitudes = points.map((point) => point.longitude);
+  const minLatitude = Math.min(...latitudes);
+  const maxLatitude = Math.max(...latitudes);
+  const minLongitude = Math.min(...longitudes);
+  const maxLongitude = Math.max(...longitudes);
 
   return {
-    id: share.id,
-    latitude: place.latitude,
-    longitude: place.longitude,
-    title,
-    tone,
+    latitude: (minLatitude + maxLatitude) / 2 + (maxLatitude - minLatitude) * 0.12,
+    longitude: (minLongitude + maxLongitude) / 2,
+    latitudeDelta: Math.max(STREET_DELTA, (maxLatitude - minLatitude) * 1.9),
+    longitudeDelta: Math.max(STREET_DELTA, (maxLongitude - minLongitude) * 1.9),
   };
 }
 
-function PersonPuck({ tone }: { tone: MapPoint["tone"] }) {
-  const ink = tone === "own";
+export type MapPerson = {
+  name: string;
+  spot: LatLng | null;
+};
+
+type WhereMapProps = {
+  me: MapPerson;
+  partner: MapPerson;
+  ownUserId: string | null;
+  notes: LocationNote[];
+  selectedNoteId: string | null;
+  onSelectNote: (noteId: string | null) => void;
+  bottomInset: number;
+};
+
+// Android snapshots a marker view and does not redraw it for style changes, so a marker is
+// remounted (keyed by contentKey) whenever it should look different, then frozen once drawn.
+function SnapshotMarker(props: {
+  coordinate: LatLng;
+  anchor: { x: number; y: number };
+  contentKey: string;
+  zIndex?: number;
+  onPress?: () => void;
+  children: ReactNode;
+}) {
+  return <FreezingMarker key={props.contentKey} {...props} />;
+}
+
+function FreezingMarker({
+  coordinate,
+  anchor,
+  zIndex,
+  onPress,
+  children,
+}: {
+  coordinate: LatLng;
+  anchor: { x: number; y: number };
+  contentKey: string;
+  zIndex?: number;
+  onPress?: () => void;
+  children: ReactNode;
+}) {
+  const [tracking, setTracking] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setTracking(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <View style={styles.puckWrap}>
-      <View style={[styles.halo, ink ? styles.haloOwn : styles.haloPartner]} />
-      <View style={[styles.puck, ink ? styles.puckOwn : styles.puckPartner]}>
-        <View style={styles.puckCore} />
+    <Marker
+      anchor={anchor}
+      coordinate={coordinate}
+      onPress={onPress}
+      tracksViewChanges={tracking}
+      zIndex={zIndex}
+    >
+      {children}
+    </Marker>
+  );
+}
+
+export function WhereMap({
+  me,
+  partner,
+  ownUserId,
+  notes,
+  selectedNoteId,
+  onSelectNote,
+  bottomInset,
+}: WhereMapProps) {
+  const mapRef = useRef<MapView>(null);
+  const followRef = useRef(true);
+  const insets = useSafeAreaInsets();
+  const [now] = useState(() => Date.now());
+  const [mapReady, setMapReady] = useState(false);
+
+  const bubbleNoteIds = useMemo(() => {
+    const ids = new Set<string>();
+    const seen = new Set<string>();
+    for (const note of notes) {
+      if (!seen.has(note.userId) && now - Date.parse(note.createdAt) < RECENT_NOTE_MS) {
+        ids.add(note.id);
+      }
+      seen.add(note.userId);
+    }
+    if (selectedNoteId) {
+      ids.add(selectedNoteId);
+    }
+    return ids;
+  }, [notes, now, selectedNoteId]);
+
+  const framePoints = useMemo(() => {
+    const points: LatLng[] = [];
+    if (me.spot) {
+      points.push(me.spot);
+    }
+    if (partner.spot) {
+      points.push(partner.spot);
+    }
+    for (const note of notes) {
+      if (bubbleNoteIds.has(note.id)) {
+        points.push({ latitude: note.latitude, longitude: note.longitude });
+      }
+    }
+    return points;
+  }, [bubbleNoteIds, me.spot, notes, partner.spot]);
+
+  const frame = useCallback(
+    (animated: boolean) => {
+      const map = mapRef.current;
+      if (!map || !mapReady || framePoints.length === 0) {
+        return;
+      }
+
+      map.animateToRegion(regionAround(framePoints), animated ? 450 : 0);
+    },
+    [framePoints, mapReady]
+  );
+
+  const frameKey = framePoints.map((point) => `${point.latitude},${point.longitude}`).join("|");
+  useEffect(() => {
+    if (followRef.current && !selectedNoteId) {
+      frame(true);
+    }
+  }, [frame, frameKey, selectedNoteId]);
+
+  useEffect(() => {
+    if (framePoints.length > 0) {
+      return;
+    }
+
+    let cancelled = false;
+    void readLastKnownSpot().then((spot) => {
+      if (!cancelled && spot) {
+        mapRef.current?.animateToRegion({ ...spot, latitudeDelta: AREA_DELTA, longitudeDelta: AREA_DELTA }, 450);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [framePoints.length]);
+
+  const selectedNote = notes.find((note) => note.id === selectedNoteId) ?? null;
+  useEffect(() => {
+    if (!selectedNote) {
+      return;
+    }
+
+    followRef.current = false;
+    mapRef.current?.animateCamera(
+      { center: { latitude: selectedNote.latitude, longitude: selectedNote.longitude }, zoom: 16.5 },
+      { duration: 450 }
+    );
+  }, [selectedNote]);
+
+  const recenter = () => {
+    followRef.current = true;
+    onSelectNote(null);
+    frame(true);
+  };
+
+  const toneFor = (userId: string): PinTone => (userId === ownUserId ? "own" : "partner");
+  const both = me.spot && partner.spot ? { from: me.spot, to: partner.spot } : null;
+
+  let status: string | null = null;
+  if (both) {
+    status = apartCopy(both.from, both.to);
+  } else if (partner.spot) {
+    status = `${partner.name} is live`;
+  } else if (me.spot) {
+    status = "You're live";
+  }
+
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <MapView
+        customMapStyle={TARA_MAP_STYLE}
+        initialRegion={
+          framePoints[0]
+            ? { ...framePoints[0], latitudeDelta: STREET_DELTA, longitudeDelta: STREET_DELTA }
+            : EMPTY_REGION
+        }
+        // react-native-maps on Android crashes if padding changes before the map exists.
+        mapPadding={mapReady ? { top: insets.top + 64, right: 0, bottom: bottomInset, left: 0 } : undefined}
+        onMapReady={() => setMapReady(true)}
+        onPanDrag={() => {
+          followRef.current = false;
+        }}
+        onPress={() => onSelectNote(null)}
+        provider={PROVIDER_GOOGLE}
+        ref={mapRef}
+        rotateEnabled={false}
+        showsCompass={false}
+        showsMyLocationButton={false}
+        showsPointsOfInterests
+        showsUserLocation={false}
+        style={StyleSheet.absoluteFill}
+        toolbarEnabled={false}
+      >
+        {both ? (
+          <Polyline
+            coordinates={[both.from, both.to]}
+            geodesic
+            lineDashPattern={[10, 10]}
+            strokeColor="rgba(184, 82, 74, 0.55)"
+            strokeWidth={3}
+          />
+        ) : null}
+
+        {notes.map((note) => {
+          const tone = toneFor(note.userId);
+          const coordinate = { latitude: note.latitude, longitude: note.longitude };
+          const select = () => onSelectNote(note.id);
+
+          if (!bubbleNoteIds.has(note.id)) {
+            return (
+              <SnapshotMarker
+                anchor={{ x: 0.5, y: 0.5 }}
+                contentKey={tone}
+                coordinate={coordinate}
+                key={note.id}
+                onPress={select}
+                zIndex={1}
+              >
+                <NoteDot tone={tone} />
+              </SnapshotMarker>
+            );
+          }
+
+          const selected = note.id === selectedNoteId;
+          const time = noteTime(note.createdAt);
+          return (
+            <SnapshotMarker
+              anchor={{ x: 0.5, y: 1 }}
+              contentKey={`${tone}:${selected}:${time}:${note.body}`}
+              coordinate={coordinate}
+              key={note.id}
+              onPress={select}
+              zIndex={selected ? 30 : 10}
+            >
+              <NotePin body={note.body} selected={selected} time={time} tone={tone} />
+            </SnapshotMarker>
+          );
+        })}
+
+        {partner.spot ? (
+          <SnapshotMarker
+            anchor={PERSON_PIN_ANCHOR}
+            contentKey={`partner:${partner.name}`}
+            coordinate={partner.spot}
+            zIndex={20}
+          >
+            <PersonPin name={partner.name} tone="partner" />
+          </SnapshotMarker>
+        ) : null}
+
+        {me.spot ? (
+          <SnapshotMarker
+            anchor={PERSON_PIN_ANCHOR}
+            contentKey={`own:${me.name}`}
+            coordinate={me.spot}
+            zIndex={21}
+          >
+            <PersonPin name={me.name} tone="own" />
+          </SnapshotMarker>
+        ) : null}
+      </MapView>
+
+      <View pointerEvents="box-none" style={[styles.topBar, { top: insets.top + spacing.sm }]}>
+        <View style={styles.coupleChip}>
+          <View style={styles.faces}>
+            <Avatar name={me.name} ring size={30} tone="ink" />
+            <Avatar name={partner.name} ring size={30} style={styles.secondFace} tone="primary" />
+          </View>
+          <AppText numberOfLines={1} style={styles.chipText} variant="label">
+            {status ?? `You & ${partner.name}`}
+          </AppText>
+          {me.spot || partner.spot ? <View style={styles.liveDot} /> : null}
+        </View>
+        {framePoints.length > 0 ? (
+          <IconButton
+            accessibilityLabel="Show both of you"
+            icon="scan-outline"
+            onPress={recenter}
+            size={44}
+            style={styles.recenter}
+            testID="where-recenter"
+            variant="surface"
+          />
+        ) : null}
       </View>
     </View>
   );
 }
 
-type WhereMapProps = {
-  partnerName: string;
-  ownShare: LocationShare | null;
-  partnerShare: LocationShare | null;
-};
-
-export function WhereMap({ partnerName, ownShare, partnerShare }: WhereMapProps) {
-  const mapRef = useRef<MapView>(null);
-  const points = useMemo(
-    () =>
-      [
-        latestPoint(partnerShare, partnerName, "partner"),
-        latestPoint(ownShare, "You", "own"),
-      ].filter((point): point is MapPoint => point !== null),
-    [ownShare, partnerName, partnerShare]
-  );
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || points.length === 0) {
-      return;
-    }
-
-    if (points.length === 1) {
-      const [point] = points;
-      map.animateToRegion(
-        {
-          latitude: point.latitude,
-          longitude: point.longitude,
-          latitudeDelta: STREET_DELTA,
-          longitudeDelta: STREET_DELTA,
-        },
-        450
-      );
-      return;
-    }
-
-    map.fitToCoordinates(
-      points.map((point) => ({ latitude: point.latitude, longitude: point.longitude })),
-      {
-        edgePadding: { top: 72, right: 56, bottom: 48, left: 56 },
-        animated: true,
-      }
-    );
-  }, [points]);
-
-  return (
-    <View style={styles.fill}>
-      <MapView
-        customMapStyle={TARA_MAP_STYLE}
-        initialRegion={
-          points[0]
-            ? {
-                latitude: points[0].latitude,
-                longitude: points[0].longitude,
-                latitudeDelta: STREET_DELTA,
-                longitudeDelta: STREET_DELTA,
-              }
-            : EMPTY_REGION
-        }
-        mapPadding={{ top: 12, right: 12, bottom: 12, left: 12 }}
-        provider={PROVIDER_GOOGLE}
-        ref={mapRef}
-        rotateEnabled
-        showsCompass={false}
-        showsMyLocationButton={false}
-        showsPointsOfInterests
-        showsUserLocation={false}
-        style={styles.fill}
-        toolbarEnabled={false}
-      >
-        {points.map((point) => (
-          <Marker
-            anchor={{ x: 0.5, y: 0.5 }}
-            coordinate={{ latitude: point.latitude, longitude: point.longitude }}
-            key={point.id}
-            title={point.title}
-            tracksViewChanges={false}
-          >
-            <PersonPuck tone={point.tone} />
-          </Marker>
-        ))}
-      </MapView>
-      {points.length === 0 ? (
-        <View pointerEvents="none" style={styles.empty}>
-          <AppText color="textSecondary" variant="caption">
-            The map fills in when someone is sharing.
-          </AppText>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  fill: {
-    flex: 1,
+  topBar: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    left: spacing.lg,
+    position: "absolute",
+    right: spacing.lg,
   },
-  empty: {
-    alignSelf: "center",
+  coupleChip: {
+    alignItems: "center",
     backgroundColor: colors.surface,
     borderRadius: radii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    position: "absolute",
-    top: 16,
-    ...shadows.card,
+    boxShadow: "0px 6px 18px rgba(51, 30, 22, 0.12)",
+    flexDirection: "row",
+    flexShrink: 1,
+    gap: spacing.sm,
+    paddingLeft: 6,
+    paddingRight: spacing.lg,
+    paddingVertical: 6,
   },
-  puckWrap: {
-    alignItems: "center",
-    height: 54,
-    justifyContent: "center",
-    width: 54,
+  faces: {
+    flexDirection: "row",
   },
-  halo: {
-    borderRadius: radii.pill,
-    height: 46,
-    position: "absolute",
-    width: 46,
+  secondFace: {
+    marginLeft: -10,
   },
-  haloPartner: {
-    backgroundColor: "rgba(184, 82, 74, 0.22)",
+  chipText: {
+    flexShrink: 1,
   },
-  haloOwn: {
-    backgroundColor: "rgba(59, 42, 69, 0.18)",
+  liveDot: {
+    backgroundColor: colors.success,
+    borderRadius: 4,
+    height: 8,
+    width: 8,
   },
-  puck: {
-    alignItems: "center",
-    borderColor: colors.surface,
-    borderRadius: radii.pill,
-    borderWidth: 3,
-    height: 22,
-    justifyContent: "center",
-    width: 22,
-  },
-  puckPartner: {
-    backgroundColor: colors.primary,
-  },
-  puckOwn: {
-    backgroundColor: colors.ink,
-  },
-  puckCore: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.pill,
-    height: 6,
-    width: 6,
+  recenter: {
+    boxShadow: "0px 6px 18px rgba(51, 30, 22, 0.12)",
+    marginLeft: "auto",
   },
 });

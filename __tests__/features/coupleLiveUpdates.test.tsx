@@ -106,6 +106,8 @@ describe("couple live updates", () => {
       ["location_places", "INSERT", `couple_id=eq.${COUPLE_ID}`],
       ["location_places", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
       ["location_places", "DELETE", `couple_id=eq.${COUPLE_ID}`],
+      ["location_notes", "INSERT", `couple_id=eq.${COUPLE_ID}`],
+      ["location_notes", "DELETE", `couple_id=eq.${COUPLE_ID}`],
       ["profiles", "UPDATE", undefined],
       ["couple_settings", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
     ]);

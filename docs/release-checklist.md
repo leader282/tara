@@ -15,7 +15,11 @@ Already on the hosted project: `20261128120000_location_shares`,
 `20261129120000_location_share_own_stop_and_map`. `process-notification-queue` delivers
 `location_share` and tells them to open the map. Version is `1.4.2` (Android `versionCode` 7,
 iOS `buildNumber` 7). The 1.4.1 map was black because the Maps package removed the API key
-from the Android app.
+from the Android app. In 1.4.2 it was still blank because the key is the Firebase-created
+"Android key", which only allowed Firebase APIs. The Maps SDK for Android and iOS are now
+allowed on that key in Google Cloud (project `tara-5c982`). If the key is ever recreated, allow
+those Maps SDKs on it, or the map loads with no tiles and logcat says "Authorization failure".
+The person pins are bitmaps in `assets/map/` because Android clips custom marker views.
 
 - [ ] Install the finished 1.4.2 preview build over 1.4.1 on both phones:
       https://expo.dev/accounts/leader282/projects/tara/builds/5af04418-f660-4159-8786-469e7dc395a6
@@ -25,6 +29,7 @@ On two physical phones (see `docs/manual-test-checklist.md`, section 8c):
 - [ ] Starting a share shows the persistent "Sharing where you are" notification and a dot on the map.
 - [ ] The other phone sees the dot and not a route. Only the person sharing can remove it.
 - [ ] Quiet hours don't deliver "they're sharing" after the share has already ended.
+- [ ] Pinning a note shows it on both maps and sends one "pinned a note on the map" notification.
 
 ## 1.3.0 internal build
 

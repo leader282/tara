@@ -57,6 +57,7 @@ export const queryKeys = {
   location: {
     all: ["location"] as const,
     shares: (coupleId: string) => ["location", "shares", coupleId] as const,
+    notes: (coupleId: string) => ["location", "notes", coupleId] as const,
   },
   games: {
     all: ["games"] as const,

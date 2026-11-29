@@ -1,5 +1,17 @@
-import { shareDurationSchema, locationShareRowsSchema, startLocationShareRowSchema } from "@/features/location/schemas";
-import type { LocationPlace, LocationShare, ShareDurationMinutes, StartLocationShareResult } from "@/features/location/types";
+import {
+  locationNoteRowsSchema,
+  locationShareRowsSchema,
+  noteBodySchema,
+  shareDurationSchema,
+  startLocationShareRowSchema,
+} from "@/features/location/schemas";
+import type {
+  LocationNote,
+  LocationPlace,
+  LocationShare,
+  ShareDurationMinutes,
+  StartLocationShareResult,
+} from "@/features/location/types";
 import { isShareLive } from "@/features/location/logic";
 import { LocationActionError, toLocationActionError } from "@/lib/errors/locationErrorMessages";
 import { supabase } from "@/lib/supabase/client";
@@ -123,6 +135,74 @@ export async function purgeExpiredLocationShares(): Promise<void> {
     const { error } = await supabase.rpc("purge_expired_location_shares");
     if (error) {
       throw new LocationActionError("unknown");
+    }
+  } catch (error) {
+    throw toLocationActionError(error);
+  }
+}
+
+export async function listLocationNotes(coupleId: string): Promise<LocationNote[]> {
+  try {
+    const { data, error } = await supabase
+      .from("location_notes")
+      .select("id, user_id, body, latitude, longitude, place_label, created_at")
+      .eq("couple_id", coupleId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+
+    if (error) {
+      throw toLocationActionError(error);
+    }
+
+    return locationNoteRowsSchema.parse(data ?? []).map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      body: row.body,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      placeLabel: row.place_label,
+      createdAt: row.created_at,
+    }));
+  } catch (error) {
+    throw toLocationActionError(error);
+  }
+}
+
+export async function dropLocationNote(input: {
+  body: string;
+  latitude: number;
+  longitude: number;
+  placeLabel: string | null;
+}): Promise<string> {
+  try {
+    const parsed = noteBodySchema.safeParse(input.body);
+    if (!parsed.success) {
+      throw new LocationActionError("invalid_note");
+    }
+
+    const { data, error } = await supabase.rpc("drop_location_note", {
+      p_body: parsed.data,
+      p_latitude: input.latitude,
+      p_longitude: input.longitude,
+      p_place_label: input.placeLabel ?? undefined,
+    });
+
+    if (error) {
+      throw toLocationActionError(error);
+    }
+
+    return data;
+  } catch (error) {
+    throw toLocationActionError(error);
+  }
+}
+
+export async function deleteLocationNote(noteId: string): Promise<void> {
+  try {
+    const { error } = await supabase.rpc("delete_location_note", { p_note_id: noteId });
+
+    if (error) {
+      throw toLocationActionError(error);
     }
   } catch (error) {
     throw toLocationActionError(error);

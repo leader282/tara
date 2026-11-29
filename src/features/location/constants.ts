@@ -13,3 +13,7 @@ export type ShareDurationMinutes = (typeof SHARE_DURATIONS)[number]["minutes"];
 export const SHARE_UPDATE_DISTANCE_METERS = 25;
 
 export const SHARE_UPDATE_INTERVAL_MS = 15_000;
+
+export const NOTE_MAX_LENGTH = 120;
+
+export const NOTE_SUGGESTIONS = ["On my way", "Reached", "Here now", "Leaving soon"] as const;

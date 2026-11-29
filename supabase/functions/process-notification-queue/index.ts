@@ -120,6 +120,7 @@ function allowsNotificationType(
     case "game_result":
       return preferences.games_enabled;
     case "location_share":
+    case "location_note":
       return preferences.location_enabled;
     default:
       return false;

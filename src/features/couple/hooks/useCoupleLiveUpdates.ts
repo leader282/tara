@@ -139,6 +139,16 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
         { event: "DELETE", schema: "public", table: "location_places", filter: coupleFilter },
         refreshLocation
       )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "location_notes", filter: coupleFilter },
+        refreshLocation
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "location_notes", filter: coupleFilter },
+        refreshLocation
+      )
       // Profiles only reach their owner and their active partner.
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, refreshPartnerProfile)
       .on(

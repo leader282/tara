@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SHARE_DURATIONS } from "@/features/location/constants";
+import { NOTE_MAX_LENGTH, SHARE_DURATIONS } from "@/features/location/constants";
 
 const coordinateSchema = z.union([z.number(), z.string()]).transform((value, context) => {
   const parsed = typeof value === "number" ? value : Number(value);
@@ -30,6 +30,20 @@ export const locationShareRowSchema = z.object({
 });
 
 export const locationShareRowsSchema = z.array(locationShareRowSchema);
+
+export const locationNoteRowsSchema = z.array(
+  z.object({
+    id: z.string().uuid(),
+    user_id: z.string().uuid(),
+    body: z.string().min(1),
+    latitude: coordinateSchema,
+    longitude: coordinateSchema,
+    place_label: z.string().nullable(),
+    created_at: z.string().min(1),
+  })
+);
+
+export const noteBodySchema = z.string().trim().min(1).max(NOTE_MAX_LENGTH);
 
 export const startLocationShareRowSchema = z.object({
   share_id: z.string().uuid(),

@@ -17,6 +17,16 @@ export type LocationShare = {
   places: LocationPlace[];
 };
 
+export type LocationNote = {
+  id: string;
+  userId: string;
+  body: string;
+  latitude: number;
+  longitude: number;
+  placeLabel: string | null;
+  createdAt: string;
+};
+
 export type StartLocationShareResult = {
   shareId: string;
   endsAt: string | null;

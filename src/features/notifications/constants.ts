@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPES = [
   "game_turn",
   "game_result",
   "location_share",
+  "location_note",
 ] as const;
 
 export const NOTIFICATION_PERMISSION_STATES = [
@@ -29,6 +30,7 @@ export const NOTIFICATION_TYPE_EMOJI: Record<(typeof NOTIFICATION_TYPES)[number]
   game_turn: "🎲",
   game_result: "✨",
   location_share: "🌙",
+  location_note: "📍",
 };
 
 export const PARTNER_NOTIFICATION_TYPES: readonly string[] = [
@@ -39,6 +41,7 @@ export const PARTNER_NOTIFICATION_TYPES: readonly string[] = [
   "game_turn",
   "game_result",
   "location_share",
+  "location_note",
 ];
 
 export const NOTIFICATION_ANDROID_CHANNEL_ID = "tara-gentle-updates";
