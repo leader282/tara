@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 
 import { recordLocationPlace } from "@/features/location/api/locationApi";
 import {
@@ -245,12 +245,34 @@ export async function readSpotForNote(): Promise<{
   return { latitude, longitude, placeLabel: await lookupNeighborhood(latitude, longitude) };
 }
 
+function confirmLocationDisclosure(): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      "Share where you are?",
+      "Tara uses your location only while a share is on, including in the background, so your partner can see your current spot. You can stop anytime. Tara does not keep a route.",
+      [
+        { text: "Not now", style: "cancel", onPress: () => resolve(false) },
+        { text: "Continue", onPress: () => resolve(true) },
+      ],
+      { cancelable: false },
+    );
+  });
+}
+
 export async function requestSharePermission(): Promise<LocationAccess> {
   if (!locationSharingSupported()) {
     return "unavailable";
   }
 
   try {
+    const alreadySharingInBackground = await Location.getBackgroundPermissionsAsync();
+    if (alreadySharingInBackground.status !== "granted") {
+      const accepted = await confirmLocationDisclosure();
+      if (!accepted) {
+        return "denied";
+      }
+    }
+
     const foreground = await Location.requestForegroundPermissionsAsync();
     if (foreground.status !== "granted") {
       return "denied";

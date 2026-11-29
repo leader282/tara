@@ -1179,6 +1179,10 @@ export type Database = {
           couple_id: string
         }[]
       }
+      build_my_data_export: {
+        Args: never
+        Returns: Json
+      }
       cancel_account_deletion_request: {
         Args: { p_request_id: string }
         Returns: {
@@ -1212,6 +1216,26 @@ export type Database = {
         Returns: {
           storage_path: string
         }[]
+      }
+      complete_data_export_request: {
+        Args: { p_request_id: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          failed_at: string | null
+          failure_message: string | null
+          id: string
+          requested_at: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "data_export_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       complete_ritual: {
         Args: {
@@ -1285,6 +1309,26 @@ export type Database = {
         Returns: {
           couple_ritual_id: string
         }[]
+      }
+      fail_data_export_request: {
+        Args: { p_message?: string; p_request_id: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          failed_at: string | null
+          failure_message: string | null
+          id: string
+          requested_at: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "data_export_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       invite_partner_to_tap_together: { Args: never; Returns: string }
       leave_current_couple: {
@@ -1373,6 +1417,10 @@ export type Database = {
         }[]
       }
       purge_expired_location_shares: { Args: never; Returns: undefined }
+      queue_user_media_cleanup: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
       record_location_place: {
         Args: {
           p_latitude: number

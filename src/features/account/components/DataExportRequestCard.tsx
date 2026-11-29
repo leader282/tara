@@ -96,7 +96,7 @@ export function DataExportRequestCard({
         </View>
 
         <AppText color="textSecondary" variant="bodyMuted">
-          Ask for a copy of everything you&apos;ve shared in Tara. Preparing it takes a while.
+          Save a copy of what you&apos;ve written in Tara: your profile, ritual answers, capsules, map notes, and game answers. Photos and videos stay in the app and are deleted with your account.
         </AppText>
 
         {statusLines.length > 0 ? (
@@ -126,7 +126,7 @@ export function DataExportRequestCard({
 
             void submit();
           }}
-          title={isActiveRequest ? "Request already in progress" : "Request data export"}
+          title={isActiveRequest ? "Request already in progress" : "Save a copy"}
           variant="outline"
         />
       </View>

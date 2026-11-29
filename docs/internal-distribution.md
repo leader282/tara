@@ -93,7 +93,7 @@ Recommended coverage expansions:
 
 ## 6) Known limitations for internal testing
 
-- Data export is currently request-based placeholder (not immediate downloadable file generation).
+- Data export saves a JSON file on the phone. Photos and videos are not in that file.
 - Account deletion processing requires controlled worker/secret setup validation.
 - Notification workers may be environment-dependent if scheduling/secrets are incomplete.
 - No mobile E2E automation yet; manual checklist execution is required.

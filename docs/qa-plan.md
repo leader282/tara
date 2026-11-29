@@ -78,7 +78,7 @@ This plan defines the minimum QA layers for release candidates in Phase 14F and 
 
 - No mobile end-to-end automation yet; critical user journeys remain manual.
 - Jest coverage exists but is still limited to selected unit/component layers.
-- Data export is currently a request placeholder, not immediate downloadable export generation.
+- Data export saves a JSON file on the phone. Photos and videos are not in the file.
 - Account deletion processing uses server-side worker flow that requires controlled environment verification.
 - Notification workers are present but require environment secrets/scheduling to be fully operational in each environment.
 - No dedicated markdown/docs linting pipeline currently exists.

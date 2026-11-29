@@ -114,10 +114,10 @@ export function DeleteAccountRequestCard({
     >
       <ConsequenceList
         items={[
-          "Your account is deleted after a waiting period, not right away.",
-          "You can cancel until then.",
+          "Your account is deleted after 7 days. You can cancel until then.",
+          "Photos and videos you uploaded are deleted. Your partner keeps their account.",
+          "Your couple space closes for both of you.",
           "This phone stops getting Tara notifications.",
-          "Your couple space is archived.",
         ]}
       />
 

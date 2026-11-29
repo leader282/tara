@@ -1,8 +1,10 @@
 import { useRouter } from "expo-router";
+import { Linking } from "react-native";
 
 import { useGoBack } from "@/components/navigation/useGoBack";
 import { Button, Screen } from "@/components/ui";
 import { PrivacyExplanationCard } from "@/features/settings/components/PrivacyExplanationCard";
+import { DATA_DELETION_URL, PRIVACY_POLICY_URL } from "@/features/settings/privacyLinks";
 
 export function PrivacyCenterScreen() {
   const router = useRouter();
@@ -19,7 +21,7 @@ export function PrivacyCenterScreen() {
         icon="eye-off-outline"
         points={[
           "No public profiles, no followers, and no discovery feed.",
-          "Tara never tracks your location.",
+          "Location stays off until you share a spot or pin a note. A share is your current spot, not a route, and it ends when you stop it.",
           "No last-seen or read receipts by default.",
           "Only your partner can access shared couple-space content.",
         ]}
@@ -42,7 +44,7 @@ export function PrivacyCenterScreen() {
         points={[
           "No AI reads your private memories.",
           "Tara keeps your 5 most recent rituals and the last 7 days of your timeline, and deletes older ones.",
-          "You can export your data or delete your account in Account and safety. Deletion takes a little time to finish.",
+          "You can save a copy of what you've written, or delete your account, in Account and safety. Deletion finishes after 7 days.",
         ]}
         title="Your privacy controls"
       />
@@ -51,6 +53,22 @@ export function PrivacyCenterScreen() {
         iconRight="arrow-forward"
         onPress={() => router.push("/(settings)/account")}
         title="Open account and safety controls"
+        variant="outline"
+      />
+      <Button
+        icon="document-text-outline"
+        onPress={() => {
+          void Linking.openURL(PRIVACY_POLICY_URL);
+        }}
+        title="Read the privacy policy"
+        variant="outline"
+      />
+      <Button
+        icon="trash-outline"
+        onPress={() => {
+          void Linking.openURL(DATA_DELETION_URL);
+        }}
+        title="How account deletion works"
         variant="outline"
       />
     </Screen>

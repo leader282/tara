@@ -132,6 +132,56 @@ export async function getCurrentAccountDeletionRequest(
   }
 }
 
+export async function buildMyDataExport(): Promise<unknown> {
+  try {
+    const { data, error } = await supabase.rpc("build_my_data_export");
+
+    throwIfSupabaseError(error);
+
+    if (data === null || data === undefined) {
+      throw new Error("Data export returned no data.");
+    }
+
+    return data;
+  } catch (error) {
+    throw toAccountActionError(error);
+  }
+}
+
+export async function completeDataExportRequest(requestId: string): Promise<DataExportRequest> {
+  try {
+    const parsedRequestId = accountDeletionRequestIdSchema.parse(requestId);
+    const { data, error } = await supabase.rpc("complete_data_export_request", {
+      p_request_id: parsedRequestId,
+    });
+
+    throwIfSupabaseError(error);
+
+    const row = getFirstRpcRow(data);
+    if (!row) {
+      throw new Error("Data export completion returned no data.");
+    }
+
+    return dataExportRequestSchema.parse(row);
+  } catch (error) {
+    throw toAccountActionError(error);
+  }
+}
+
+export async function failDataExportRequest(requestId: string): Promise<void> {
+  try {
+    const parsedRequestId = accountDeletionRequestIdSchema.parse(requestId);
+    const { error } = await supabase.rpc("fail_data_export_request", {
+      p_request_id: parsedRequestId,
+      p_message: "Couldn't save the export on this phone.",
+    });
+
+    throwIfSupabaseError(error);
+  } catch (error) {
+    throw toAccountActionError(error);
+  }
+}
+
 export async function requestDataExport(): Promise<DataExportRequest> {
   try {
     const { data, error } = await supabase.rpc("request_data_export");

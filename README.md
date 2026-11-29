@@ -19,7 +19,7 @@ The product is intentionally not a dating app, social network, chat replacement,
 - RLS and RPC workflows enforce privacy-sensitive rules; the UI never acts as the only privacy boundary.
 - Locked capsule content and unrevealed ritual responses must not leak through queries, realtime payloads, logs, monitoring, notifications, or timeline summaries.
 - Notifications must be gentle, privacy-safe, and recipient quiet-hours aware.
-- No exact GPS, public profiles, followers, read receipts, last-seen tracking, guilt streaks, subscriptions, or AI analysis of private memories in the MVP.
+- Location is off until someone shares a spot or pins a note. A share stores a coarse current spot and no route. A pinned note keeps a precise place for 7 days. No public profiles, followers, read receipts, last-seen tracking, guilt streaks, subscriptions, or AI analysis of private memories.
 
 ## Tech Stack
 
@@ -174,7 +174,7 @@ Database rules:
 - Keep privileged server workflows in RPCs or Edge Functions with explicit authorization checks.
 - Regenerate and commit `src/lib/supabase/database.types.ts` after schema changes.
 
-A trigger on `notification_queue` calls `process-notification-queue` as soon as a notification is due, so pushes go out within seconds. `pg_cron` also runs that worker every minute (for quiet-hours deliveries, retries, and anything the trigger missed) and `check-push-receipts` every 15 minutes. `process-account-deletion-requests` is not scheduled. The trigger and jobs stay inactive until the project has two Vault secrets, and `cron_secret` must match the Edge Functions' `CRON_SECRET`:
+A trigger on `notification_queue` calls `process-notification-queue` as soon as a notification is due, so pushes go out within seconds. `pg_cron` also runs that worker every minute (for quiet-hours deliveries, retries, and anything the trigger missed), `check-push-receipts` every 15 minutes, and `process-account-deletion-requests` every hour. The trigger and jobs stay inactive until the project has two Vault secrets, and `cron_secret` must match the Edge Functions' `CRON_SECRET`:
 
 ```sql
 select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
