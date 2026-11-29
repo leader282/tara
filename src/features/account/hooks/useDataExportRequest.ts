@@ -3,9 +3,13 @@ import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
+  buildMyDataExport,
+  completeDataExportRequest,
+  failDataExportRequest,
   getCurrentDataExportRequests,
   requestDataExport,
 } from "@/features/account/api/accountApi";
+import { saveDataExportFile } from "@/features/account/services/saveDataExport";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { toAccountActionMessage } from "@/lib/errors/accountErrorMessages";
 import { queryKeys } from "@/lib/query/queryKeys";
@@ -30,7 +34,17 @@ export function useDataExportRequest(userIdOverride?: string | null) {
   });
 
   const mutation = useMutation({
-    mutationFn: () => requestDataExport(),
+    mutationFn: async () => {
+      const request = await requestDataExport();
+      try {
+        const payload = await buildMyDataExport();
+        await saveDataExportFile(request.id, payload);
+        return await completeDataExportRequest(request.id);
+      } catch (error) {
+        await failDataExportRequest(request.id).catch(() => undefined);
+        throw error;
+      }
+    },
     onSuccess: async (request) => {
       if (!userId) {
         return;

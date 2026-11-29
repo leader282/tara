@@ -148,7 +148,7 @@ On two physical phones signed in as a couple:
   - [ ] `process-notification-queue`
   - [ ] `check-push-receipts`
   - [ ] `process-account-deletion-requests`
-- [ ] Edge Function secrets are configured in function env only (`CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, optional `EXPO_ACCESS_TOKEN`).
+- [ ] Edge Function secrets are configured in function env only (`CRON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, optional `EXPO_ACCESS_TOKEN`). Leave `ACCOUNT_DELETION_DRY_RUN` unset in production.
 - [ ] Service role keys are not present in app runtime envs.
 
 ## 4) Push and notifications readiness
@@ -161,7 +161,7 @@ On two physical phones signed in as a couple:
 
 ## 5) Privacy, compliance, and store policy artifacts
 
-- [ ] Privacy policy is live, accurate, and linked (draft artifact: `privacy-policy.md`).
+- [ ] Privacy policy is live at `https://tara-invite.vercel.app/privacy` and linked from the privacy center. Source: `web/invite/privacy.html`.
 - [ ] App Store Connect account deletion requirement is satisfied:
   - [ ] In-app account deletion request/cancel flow is present.
   - [ ] Support/help text and policy references match implemented behavior.
@@ -169,7 +169,7 @@ On two physical phones signed in as a couple:
   - [ ] In-app deletion path is present.
   - [ ] Public data deletion URL/process is documented for Play listing (evidence artifact: `store-data-deletion.md`).
 - [ ] App Store privacy labels and Google Play Data Safety answers are updated to match real collection/use.
-- [ ] No exact GPS collection is disclosed because exact GPS is not used in MVP.
+- [ ] Data safety discloses precise location: a live share reads it to store a coarse spot, and a pinned note stores a precise place for 7 days. Background location is declared for shares that stay on.
 
 ## 6) QA execution and signoff
 
@@ -185,8 +185,8 @@ On two physical phones signed in as a couple:
 
 ## 7) Known deferred items (must remain explicit)
 
-- [ ] Data export remains request-based placeholder until file generation is production-verified.
-- [ ] Account deletion processor destructive mode remains gated and validated in controlled environments.
+- [ ] Data export saves a JSON file of what that person wrote. Photos and videos are not in the file.
+- [ ] Account deletion deletes unless `ACCOUNT_DELETION_DRY_RUN=true`. One controlled run on the hosted project is still unrecorded.
 - [ ] Notification worker scheduling/ops hardening remains tracked if not fully enabled in all environments.
 - [ ] Full public-store submission checklist remains deferred to Phase 15.
 - [ ] Any additional deferred item found during QA is added to release notes before signoff.

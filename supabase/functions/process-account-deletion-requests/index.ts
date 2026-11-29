@@ -10,6 +10,8 @@ import {
 const DEFAULT_BATCH_SIZE = 10;
 const MAX_BATCH_SIZE = 25;
 const MAX_FAILURE_MESSAGE_LENGTH = 500;
+const MEDIA_BUCKET = "couple-media";
+const MEDIA_REMOVE_BATCH_SIZE = 100;
 const DRY_RUN_NOTE = "Dry run enabled: no destructive deletion actions were executed.";
 
 type AccountDeletionStatus = "pending" | "processing" | "completed" | "canceled" | "failed";
@@ -28,6 +30,8 @@ interface ProcessSummary {
   completed: number;
   failed: number;
   dryRun: boolean;
+  queuedFiles: number;
+  removedFiles: number;
 }
 
 interface DryRunPlan {
@@ -75,7 +79,8 @@ function resolveDryRun(request: Request): boolean {
     return parseBoolean(requestOverride, true);
   }
 
-  return parseBoolean(Deno.env.get("ACCOUNT_DELETION_DRY_RUN"), true);
+  // Production deletes. Set ACCOUNT_DELETION_DRY_RUN=true only to rehearse without deleting anyone.
+  return parseBoolean(Deno.env.get("ACCOUNT_DELETION_DRY_RUN"), false);
 }
 
 function truncateFailureMessage(message: string): string {
@@ -451,12 +456,54 @@ function buildDryRunPlan(requestId: string): DryRunPlan {
     operations: [
       "mark_request_processing",
       "revoke_push_tokens",
+      "queue_and_remove_uploaded_files",
       "archive_active_couple_and_mark_members_left",
       "prepare_foreign_key_references_for_auth_deletion",
       "delete_auth_user",
       "mark_request_completed_by_id",
     ],
   };
+}
+
+async function removeUploadedFiles(
+  supabase: SupabaseClient,
+  userId: string,
+  summary: ProcessSummary,
+): Promise<void> {
+  const { data: queued, error: queueError } = await supabase.rpc("queue_user_media_cleanup", {
+    p_user_id: userId,
+  });
+  if (queueError) {
+    throw new Error(`Failed to queue uploaded files: ${queueError.message}`);
+  }
+
+  summary.queuedFiles += typeof queued === "number" ? queued : 0;
+
+  const { data: assets, error: listError } = await supabase
+    .from("media_assets")
+    .select("storage_path")
+    .eq("owner_id", userId);
+  if (listError) {
+    throw new Error(`Failed to list uploaded files: ${listError.message}`);
+  }
+
+  const paths = ((assets ?? []) as Array<{ storage_path: string }>).map((row) => row.storage_path);
+  for (let index = 0; index < paths.length; index += MEDIA_REMOVE_BATCH_SIZE) {
+    const batch = paths.slice(index, index + MEDIA_REMOVE_BATCH_SIZE);
+    const { error: removeError } = await supabase.storage.from(MEDIA_BUCKET).remove(batch);
+    if (removeError) {
+      // The daily prune job retries anything left in the queue.
+      return;
+    }
+
+    summary.removedFiles += batch.length;
+    const { error: completeError } = await supabase.rpc("complete_storage_cleanup", {
+      p_storage_paths: batch,
+    });
+    if (completeError) {
+      return;
+    }
+  }
 }
 
 Deno.serve(async (request) => {
@@ -502,6 +549,8 @@ Deno.serve(async (request) => {
     completed: 0,
     failed: 0,
     dryRun,
+    queuedFiles: 0,
+    removedFiles: 0,
   };
   const dryRunPlans: DryRunPlan[] = [];
 
@@ -538,6 +587,7 @@ Deno.serve(async (request) => {
       }
 
       await deactivatePushTokensForUser(supabase, claimedRequest.user_id);
+      await removeUploadedFiles(supabase, claimedRequest.user_id, summary);
       await archiveActiveCoupleForUser(supabase, claimedRequest.user_id);
       await prepareReferencesBeforeAuthDeletion(supabase, claimedRequest.user_id);
       await deleteAuthUser(supabase, claimedRequest.user_id);
@@ -566,7 +616,8 @@ Deno.serve(async (request) => {
     ok: true,
     summary,
     dryRunPlans: dryRun ? dryRunPlans : undefined,
-    note:
-      "Scaffold only. Destructive deletion behavior requires dedicated QA in a safe non-production environment.",
+    note: dryRun
+      ? DRY_RUN_NOTE
+      : "Deleted due accounts, including uploaded files that could be removed immediately.",
   });
 });
