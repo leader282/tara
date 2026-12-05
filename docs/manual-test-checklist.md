@@ -67,10 +67,20 @@ Use this checklist for internal QA on real devices. Complete with at least two u
 
 ## 8b) Play (two phones, both signed in to the same couple)
 
-- [ ] This or That: A plays a round; B gets a "played This or That" notification (if the app is closed) and sees "Your turn" on Play; A's picks stay hidden from B until B plays; both see the cards flip to reveal matches.
+- [ ] Guess my answer: Play no longer shows a This or That tile. A round opens with two quick two-way picks, then three four-option questions. A plays; B gets a notification (if the app is closed) and sees "Your turn" on Play; A's answers stay hidden from B until B plays; both see the cards flip to reveal who knew whom. A finished This or That round from before still opens from Recently played, and its "Play another round" starts Guess my answer.
 - [ ] Guess my answer: both play; each card flips to show answers and whether each guess was right.
 - [ ] Doodle and guess: A picks a word and draws; B sees the drawing replay and the blanks, never the word; a wrong guess shakes, a right one (plural forgiven) celebrates; the word shows for both once it ends.
-- [ ] Tic-tac-toe and dots and boxes: moves appear on the other phone within a second or two; out-of-turn taps do nothing; closing a box gives another line; winning lines and results show on both phones; Rematch starts a new game.
+- [ ] Doodle tools: 16 colors, an eraser (paints over strokes in white), four brush sizes, undo, and clear all work, and the replay on B's phone matches what A drew.
+- [ ] Doodle round settings: with a 30-second drawing time, the timer counts down and the doodle sends itself at zero (or says nothing was drawn). With "Pick from 4", B sees four word buttons and has one try. With a 30-second guess timer, B's timer starts the first time B opens the round, and at zero both phones show "Time ran out" with the word.
+- [ ] Doodle live: with B on the Play tab, A starting to draw shows B a green "drawing for you right now" banner. B taps it and sees each stroke appear (and undo or clear) within a second or two, plus the blanks. When A sends, B's phone moves straight to guessing. With B away, A's "Invite to watch" sends a notification that opens the watch screen. During B's quiet hours it says so instead of sending.
+- [ ] Connect Four and dots and boxes: moves appear on the other phone within a second or two; out-of-turn taps do nothing; closing a box gives another line; winning lines and results show on both phones; Rematch starts a new game.
+- [ ] Play hub: games sit under "Get to know each other", "Draw and guess", "Head to head", and "Right now, together". There is no Tic-tac-toe tile; an old tic-tac-toe game still opens from Recently played, and its Rematch starts Connect Four.
+- [ ] Connect Four: tapping anywhere in a column drops the piece to the lowest open slot on both phones; a full column does nothing; four in a row (across, down, or diagonal) glows and ends the game.
+- [ ] Memory match: flipping one card shows it on both phones; a missed pair stays up for about two seconds, then turns back over and the turn passes; a found pair stays up in the finder's color, scores a point, and keeps the turn; the higher score wins when all 8 pairs are found.
+- [ ] Heart to heart: choose Light, Deep, or Spicy; both answer the same three questions in writing; answers stay hidden until both have sent; the reveal shows both answers side by side and the timeline moment names the level.
+- [ ] Finish my sentence: each finishes three sentences for themselves and guesses the partner's endings; after both send, each rates the other's guesses (Not quite, Close, Nailed it); each score appears once the partner has rated.
+- [ ] Two truths and a lie: A writes three statements and marks the lie; B picks one; both see which was the lie and what B guessed. Only one round can wait at a time.
+- [ ] Petals: A picks a word (or a suggestion) and an optional hint; B taps letters, and each wrong letter drops one of six petals; a wrong full-word guess also costs a petal; solving or running out shows the word on both phones.
 - [ ] Tap together: presence shows "is here" only while both have the screen open; each sees the other's touch; holding together for 3 seconds blooms with a heartbeat haptic; a "Held on together" moment lands on the timeline.
 - [ ] Tap together invite: notifies the partner; during the partner's quiet hours it says so and sends nothing.
 - [ ] Ending a round early from the header keeps the other partner's hidden answers hidden.
@@ -91,6 +101,24 @@ Needs the 1.4.1 build, with a Google Maps key in the build. On an emulator, set 
 - [ ] Each person shows as an initials pin. When both are live, a dashed line joins them and the top chip shows how far apart they are.
 - [ ] A pins "At the bus stand". It appears as a bubble with the time on both maps, B gets one "pinned a note" notification, and tapping the note in the list moves the map to it.
 - [ ] Only A sees a delete button on A's note. Deleting it removes it from both maps.
+- [ ] On a fresh install, opening Location asks for "while using the app" location once and centers on the blue dot without starting a share. Denying it leaves the map usable; a later open does not ask again, and "Open Settings" in the distance card goes to Tara's settings.
+- [ ] With B live (or only B's latest note pinned), A's distance card shows "N km apart", "Kavya is live" (or "From Kavya's note, time"), rough walk/drive/flight chips, and B's local time with the time difference. The top chip shows the same distance.
+- [ ] Directions opens Apple Maps (iOS) or Google Maps (Android) with B as the destination. Meet halfway drops a "Halfway" marker between you and reframes the map; "Cafés there" searches cafes around that point; Hide halfway removes the marker.
+
+## 8d) Song of the day and Listen together (two phones, both signed in to the same couple)
+
+Needs a new build: it adds `react-native-webview`, so an over-the-air update is not enough. Also redeploy the `process-notification-queue` function for the new `music` notification type.
+
+- [ ] Home shows a Song of the day card. It reads "Pick a song for today" until someone picks, then shows the partner's song (or yours while you wait for theirs).
+- [ ] In Music, paste a `youtu.be` link, then a `youtube.com/watch?v=` link, then a `music.youtube.com` link. Find song shows the thumbnail, title, and channel. A Vimeo link says it doesn't look like a YouTube link.
+- [ ] A shares a song with a note. B gets one "picked a song for today" notification, and tapping it opens Music with A's song and note. Changing the song the same day does not notify again.
+- [ ] Listen together on both phones: the dot turns green with "Kavya is listening with you". Play on A starts B within about a second. Pause, back 10 seconds, and forward 10 seconds move both phones.
+- [ ] B joins while A is already playing: B starts at A's spot, not from the beginning, and A's song is kept.
+- [ ] Play something else (a chip or a pasted link) switches the song on both phones.
+- [ ] With B not on the screen, Invite sends one "wants to listen together" notification, and the tap opens Listen together. A second invite within ten minutes says it's already on its way.
+- [ ] The screen doesn't sleep while listening. After backgrounding and coming back, the phone catches up to the partner.
+- [ ] A video that can't be embedded shows the "doesn't let it play inside other apps" message with Open in YouTube.
+- [ ] Turning off "Pulses and songs" stops both kinds of music notifications.
 
 ## 9) Media upload/access
 

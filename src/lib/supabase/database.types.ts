@@ -1094,6 +1094,53 @@ export type Database = {
         }
         Relationships: []
       }
+      song_picks: {
+        Row: {
+          channel: string | null
+          couple_id: string
+          created_at: string
+          id: string
+          note: string | null
+          picked_on: string
+          title: string
+          updated_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          channel?: string | null
+          couple_id: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          picked_on: string
+          title: string
+          updated_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          channel?: string | null
+          couple_id?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          picked_on?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "song_picks_couple_id_fkey"
+            columns: ["couple_id"]
+            isOneToOne: false
+            referencedRelation: "couples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       timeline_items: {
         Row: {
           actor_id: string | null
@@ -1179,10 +1226,7 @@ export type Database = {
           couple_id: string
         }[]
       }
-      build_my_data_export: {
-        Args: never
-        Returns: Json
-      }
+      build_my_data_export: { Args: never; Returns: Json }
       cancel_account_deletion_request: {
         Args: { p_request_id: string }
         Returns: {
@@ -1310,6 +1354,10 @@ export type Database = {
           couple_ritual_id: string
         }[]
       }
+      expire_doodle_round: {
+        Args: { p_game_session_id: string }
+        Returns: string
+      }
       fail_data_export_request: {
         Args: { p_message?: string; p_request_id: string }
         Returns: {
@@ -1330,7 +1378,9 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      invite_partner_to_listen: { Args: { p_title?: string }; Returns: string }
       invite_partner_to_tap_together: { Args: never; Returns: string }
+      invite_partner_to_watch_doodle: { Args: never; Returns: string }
       leave_current_couple: {
         Args: { p_confirmation: string }
         Returns: {
@@ -1378,6 +1428,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      open_doodle_round: {
+        Args: { p_game_session_id: string }
+        Returns: string
+      }
       open_memory_capsule: {
         Args: { p_capsule_id: string }
         Returns: {
@@ -1417,9 +1471,10 @@ export type Database = {
         }[]
       }
       purge_expired_location_shares: { Args: never; Returns: undefined }
-      queue_user_media_cleanup: {
-        Args: { p_user_id: string }
-        Returns: number
+      queue_user_media_cleanup: { Args: { p_user_id: string }; Returns: number }
+      rate_finish_sentence: {
+        Args: { p_game_session_id: string; p_ratings: Json }
+        Returns: Json
       }
       record_location_place: {
         Args: {
@@ -1546,8 +1601,17 @@ export type Database = {
           type: string
         }[]
       }
+      share_song_of_the_day: {
+        Args: {
+          p_channel?: string
+          p_note?: string
+          p_title: string
+          p_video_id: string
+        }
+        Returns: string
+      }
       start_doodle_round: {
-        Args: { p_strokes: Json; p_word: string }
+        Args: { p_options?: Json; p_strokes: Json; p_word: string }
         Returns: {
           game_session_id: string
         }[]
@@ -1566,6 +1630,12 @@ export type Database = {
           share_id: string
         }[]
       }
+      start_secret_round: {
+        Args: { p_content: Json; p_game_type: string }
+        Returns: {
+          game_session_id: string
+        }[]
+      }
       stop_location_share: { Args: { p_share_id: string }; Returns: string }
       submit_doodle_guess: {
         Args: { p_game_session_id: string; p_guess: string }
@@ -1582,6 +1652,14 @@ export type Database = {
           game_session_id: string
           status: string
           submitted_count: number
+        }[]
+      }
+      submit_secret_guess: {
+        Args: { p_game_session_id: string; p_guess: Json }
+        Returns: {
+          game_session_id: string
+          is_correct: boolean
+          status: string
         }[]
       }
       unregister_push_token: { Args: { p_token: string }; Returns: boolean }

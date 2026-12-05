@@ -62,6 +62,8 @@ export const gameFinishedPayloadSchema = z.object({
   guessed: z.boolean().optional(),
   word: z.string().max(40).optional(),
   drawer_id: z.string().uuid().optional(),
+  author_id: z.string().uuid().optional(),
+  level: z.string().max(20).optional(),
   winner_user_id: z.string().uuid().optional(),
   scores: z.tuple([z.number().int(), z.number().int()]).optional(),
   players: z.tuple([z.string().uuid(), z.string().uuid()]).optional(),
