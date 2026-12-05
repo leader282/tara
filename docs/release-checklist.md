@@ -3,6 +3,29 @@
 This checklist is for QA/release hardening only.  
 Phase 14F does **not** include public store submission.
 
+## 1.5.0 internal build
+
+Adds Connect Four (replacing Tic-tac-toe), Two Truths, Heart to heart, Memory Match, Petals, and
+Finish My Sentence. This or That is folded into Guess my answer. Also: Doodle 2.0 (16 colors,
+timers, pick-from-four, and live watching), the ritual library, a distance card on the Location
+page, and Song of the day with Listen together. Listen together adds `react-native-webview` and
+`expo-keep-awake`, so 1.4.2 can't take it over the air. Version is `1.5.0` (Android `versionCode`
+8, iOS `buildNumber` 8).
+
+Already on the hosted project, applied from commit `9d4486c` ([PR #3](https://github.com/leader282/tara/pull/3), CI green):
+`20261205120000_ritual_library`, `20261205130000_more_couple_games`,
+`20261205140000_doodle_rounds_v2`, and `20261205150000_song_of_the_day`. `process-notification-queue`
+is redeployed for the `music` notification type.
+
+- [ ] Install the 1.5.0 preview build over 1.4.2 on both phones: (build link pending)
+
+On two physical phones (see `docs/manual-test-checklist.md`, sections 7 to 8d):
+
+- [ ] Each new game finishes on both phones, and an old This or That or Tic-tac-toe round still opens from the timeline.
+- [ ] Doodle: a timed pick-from-four round times out on the server, and the partner can watch it live.
+- [ ] Location opens centered on this phone and shows the distance to the partner.
+- [ ] Song of the day notifies once, and Listen together stays in step on both phones.
+
 ## 1.4.1 internal build
 
 The Location tab replaces Rituals in the tab bar (Home, Play, Location, Capsules, Timeline).
