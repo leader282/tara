@@ -136,3 +136,86 @@ export function apartCopy(
 
   return `${Math.round(kilometers).toLocaleString("en-US")} km apart`;
 }
+
+type Spot = { latitude: number; longitude: number };
+
+/** The point halfway along the shortest path over the globe. */
+export function midpointOf(from: Spot, to: Spot): Spot {
+  const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+  const toDegrees = (radians: number) => (radians * 180) / Math.PI;
+  const fromLatitude = toRadians(from.latitude);
+  const toLatitude = toRadians(to.latitude);
+  const fromLongitude = toRadians(from.longitude);
+  const longitudeDelta = toRadians(to.longitude - from.longitude);
+  const bx = Math.cos(toLatitude) * Math.cos(longitudeDelta);
+  const by = Math.cos(toLatitude) * Math.sin(longitudeDelta);
+  const latitude = Math.atan2(
+    Math.sin(fromLatitude) + Math.sin(toLatitude),
+    Math.sqrt((Math.cos(fromLatitude) + bx) ** 2 + by ** 2)
+  );
+  const longitude = fromLongitude + Math.atan2(by, Math.cos(fromLatitude) + bx);
+  return {
+    latitude: Math.round(toDegrees(latitude) * 1_000_000) / 1_000_000,
+    longitude: Math.round((((toDegrees(longitude) + 540) % 360) - 180) * 1_000_000) / 1_000_000,
+  };
+}
+
+export type TravelMode = "walk" | "drive" | "flight";
+
+// Straight-line distance understates the road, so road trips are stretched a little. These are
+// rough on purpose and are always labelled as rough.
+const ROAD_FACTOR = 1.3;
+const WALK_KMH = 4.8;
+const DRIVE_KMH = 45;
+const FLIGHT_KMH = 750;
+const FLIGHT_OVERHEAD_MINUTES = 150;
+
+/** One or two rough ways to get from one of you to the other, quickest first for the distance. */
+export function travelEstimates(kilometers: number): { mode: TravelMode; minutes: number }[] {
+  if (!Number.isFinite(kilometers) || kilometers < 0.15) {
+    return [];
+  }
+
+  const walk = { mode: "walk" as const, minutes: Math.round(((kilometers * ROAD_FACTOR) / WALK_KMH) * 60) };
+  const drive = { mode: "drive" as const, minutes: Math.round(((kilometers * ROAD_FACTOR) / DRIVE_KMH) * 60) + 5 };
+  const flight = { mode: "flight" as const, minutes: Math.round((kilometers / FLIGHT_KMH) * 60) + FLIGHT_OVERHEAD_MINUTES };
+
+  if (kilometers < 3) {
+    return [walk, drive];
+  }
+  if (kilometers < 400) {
+    return [drive];
+  }
+  if (kilometers < 900) {
+    return [drive, flight];
+  }
+  return [flight];
+}
+
+export function formatTravelMinutes(minutes: number): string {
+  if (minutes < 60) {
+    return `${Math.max(1, minutes)} min`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = Math.round((minutes % 60) / 5) * 5;
+  if (hours >= 24) {
+    const days = Math.round(hours / 24);
+    return `${days} ${days === 1 ? "day" : "days"}`;
+  }
+  return rest === 0 || rest === 60 ? `${rest === 60 ? hours + 1 : hours} h` : `${hours} h ${rest} min`;
+}
+
+export function directionsUrl(to: Spot, platform: "ios" | "android" | "web"): string {
+  const destination = `${to.latitude},${to.longitude}`;
+  return platform === "ios"
+    ? `maps://?daddr=${destination}`
+    : `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+}
+
+/** A search for somewhere to meet around a point, in the phone's maps app. */
+export function meetupSearchUrl(around: Spot, platform: "ios" | "android" | "web", query = "cafe"): string {
+  const point = `${around.latitude},${around.longitude}`;
+  return platform === "ios"
+    ? `maps://?q=${encodeURIComponent(query)}&sll=${point}&z=14`
+    : `https://www.google.com/maps/search/${encodeURIComponent(query)}/@${point},14z`;
+}

@@ -126,10 +126,10 @@ export function NotificationSettingsScreen() {
         <ListGroup>
           <NotificationPreferenceToggle
             accessibilityLabel="Presence pulse notification preference"
-            description="Hugs, good mornings, and other pulses from your partner."
+            description="Hugs, good mornings, pulses, and the songs your partner shares."
             disabled={notificationPreferences.isUpdating}
             icon="heart-outline"
-            label="Presence pulses"
+            label="Pulses and songs"
             onValueChange={(nextValue) => void handleUpdatePreference("presenceEnabled", nextValue)}
             value={preferences.presenceEnabled}
           />

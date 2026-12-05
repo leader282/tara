@@ -1,15 +1,21 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import { BetweenUsCard } from "@/features/location/components/BetweenUsCard";
 import { WhereBody } from "@/features/location/components/WhereBody";
 import {
   apartCopy,
   cleanPlaceLabel,
+  directionsUrl,
+  formatTravelMinutes,
   isShareLive,
   liveUntilCopy,
+  meetupSearchUrl,
+  midpointOf,
   neighborhoodLabelFromAddress,
   normalizeCoordinate,
   noteTime,
+  travelEstimates,
 } from "@/features/location/logic";
 import type { LocationNote, LocationPlace, LocationShare } from "@/features/location/types";
 
@@ -148,5 +154,91 @@ describe("location sharing", () => {
     expect(props.onDeleteNote).toHaveBeenCalledWith("22222222-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
     fireEvent.press(screen.getByTestId("where-stop"));
     expect(props.onStop).toHaveBeenCalledWith(ME);
+  });
+});
+
+describe("distance between you", () => {
+  const bangalore = { latitude: 12.9716, longitude: 77.5946 };
+  const mumbai = { latitude: 19.076, longitude: 72.8777 };
+  const delhi = { latitude: 28.6139, longitude: 77.209 };
+
+  function renderCard(overrides: Partial<Parameters<typeof BetweenUsCard>[0]> = {}) {
+    const props: Parameters<typeof BetweenUsCard>[0] = {
+      partnerName: "Kavya",
+      mySpot: bangalore,
+      partnerSpot: { spot: mumbai, source: "live" },
+      partnerTimeZone: null,
+      mapAccess: "granted",
+      halfwayShown: false,
+      onRequestLocation: jest.fn(),
+      onDirections: jest.fn(),
+      onToggleHalfway: jest.fn(),
+      onFindHalfway: jest.fn(),
+      ...overrides,
+    };
+    render(<BetweenUsCard {...props} />);
+    return props;
+  }
+
+  it("finds the halfway point and rough travel times", () => {
+    const halfway = midpointOf(bangalore, delhi);
+    expect(halfway.latitude).toBeGreaterThan(20);
+    expect(halfway.latitude).toBeLessThan(21.5);
+    expect(halfway.longitude).toBeGreaterThan(77);
+    expect(halfway.longitude).toBeLessThan(77.8);
+
+    expect(travelEstimates(0.05)).toEqual([]);
+    expect(travelEstimates(1).map((estimate) => estimate.mode)).toEqual(["walk", "drive"]);
+    expect(travelEstimates(50).map((estimate) => estimate.mode)).toEqual(["drive"]);
+    expect(travelEstimates(1700).map((estimate) => estimate.mode)).toEqual(["flight"]);
+    expect(formatTravelMinutes(12)).toBe("12 min");
+    expect(formatTravelMinutes(125)).toBe("2 h 5 min");
+    expect(formatTravelMinutes(120)).toBe("2 h");
+    expect(formatTravelMinutes(60 * 30)).toBe("1 day");
+
+    expect(directionsUrl(mumbai, "ios")).toBe("maps://?daddr=19.076,72.8777");
+    expect(directionsUrl(mumbai, "android")).toContain("google.com/maps/dir/?api=1&destination=19.076,72.8777");
+    expect(meetupSearchUrl(mumbai, "android")).toContain("/maps/search/cafe/@19.076,72.8777");
+  });
+
+  it("shows the distance, travel guesses, and the halfway actions", () => {
+    const props = renderCard({ partnerTimeZone: "Asia/Kolkata" });
+    expect(screen.getByTestId("where-distance")).toHaveTextContent(/km apart/);
+    expect(screen.getByText("Kavya is live")).toBeOnTheScreen();
+    expect(screen.getByTestId("where-travel")).toBeOnTheScreen();
+    expect(screen.getByTestId("where-their-time")).toHaveTextContent(/for Kavya/);
+
+    fireEvent.press(screen.getByTestId("where-directions"));
+    expect(props.onDirections).toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId("where-halfway"));
+    expect(props.onToggleHalfway).toHaveBeenCalled();
+    expect(screen.queryByTestId("where-halfway-cafes")).toBeNull();
+  });
+
+  it("uses the partner's latest note and offers cafes once halfway is shown", () => {
+    const props = renderCard({
+      partnerSpot: { spot: mumbai, source: "note", at: "2026-11-28T12:10:00.000Z" },
+      halfwayShown: true,
+    });
+    expect(screen.getByText(/From Kavya's note/)).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId("where-halfway-cafes"));
+    expect(props.onFindHalfway).toHaveBeenCalled();
+  });
+
+  it("asks to find this phone, or points to Settings after a denial", () => {
+    const props = renderCard({ mySpot: null, mapAccess: "undetermined" });
+    fireEvent.press(screen.getByTestId("where-find-me"));
+    expect(props.onRequestLocation).toHaveBeenCalled();
+    expect(screen.queryByTestId("where-distance")).toBeNull();
+
+    screen.unmount();
+    renderCard({ mySpot: null, mapAccess: "denied" });
+    expect(screen.getByText("Open Settings")).toBeOnTheScreen();
+  });
+
+  it("waits for the partner to share before showing a distance", () => {
+    renderCard({ partnerSpot: null });
+    expect(screen.getByText(/When Kavya goes live or pins a note/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("where-directions")).toBeNull();
   });
 });

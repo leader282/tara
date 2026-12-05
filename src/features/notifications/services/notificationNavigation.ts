@@ -59,6 +59,9 @@ export function resolveNotificationRouteFromData(data: unknown): NotificationRou
       if (payload.game_type === "tap_together") {
         return "/(couple)/play/tap-together";
       }
+      if (payload.game_type === "doodle_live") {
+        return "/(couple)/play/doodle-watch";
+      }
 
       const gameSessionId = toUuidOrNull(payload.game_session_id);
       return gameSessionId ? `/(couple)/play/${gameSessionId}` : "/(couple)/play";
@@ -66,6 +69,8 @@ export function resolveNotificationRouteFromData(data: unknown): NotificationRou
     case "location_share":
     case "location_note":
       return "/(couple)/location";
+    case "music":
+      return payload.music_kind === "listen" ? "/(couple)/music/listen" : "/(couple)/music";
     default:
       return null;
   }

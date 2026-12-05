@@ -382,11 +382,18 @@ Notes:
 
 - The table is in the Realtime publication. The `location_note` notification carries no note text, coordinates, or place.
 
+### `song_picks` (Song of the day)
+
+| Operation | Policy intent |
+| --- | --- |
+| `SELECT` | Active couple members can read the couple's picks. |
+| `INSERT` / `UPDATE` / `DELETE` | No direct writes. Only `share_song_of_the_day` writes, for the signed-in member's own day. |
+
 ### `realtime.messages` (Tap together, 1.3.0)
 
 | Operation | Policy intent |
 | --- | --- |
-| `SELECT` | Receive broadcasts and presence on a private channel only if its topic is `tap-together:<couple id>` and the user is an active member of that couple (`private.can_use_couple_channel`). |
+| `SELECT` | Receive broadcasts and presence on a private channel only if its topic is `tap-together:<couple id>`, `doodle-live:<couple id>`, or `listen-together:<couple id>`, and the user is an active member of that couple (`private.can_use_couple_channel`). |
 | `INSERT` | Send broadcasts and presence under the same rule. |
 
 Notes:

@@ -1,0 +1,34 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play, open the partner's Petals round, miss once with "z", then solve "paris".
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-your-turn"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "game-tile-petals"
+    direction: DOWN
+- tapOn:
+    id: "game-tile-petals"
+- extendedWaitUntil:
+    visible:
+      id: "petals-key-z"
+    timeout: 20000
+- tapOn:
+    id: "petals-key-z"
+- extendedWaitUntil:
+    visible: "5 of 6 petals left"
+    timeout: 20000
+- tapOn:
+    id: "petals-key-a"
+- tapOn:
+    id: "petals-solve-input"
+- inputText: "paris"
+- hideKeyboard
+- tapOn:
+    id: "petals-solve"
+- extendedWaitUntil:
+    visible: "You got it!"
+    timeout: 20000

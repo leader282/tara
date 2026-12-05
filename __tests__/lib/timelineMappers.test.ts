@@ -41,6 +41,35 @@ describe("timeline game moments", () => {
     expect(getTimelineDetailLines(item, nameFor).map((line) => line.label)).toEqual(["Kavya won.", "You 7 · Kavya 9"]);
   });
 
+  it("describes the word, truth, and question games", () => {
+    const petals = displayItem("game_finished", {
+      game_type: "petals",
+      guessed: true,
+      word: "paris",
+      author_id: PARTNER_ID,
+    });
+    expect(getTimelineTitle(petals, "You")).toBe("Played Petals");
+    expect(getTimelineDetailLines(petals, nameFor).map((line) => line.label)).toEqual([
+      "Word picked by Kavya.",
+      'Guessed "paris".',
+    ]);
+
+    const truths = displayItem("game_finished", { game_type: "two_truths", guessed: false, author_id: UUID });
+    expect(getTimelineDetailLines(truths, nameFor).map((line) => line.label)).toEqual([
+      "Written by You.",
+      "The lie slipped past.",
+    ]);
+
+    const heart = displayItem("game_finished", { game_type: "heart_to_heart", total: 3, level: "spicy" });
+    expect(getTimelineDetailLines(heart).map((line) => line.label)).toEqual([
+      "Spicy questions.",
+      "Answered 3 questions together.",
+    ]);
+
+    const connect = displayItem("game_finished", { game_type: "connect_four", winner_user_id: UUID });
+    expect(getTimelineTitle(connect, "You")).toBe("Played connect four");
+  });
+
   it("shows how long you held on together", () => {
     const item = displayItem("tap_together", { held_seconds: 12 });
 

@@ -10,7 +10,8 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
 import { GameTile } from "@/features/games/components/GameTile";
 import { PlayGateScreen } from "@/features/games/components/PlayGateScreen";
-import { GAME_DETAILS, PLAY_GAMES } from "@/features/games/constants";
+import { GAME_DETAILS, PLAY_HUB_SECTIONS } from "@/features/games/constants";
+import { useDoodleLiveChannel } from "@/features/games/hooks/useDoodleLiveChannel";
 import { useGameSummaries } from "@/features/games/hooks/useGameQueries";
 import { useOpenGame } from "@/features/games/hooks/useOpenGame";
 import { describeGameOutcome, findActiveSession, getSessionTurnStatus } from "@/features/games/logic";
@@ -25,11 +26,19 @@ function yourTurnCopy(summary: GameSessionSummary, partnerName: string): string 
   switch (summary.gameType) {
     case "this_or_that":
     case "guess_my_answer":
+    case "heart_to_heart":
+    case "finish_sentence":
       return summary.submittedUserIds.length > 0 ? `${partnerName} has played. Your turn.` : "A new round is ready.";
     case "doodle_guess":
       return `${partnerName} drew something for you.`;
+    case "two_truths":
+      return `${partnerName} wrote three things. Spot the lie.`;
+    case "petals":
+      return `${partnerName} picked a word for you.`;
     case "tic_tac_toe":
     case "dots_and_boxes":
+    case "connect_four":
+    case "memory_match":
       return "It's your move.";
   }
 }
@@ -136,6 +145,7 @@ export function PlayHomeScreen() {
   const games = useGameSummaries(coupleId);
   const { openGame, pendingGame } = useOpenGame(games.summaries);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const doodleLive = useDoodleLiveChannel(coupleId, user?.id, "lobby");
 
   if (!pairedData) {
     return <PlayGateScreen coupleHome={coupleHome} />;
@@ -169,7 +179,14 @@ export function PlayHomeScreen() {
       : { label: `${partnerName}'s turn`, tone: "neutral" };
   };
 
-  const rows = [PLAY_GAMES.slice(0, 2), PLAY_GAMES.slice(2, 4), PLAY_GAMES.slice(4, 6)];
+  const sections = PLAY_HUB_SECTIONS.map((section) => {
+    const rows: PlayGame[][] = [];
+    for (let index = 0; index < section.games.length; index += 2) {
+      rows.push(section.games.slice(index, index + 2));
+    }
+    return { title: section.title, rows };
+  });
+  let tileIndex = 0;
 
   return (
     <Screen
@@ -189,32 +206,59 @@ export function PlayHomeScreen() {
     >
       {games.friendlyError ? <InlineMessage message={games.friendlyError} tone="warning" /> : null}
 
+      {doodleLive.partnerDrawing ? (
+        <Entrance>
+          <Pressable
+            accessibilityLabel={`${partnerName} is drawing for you right now. Watch live.`}
+            accessibilityRole="button"
+            onPress={() => router.push("/(couple)/play/doodle-watch")}
+            style={({ pressed }) => [styles.liveBanner, pressed ? styles.pressed : null]}
+            testID="play-doodle-live"
+          >
+            <Breathing scaleTo={1.3} style={styles.liveDot} />
+            <View style={styles.rowCopy}>
+              <AppText variant="label">{`${partnerName} is drawing for you right now`}</AppText>
+              <AppText color="textSecondary" variant="caption">
+                Watch it come together, then guess.
+              </AppText>
+            </View>
+            <Icon color="success" name="eye-outline" size={20} />
+          </Pressable>
+        </Entrance>
+      ) : null}
+
       {yourTurn.length > 0 ? (
         <Entrance>
           <YourTurnCard onOpen={openSession} partnerName={partnerName} sessions={yourTurn} />
         </Entrance>
       ) : null}
 
-      <View style={styles.grid}>
-        {rows.map((row, rowIndex) => (
-          <View key={row.join("-")} style={styles.row}>
-            {row.map((game, columnIndex) => {
-              const status = tileStatus(game);
-              return (
-                <Entrance index={rowIndex * 2 + columnIndex} key={game} style={styles.cell}>
-                  <GameTile
-                    disabled={pendingGame !== null}
-                    game={game}
-                    onPress={() => void openGame(game)}
-                    statusLabel={status.label}
-                    statusTone={status.tone}
-                  />
-                </Entrance>
-              );
-            })}
+      {sections.map((section) => (
+        <View key={section.title} style={styles.section}>
+          <SectionHeader title={section.title} />
+          <View style={styles.grid}>
+            {section.rows.map((row) => (
+              <View key={row.join("-")} style={styles.row}>
+                {row.map((game) => {
+                  const status = tileStatus(game);
+                  const index = tileIndex++;
+                  return (
+                    <Entrance index={index} key={game} style={styles.cell}>
+                      <GameTile
+                        disabled={pendingGame !== null}
+                        game={game}
+                        onPress={() => void openGame(game)}
+                        statusLabel={status.label}
+                        statusTone={status.tone}
+                      />
+                    </Entrance>
+                  );
+                })}
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
+        </View>
+      ))}
 
       {recent.length > 0 ? (
         <RecentRounds onOpen={openSession} partnerName={partnerName} sessions={recent} userId={user?.id} />
@@ -288,5 +332,19 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  liveBanner: {
+    alignItems: "center",
+    backgroundColor: colors.successSoft,
+    borderRadius: radii.lg,
+    flexDirection: "row",
+    gap: spacing.md,
+    padding: spacing.lg,
+  },
+  liveDot: {
+    backgroundColor: colors.success,
+    borderRadius: radii.pill,
+    height: 10,
+    width: 10,
   },
 });
