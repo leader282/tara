@@ -17,7 +17,8 @@ Already on the hosted project, applied from commit `9d4486c` ([PR #3](https://gi
 `20261205140000_doodle_rounds_v2`, and `20261205150000_song_of_the_day`. `process-notification-queue`
 is redeployed for the `music` notification type.
 
-- [ ] Install the 1.5.0 preview build over 1.4.2 on both phones: (build link pending)
+- [ ] Install the 1.5.0 preview build over 1.4.2 on both phones (built from `1adfce5`):
+      https://expo.dev/accounts/leader282/projects/tara/builds/acba02df-c5c1-4730-8bdc-a33b97b29d82
 
 On two physical phones (see `docs/manual-test-checklist.md`, sections 7 to 8d):
 
