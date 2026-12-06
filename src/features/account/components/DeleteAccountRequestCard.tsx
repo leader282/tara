@@ -108,16 +108,16 @@ export function DeleteAccountRequestCard({
 
   return (
     <SettingsDangerZone
-      description="Ask Tara to permanently delete your account."
+      description="Ask Tara to permanently delete your account"
       icon="trash-outline"
       title="Delete account"
     >
       <ConsequenceList
         items={[
-          "Your account is deleted after 7 days. You can cancel until then.",
-          "Photos and videos you uploaded are deleted. Your partner keeps their account.",
-          "Your couple space closes for both of you.",
-          "This phone stops getting Tara notifications.",
+          "Your account is deleted after 7 days, and you can cancel until then",
+          "Photos and videos you uploaded are deleted, but your partner keeps their account",
+          "Your couple space closes for both of you",
+          "This phone stops getting Tara notifications",
         ]}
       />
 
@@ -175,11 +175,11 @@ export function DeleteAccountRequestCard({
                 reason: reason.trim().length > 0 ? reason.trim() : null,
               });
               setConfirmation("");
-              setSuccessMessage("Deletion request submitted. You can track status here.");
+              setSuccessMessage("Deletion request submitted");
               toast.show({
                 tone: "warning",
                 title: "Deletion request submitted",
-                message: "You can cancel it here while it's still scheduled.",
+                message: "You can cancel it here while it's still scheduled",
               });
             } catch {
               // Friendly errors are shown from the parent hook.
@@ -204,11 +204,11 @@ export function DeleteAccountRequestCard({
             const cancelRequest = async () => {
               try {
                 await onCancelPending(currentRequest.id);
-                setSuccessMessage("Pending deletion request canceled.");
+                setSuccessMessage("Pending deletion request canceled");
                 toast.show({
                   tone: "success",
                   title: "Deletion request canceled",
-                  message: "Your account stays exactly as it is.",
+                  message: "Your account stays exactly as it is",
                 });
               } catch {
                 // Friendly errors are shown from the parent hook.

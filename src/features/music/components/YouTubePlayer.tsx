@@ -75,6 +75,20 @@ var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe
 </script></body></html>`;
 }
 
+// Runs in every frame, the YouTube one included, so the player never sees the page as hidden when
+// the screen turns off or Tara goes to the background.
+const KEEP_PAGE_VISIBLE = `(function(){
+  try {
+    var define=function(name,value){Object.defineProperty(document,name,{configurable:true,get:function(){return value;}});};
+    define('hidden',false);define('webkitHidden',false);
+    define('visibilityState','visible');define('webkitVisibilityState','visible');
+    var swallow=function(e){e.stopImmediatePropagation();};
+    ['visibilitychange','webkitvisibilitychange'].forEach(function(type){
+      window.addEventListener(type,swallow,true);document.addEventListener(type,swallow,true);
+    });
+  } catch (e) {}
+})();true;`;
+
 /**
  * The official YouTube IFrame player in a WebView, with its own controls hidden so every play,
  * pause and seek goes through Tara (and so through the partner's phone too).
@@ -125,6 +139,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     <View style={[styles.frame, style]}>
       <WebView
         allowsInlineMediaPlayback
+        injectedJavaScriptBeforeContentLoaded={KEEP_PAGE_VISIBLE}
+        injectedJavaScriptBeforeContentLoadedForMainFrameOnly={false}
         javaScriptEnabled
         mediaPlaybackRequiresUserAction={false}
         onMessage={handleMessage}

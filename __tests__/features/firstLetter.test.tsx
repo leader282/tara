@@ -23,8 +23,9 @@ describe("FirstLetterScreen", () => {
     );
 
     expect(screen.getAllByText("The first letter").length).toBeGreaterThan(0);
-    expect(screen.getByText("Where it started")).toBeTruthy();
-    expect(screen.getByText("About the name")).toBeTruthy();
+    expect(screen.getByText("Hi you,")).toBeTruthy();
+    expect(screen.getByText(/the name\?/)).toBeTruthy();
+    expect(screen.getByText(/the one who made it/)).toBeTruthy();
 
     const everything = JSON.stringify(screen.toJSON()).toLowerCase();
     expect(everything).not.toContain("aritra");

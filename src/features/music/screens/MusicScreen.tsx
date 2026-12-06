@@ -90,9 +90,6 @@ export function MusicScreen() {
           testID="music-listen-together"
           title="Listen together"
         />
-        <AppText color="textSecondary" style={styles.hint} variant="caption">
-          {"You'll both hear the same song at the same moment. Keep Tara open while you listen."}
-        </AppText>
       </Entrance>
 
       <Entrance index={1}>
@@ -181,10 +178,6 @@ export function MusicScreen() {
 }
 
 const styles = StyleSheet.create({
-  hint: {
-    marginTop: spacing.sm,
-    textAlign: "center",
-  },
   waiting: {
     backgroundColor: colors.surfaceMuted,
     borderRadius: radii.lg,

@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ToastProvider } from "@/components/feedback/ToastProvider";
+import { useBlurInputOnKeyboardHide } from "@/components/ui/useFocusedInputReveal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AuthProvider } from "@/features/auth/providers/AuthProvider";
 import { NotificationsProvider } from "@/features/notifications/providers/NotificationsProvider";
@@ -76,6 +77,7 @@ function RootLayout() {
   const navigationContainerRef = useNavigationContainerRef();
   const [fontsLoaded, fontError] = useFonts(appFonts);
   const isReady = fontsLoaded || Boolean(fontError);
+  useBlurInputOnKeyboardHide();
 
   useEffect(() => {
     registerSentryNavigationContainer(navigationContainerRef);

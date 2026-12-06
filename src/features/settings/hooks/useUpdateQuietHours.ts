@@ -22,7 +22,7 @@ export function useUpdateQuietHours() {
       if (!user?.id) {
         throw new SettingsActionError(
           "permission_denied",
-          "You need to be signed in to update quiet hours.",
+          "You need to be signed in to update quiet hours",
         );
       }
 

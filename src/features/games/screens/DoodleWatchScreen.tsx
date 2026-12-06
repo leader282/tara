@@ -75,14 +75,12 @@ export function DoodleWatchScreen() {
     return (
       <Screen centered {...backProps}>
         <EmptyState
-          actionLabel="Back to Play"
           description={
             live.status === "unavailable"
               ? "We couldn't connect right now. You'll still get the doodle when it's sent."
               : `${partnerName} isn't drawing right now. You'll get their doodle as soon as they send it.`
           }
           emoji={details.emoji}
-          onActionPress={goBack}
           title="Nothing on the canvas yet"
         />
       </Screen>

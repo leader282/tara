@@ -343,12 +343,6 @@ export function EditMeetupScreen() {
             variant="dangerSoft"
           />
         ) : null}
-        <Button
-          disabled={updateNextMeetupMutation.isPending}
-          onPress={goBack}
-          title="Cancel"
-          variant="ghost"
-        />
       </View>
     </Screen>
   );

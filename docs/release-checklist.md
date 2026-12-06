@@ -3,6 +3,22 @@
 This checklist is for QA/release hardening only.  
 Phase 14F does **not** include public store submission.
 
+## 1.6.0 internal build
+
+Listen together keeps playing with the screen off or Tara in the background: a local native
+module (`modules/tara-playback`) runs an Android foreground service of type `mediaPlayback` and
+switches iOS to the playback audio session (`UIBackgroundModes` gains `audio`). The new module
+means 1.5.0 can't take this over the air. Also: tapping outside a field closes the keyboard, the
+focused field scrolls above the keyboard, a solid play button, no in-page back buttons, Settings
+copy without trailing full stops, and a rewritten first letter. Version is `1.6.0` (Android
+`versionCode` 9, iOS `buildNumber` 9). No migrations or edge functions changed.
+
+Before a Play listing, declare the media playback foreground service in the Play Console.
+
+- [ ] Install the 1.6.0 preview build over 1.5.0 on both phones.
+- [ ] Play a song in Listen together, turn the screen off, and it keeps playing on both phones.
+- [ ] A field near the bottom of a form scrolls above the keyboard; tapping outside closes it.
+
 ## 1.5.0 internal build
 
 Adds Connect Four (replacing Tic-tac-toe), Two Truths, Heart to heart, Memory Match, Petals, and
@@ -19,6 +35,12 @@ is redeployed for the `music` notification type.
 
 - [ ] Install the 1.5.0 preview build over 1.4.2 on both phones (built from `1adfce5`):
       https://expo.dev/accounts/leader282/projects/tara/builds/acba02df-c5c1-4730-8bdc-a33b97b29d82
+
+Over-the-air update to the 1.5.0 `preview` channel, published from commit `cf63520` (PR #3, CI green):
+https://expo.dev/accounts/leader282/projects/tara/updates/5bf140fe-9301-41e1-877b-6c96c98052b6
+Fixes the Doodle start crash (one shared `doodle-live` channel), keeps Listen together playing
+after leaving its screen (a corner player), and adds "The first letter" under Settings. Android
+only; phones pick it up after opening the app twice.
 
 On two physical phones (see `docs/manual-test-checklist.md`, sections 7 to 8d):
 

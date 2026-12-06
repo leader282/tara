@@ -29,7 +29,6 @@ type CapsuleCreateFormValues = z.input<typeof createCapsuleSchema>;
 
 type CapsuleCreateFormProps = {
   isSubmitting?: boolean;
-  onCancel?: () => void;
   onSubmit: (values: CreateCapsuleInput) => Promise<void> | void;
   submitError?: string | null;
 };
@@ -40,7 +39,6 @@ function getTomorrowDateKey(now: Date = new Date()): string {
 
 export function CapsuleCreateForm({
   isSubmitting = false,
-  onCancel,
   onSubmit,
   submitError = null,
 }: CapsuleCreateFormProps) {
@@ -211,9 +209,6 @@ export function CapsuleCreateForm({
           onPress={handleSave}
           title={isUploadingMedia ? "Uploading..." : "Save capsule"}
         />
-        {onCancel ? (
-          <Button disabled={isSubmitting} onPress={onCancel} title="Cancel" variant="ghost" />
-        ) : null}
       </View>
     </View>
   );

@@ -58,7 +58,7 @@ const optionalNullableShortTextSchema = z
   .nullable()
   .transform((value) => normalizeOptionalStringPreserveUndefined(value))
   .refine((value) => value === null || value === undefined || value.length <= 120, {
-    message: "Must be 120 characters or fewer.",
+    message: "Must be 120 characters or fewer",
   })
   .optional();
 
@@ -67,13 +67,13 @@ const optionalNullableBirthdaySchema = z
   .nullable()
   .transform((value) => normalizeOptionalStringPreserveUndefined(value))
   .refine((value) => value === null || value === undefined || DATE_ONLY_PATTERN.test(value), {
-    message: "Birthday must use YYYY-MM-DD format.",
+    message: "Birthday must use YYYY-MM-DD format",
   })
   .refine((value) => value === null || value === undefined || isValidDateOnly(value), {
-    message: "Birthday must be a valid calendar date.",
+    message: "Birthday must be a valid calendar date",
   })
   .refine((value) => value === null || value === undefined || isNotFutureDate(value), {
-    message: "Birthday cannot be in the future.",
+    message: "Birthday cannot be in the future",
   })
   .optional();
 
@@ -91,9 +91,9 @@ const optionalNullableNotificationToneSchema = z
 
 const optionalLoveSignalsSchema = z
   .array(z.enum(SETTINGS_LOVE_SIGNALS))
-  .max(SETTINGS_LOVE_SIGNALS.length, "Too many love signals selected.")
+  .max(SETTINGS_LOVE_SIGNALS.length, "Too many love signals selected")
   .refine((value) => new Set(value).size === value.length, {
-    message: "Love signals must be unique.",
+    message: "Love signals must be unique",
   })
   .optional();
 
@@ -102,7 +102,7 @@ const optionalQuietHourSchema = z
   .nullable()
   .transform((value) => normalizeOptionalStringPreserveUndefined(value))
   .refine((value) => value === null || value === undefined || HH_MM_PATTERN.test(value), {
-    message: "Quiet hours must use HH:mm format.",
+    message: "Quiet hours must use HH:mm format",
   })
   .optional();
 
@@ -111,10 +111,10 @@ const optionalNullableAnniversarySchema = z
   .nullable()
   .transform((value) => normalizeOptionalStringPreserveUndefined(value))
   .refine((value) => value === null || value === undefined || DATE_ONLY_PATTERN.test(value), {
-    message: "Anniversary date must use YYYY-MM-DD format.",
+    message: "Anniversary date must use YYYY-MM-DD format",
   })
   .refine((value) => value === null || value === undefined || isValidDateOnly(value), {
-    message: "Anniversary date must be a valid calendar date.",
+    message: "Anniversary date must be a valid calendar date",
   })
   .optional();
 
@@ -123,7 +123,7 @@ const optionalNullableThemeSchema = z
   .nullable()
   .transform((value) => normalizeOptionalStringPreserveUndefined(value))
   .refine((value) => value === null || value === undefined || value.length <= 40, {
-    message: "Theme must be 40 characters or fewer.",
+    message: "Theme must be 40 characters or fewer",
   })
   .refine(
     (value) =>
@@ -132,7 +132,7 @@ const optionalNullableThemeSchema = z
       SETTINGS_COUPLE_THEME_OPTIONS.length === 0 ||
       SETTINGS_COUPLE_THEME_OPTIONS.includes(value),
     {
-      message: "Theme is not supported.",
+      message: "Theme is not supported",
     },
   )
   .optional();
@@ -145,15 +145,15 @@ export const updateSettingsProfileSchema = z.object({
   displayName: z
     .string()
     .trim()
-    .min(1, "Display name is required.")
-    .max(80, "Display name must be 80 characters or fewer."),
+    .min(1, "Display name is required")
+    .max(80, "Display name must be 80 characters or fewer"),
   timezone: z
     .string()
     .trim()
-    .min(1, "Timezone is required.")
-    .max(100, "Timezone must be 100 characters or fewer.")
+    .min(1, "Timezone is required")
+    .max(100, "Timezone must be 100 characters or fewer")
     .refine((value) => isValidTimeZone(value) || IANA_TIMEZONE_PATTERN.test(value), {
-      message: "Timezone must be a valid IANA timezone.",
+      message: "Timezone must be a valid IANA timezone",
     }),
   city: optionalNullableShortTextSchema,
   country: optionalNullableShortTextSchema,
@@ -193,7 +193,7 @@ function validateQuietHoursSettings(
     context.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["quietHoursStart"],
-      message: "Start time is required when quiet hours are enabled.",
+      message: "Start time is required when quiet hours are enabled",
     });
   }
 
@@ -201,7 +201,7 @@ function validateQuietHoursSettings(
     context.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["quietHoursEnd"],
-      message: "End time is required when quiet hours are enabled.",
+      message: "End time is required when quiet hours are enabled",
     });
   }
 }
@@ -228,10 +228,10 @@ export const emotionalSettingsFormSchema = z.object({
   emotionalTone: z.enum(SETTINGS_EMOTIONAL_TONES),
   preferredLoveSignals: z
     .array(z.enum(SETTINGS_LOVE_SIGNALS))
-    .min(1, "Choose at least one love signal.")
-    .max(SETTINGS_LOVE_SIGNALS.length, "Too many love signals selected.")
+    .min(1, "Choose at least one love signal")
+    .max(SETTINGS_LOVE_SIGNALS.length, "Too many love signals selected")
     .refine((value) => new Set(value).size === value.length, {
-      message: "Love signals must be unique.",
+      message: "Love signals must be unique",
     }),
   notificationTone: z.enum(SETTINGS_NOTIFICATION_TONES).nullable(),
 });

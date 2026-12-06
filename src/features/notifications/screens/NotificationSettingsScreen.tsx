@@ -59,7 +59,7 @@ export function NotificationSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="Please sign in to manage notification preferences."
+          message="Please sign in to manage notification preferences"
           title="Sign-in required"
         />
       </Screen>
@@ -100,7 +100,7 @@ export function NotificationSettingsScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Choose what Tara can gently remind you about."
+      subtitle="Choose what Tara can gently remind you about"
       title="Notification settings"
     >
       <NotificationPermissionCard
@@ -112,7 +112,7 @@ export function NotificationSettingsScreen() {
         onRefreshStatus={permissionState.refreshPermissionStatus}
         successMessage={
           registerPushToken.isSuccess
-            ? "Gentle notifications are enabled and this device is registered."
+            ? "Gentle notifications are enabled and this device is registered"
             : null
         }
       />
@@ -126,7 +126,7 @@ export function NotificationSettingsScreen() {
         <ListGroup>
           <NotificationPreferenceToggle
             accessibilityLabel="Presence pulse notification preference"
-            description="Hugs, good mornings, pulses, and the songs your partner shares."
+            description="Hugs, good mornings, pulses, and the songs your partner shares"
             disabled={notificationPreferences.isUpdating}
             icon="heart-outline"
             label="Pulses and songs"
@@ -135,7 +135,7 @@ export function NotificationSettingsScreen() {
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Ritual notification preference"
-            description="Today's ritual reminders and reveal updates."
+            description="Today's ritual reminders and reveal updates"
             disabled={notificationPreferences.isUpdating}
             icon="sparkles-outline"
             iconTone="warning"
@@ -145,7 +145,7 @@ export function NotificationSettingsScreen() {
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Memory capsule notification preference"
-            description="When a memory capsule becomes available to open."
+            description="When a memory capsule becomes available to open"
             disabled={notificationPreferences.isUpdating}
             icon="gift-outline"
             label="Memory capsules"
@@ -154,7 +154,7 @@ export function NotificationSettingsScreen() {
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Countdown reminder preference"
-            description="Gentle countdown reminders for reunion plans."
+            description="Gentle countdown reminders for reunion plans"
             disabled={notificationPreferences.isUpdating}
             icon="airplane-outline"
             iconTone="info"
@@ -164,7 +164,7 @@ export function NotificationSettingsScreen() {
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Game notification preference"
-            description="When your partner plays a round, makes a move, or invites you to tap together."
+            description="When your partner plays a round, makes a move, or invites you to tap together"
             disabled={notificationPreferences.isUpdating}
             icon="game-controller-outline"
             label="Games"
@@ -173,7 +173,7 @@ export function NotificationSettingsScreen() {
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Where you are notification preference"
-            description="When your partner starts sharing the neighborhood they're in."
+            description="When your partner starts sharing the neighborhood they're in"
             disabled={notificationPreferences.isUpdating}
             icon="navigate-outline"
             label="Where you are"
@@ -182,7 +182,7 @@ export function NotificationSettingsScreen() {
           />
           <NotificationPreferenceToggle
             accessibilityLabel="Respect quiet hours preference"
-            description="Delay non-urgent notifications during your quiet hours."
+            description="Delay non-urgent notifications during your quiet hours"
             disabled={notificationPreferences.isUpdating}
             icon="moon-outline"
             iconTone="info"
@@ -205,7 +205,7 @@ export function NotificationSettingsScreen() {
       />
 
       {userSettings.error ? (
-        <InlineMessage message="We couldn't load your quiet-hours summary right now." tone="warning" />
+        <InlineMessage message="We couldn't load your quiet-hours summary right now" tone="warning" />
       ) : null}
     </Screen>
   );

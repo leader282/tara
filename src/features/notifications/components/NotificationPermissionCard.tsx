@@ -42,13 +42,12 @@ export function NotificationPermissionCard({
         </View>
 
         <AppText color="textSecondary" variant="bodyMuted">
-          When your partner sends a hug or answers a ritual, Tara tells you what they shared. Private
-          notes, ritual responses, photos, and exact locations are never shown in notification text.
+          Notifications say what your partner shared, never your notes, answers, photos, or location
         </AppText>
 
         {isGranted ? (
           <InlineMessage
-            message={successMessage ?? "Gentle notifications are enabled on this device."}
+            message={successMessage ?? "Gentle notifications are enabled on this device"}
             tone="success"
           />
         ) : null}
@@ -65,7 +64,7 @@ export function NotificationPermissionCard({
         {showSettingsHint ? (
           <>
             <InlineMessage
-              message="Notifications are off. You can turn them on in your phone's settings."
+              message="Notifications are off, turn them on in your phone's settings"
               tone="neutral"
             />
             <Button icon="refresh" onPress={onRefreshStatus} size="md" title="I turned them on" variant="ghost" />

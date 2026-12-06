@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Linking, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Alert, Keyboard, Linking, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 
 import { EmptyState, ErrorState, LoadingState, Screen } from "@/components/ui";
+import {
+  dismissKeyboardOnTap,
+  useFocusedInputReveal,
+} from "@/components/ui/useFocusedInputReveal";
 import { useKeyboardOverlap } from "@/components/ui/useKeyboardOverlap";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
@@ -40,7 +43,6 @@ function spotOf(share: LocationShare | null) {
 }
 
 export function WhereScreen() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { height: windowHeight } = useWindowDimensions();
@@ -59,6 +61,8 @@ export function WhereScreen() {
   const mapSpot = useMapSpot();
   const sheetRef = useRef<View>(null);
   const keyboardOverlap = useKeyboardOverlap(sheetRef);
+  const sheetScrollRef = useRef<ScrollView>(null);
+  const { trackScroll } = useFocusedInputReveal(sheetScrollRef);
 
   const ownShare = shares.shares.find((share) => share.userId === user?.id && isShareLive(share)) ?? null;
   const ownShareId = ownShare?.id ?? null;
@@ -208,10 +212,8 @@ export function WhereScreen() {
     return (
       <Screen centered edges={["top"]} headerTitle="Location">
         <EmptyState
-          actionLabel="Back home"
           description="The map opens once you're both here."
           icon="navigate-outline"
-          onActionPress={() => router.replace("/(couple)")}
           title="Your space is still opening"
         />
       </Screen>
@@ -235,14 +237,17 @@ export function WhereScreen() {
   }
 
   return (
-    <View style={styles.fill}>
+    <View {...dismissKeyboardOnTap} style={styles.fill}>
       <WhereMap
         bottomInset={sheetHeight}
         halfway={halfway}
         localSpot={mapSpot.spot}
         me={{ name: myName, spot: spotOf(ownShare) }}
         notes={notes.notes}
-        onSelectNote={setSelectedNoteId}
+        onSelectNote={(noteId) => {
+          Keyboard.dismiss();
+          setSelectedNoteId(noteId);
+        }}
         ownUserId={user?.id ?? null}
         partner={{ name: partnerName, spot: spotOf(partnerShare) }}
         selectedNoteId={selectedNoteId}
@@ -257,6 +262,9 @@ export function WhereScreen() {
         <ScrollView
           contentContainerStyle={styles.sheetContent}
           keyboardShouldPersistTaps="handled"
+          onScroll={trackScroll}
+          ref={sheetScrollRef}
+          scrollEventThrottle={16}
           style={{ maxHeight: Math.round(windowHeight * 0.52) }}
         >
           <BetweenUsCard

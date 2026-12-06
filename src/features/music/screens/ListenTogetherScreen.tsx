@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useLocalSearchParams } from "expo-router";
 
@@ -16,6 +16,7 @@ import {
   Screen,
   SectionHeader,
 } from "@/components/ui";
+import { FocusedInputRevealProvider, useFocusedInputReveal } from "@/components/ui/useFocusedInputReveal";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
 import { SongPicker } from "@/features/music/components/SongPicker";
 import { useInviteToListen } from "@/features/music/hooks/useMusicActions";
@@ -101,6 +102,8 @@ export function ListenTogetherScreen() {
   const startTitle = startSong?.title ?? null;
 
   const [pickingSong, setPickingSong] = useState(false);
+  const moreScrollRef = useRef<ScrollView>(null);
+  const { reveal, trackScroll } = useFocusedInputReveal(moreScrollRef);
   const handledParamRef = useRef<string | null>(null);
 
   // Opening the screen loads its song unless music is already playing. A song chosen from the
@@ -198,10 +201,11 @@ export function ListenTogetherScreen() {
           <IconButton
             accessibilityLabel={shown.playing ? "Pause for both of you" : "Play for both of you"}
             icon={shown.playing ? "pause" : "play"}
+            iconSize={32}
             onPress={() => act({ playing: !shown.playing })}
             size={68}
             testID="listen-play-pause"
-            variant="inverse"
+            variant="primary"
           />
           <IconButton
             accessibilityLabel={`Forward ${SKIP_SECONDS} seconds`}
@@ -228,61 +232,64 @@ export function ListenTogetherScreen() {
         ) : null}
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.more}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        style={styles.moreScroll}
-      >
-        <Entrance>
-          <View style={styles.presence}>
-            <View style={[styles.dot, session.partnerHere ? styles.dotHere : null]} />
-            <AppText style={styles.presenceText} variant="label">
-              {presence}
-            </AppText>
-            {session.channelStatus === "connected" && !session.partnerHere ? (
-              <Button loading={invite.isPending} onPress={handleInvite} size="sm" testID="listen-invite" title="Invite" variant="secondary" />
+      <FocusedInputRevealProvider value={reveal}>
+        <ScrollView
+          contentContainerStyle={styles.more}
+          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+          keyboardShouldPersistTaps="handled"
+          onScroll={trackScroll}
+          ref={moreScrollRef}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          style={styles.moreScroll}
+        >
+          <Entrance>
+            <View style={styles.presence}>
+              <View style={[styles.dot, session.partnerHere ? styles.dotHere : null]} />
+              <AppText style={styles.presenceText} variant="label">
+                {presence}
+              </AppText>
+              {session.channelStatus === "connected" && !session.partnerHere ? (
+                <Button loading={invite.isPending} onPress={handleInvite} size="sm" testID="listen-invite" title="Invite" variant="secondary" />
+              ) : null}
+            </View>
+          </Entrance>
+
+          <Entrance index={1}>
+            <SectionHeader title="Play something else" />
+            {otherSongs.length > 0 ? (
+              <ScrollView contentContainerStyle={styles.chips} horizontal showsHorizontalScrollIndicator={false}>
+                {otherSongs.map((pick) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={pick.videoId}
+                    onPress={() => act({ videoId: pick.videoId, title: pick.title, position: 0, playing: true })}
+                    style={({ pressed }) => [styles.chip, pressed ? styles.chipPressed : null]}
+                  >
+                    <AppText color="primaryStrong" numberOfLines={1} style={styles.chipText} variant="label">
+                      {pick.title}
+                    </AppText>
+                  </Pressable>
+                ))}
+              </ScrollView>
             ) : null}
-          </View>
-          <AppText color="textTertiary" style={styles.keepOpen} variant="caption">
-            {"The music keeps playing if you leave this screen. Play, pause and skip move for both of you."}
-          </AppText>
-        </Entrance>
+            {pickingSong ? (
+              <SongPicker
+                onCancel={() => setPickingSong(false)}
+                onSubmit={(song) => {
+                  setPickingSong(false);
+                  act({ videoId: song.videoId, title: song.title, position: 0, playing: true });
+                }}
+                submitLabel="Play it for both of us"
+              />
+            ) : (
+              <Button icon="link" onPress={() => setPickingSong(true)} size="sm" title="Paste a YouTube link" variant="ghost" />
+            )}
+          </Entrance>
 
-        <Entrance index={1}>
-          <SectionHeader title="Play something else" />
-          {otherSongs.length > 0 ? (
-            <ScrollView contentContainerStyle={styles.chips} horizontal showsHorizontalScrollIndicator={false}>
-              {otherSongs.map((pick) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={pick.videoId}
-                  onPress={() => act({ videoId: pick.videoId, title: pick.title, position: 0, playing: true })}
-                  style={({ pressed }) => [styles.chip, pressed ? styles.chipPressed : null]}
-                >
-                  <AppText color="primaryStrong" numberOfLines={1} style={styles.chipText} variant="label">
-                    {pick.title}
-                  </AppText>
-                </Pressable>
-              ))}
-            </ScrollView>
-          ) : null}
-          {pickingSong ? (
-            <SongPicker
-              onCancel={() => setPickingSong(false)}
-              onSubmit={(song) => {
-                setPickingSong(false);
-                act({ videoId: song.videoId, title: song.title, position: 0, playing: true });
-              }}
-              submitLabel="Play it for both of us"
-            />
-          ) : (
-            <Button icon="link" onPress={() => setPickingSong(true)} size="sm" title="Paste a YouTube link" variant="ghost" />
-          )}
-        </Entrance>
-
-        <Button icon="stop-circle-outline" onPress={handleStop} size="sm" testID="listen-stop" title="Stop listening" variant="ghost" />
-      </ScrollView>
+          <Button icon="stop-circle-outline" onPress={handleStop} size="sm" testID="listen-stop" title="Stop listening" variant="ghost" />
+        </ScrollView>
+      </FocusedInputRevealProvider>
     </Screen>
   );
 }
@@ -346,10 +353,6 @@ const styles = StyleSheet.create({
   },
   dotHere: {
     backgroundColor: colors.success,
-  },
-  keepOpen: {
-    marginTop: spacing.sm,
-    textAlign: "center",
   },
   chips: {
     gap: spacing.sm,

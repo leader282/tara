@@ -19,6 +19,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { YouTubePlayer, type PlayerStatus, type YouTubePlayerHandle } from "@/features/music/components/YouTubePlayer";
 import { useListenTogetherChannel, type ListenChannelStatus } from "@/features/music/hooks/useListenTogetherChannel";
 import { expectedPosition, needsResync } from "@/features/music/logic";
+import { keepPlayingInBackground, stopPlayingInBackground } from "@/features/music/session/backgroundPlayback";
 import type { ListenState } from "@/features/music/types";
 import { colors, radii, spacing } from "@/theme/tokens";
 
@@ -37,6 +38,8 @@ const STUCK_AFTER_MS = 2_500;
 // The slide-in of the Listen together screen, so the player doesn't appear before it's in place.
 const SCREEN_TRANSITION_MS = 450;
 const KEEP_AWAKE_TAG = "tara-listen-together";
+// Some phones pause web video as they lock; a pause this soon after leaving the app is undone once.
+const LOCK_PAUSE_WINDOW_MS = 3_000;
 
 const MINI_WIDTH = 168;
 const MINI_VIDEO_HEIGHT = Math.round((MINI_WIDTH * 9) / 16);
@@ -111,6 +114,9 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
   const [playerStatus, setPlayerStatus] = useState<PlayerStatus>("loading");
   const [playerError, setPlayerError] = useState<number | null>(null);
   const [stuck, setStuck] = useState(false);
+  const [hasPlayed, setHasPlayed] = useState(false);
+  const leftAppAtRef = useRef<number | null>(null);
+  const lockResumeUsedRef = useRef(false);
 
   const [slotWanted, setSlotWanted] = useState(false);
   const [slotReady, setSlotReady] = useState(false);
@@ -135,6 +141,9 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
   const remember = useCallback((state: ListenState) => {
     currentRef.current = state;
     setCurrent(state);
+    if (state.playing) {
+      setHasPlayed(true);
+    }
   }, []);
 
   const apply = useCallback((state: ListenState, offset: number) => {
@@ -252,6 +261,7 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
     setPlayerStatus("loading");
     setPlayerError(null);
     setStuck(false);
+    setHasPlayed(false);
   }, []);
 
   // Whoever acted last reports where they are, so a phone that buffered catches up.
@@ -291,6 +301,33 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
     };
   }, [current?.playing, current?.at, playerStatus]);
 
+  // Once a song has been played, it keeps going with the screen off or Tara in the background.
+  const backgroundTitle = hasPlayed && song ? (current?.title ?? song.title) : null;
+  const backgroundPlaying = Boolean(current?.playing);
+  const inBackgroundMode = backgroundTitle !== null;
+  useEffect(() => {
+    if (backgroundTitle) {
+      keepPlayingInBackground(backgroundTitle, backgroundPlaying);
+    }
+  }, [backgroundPlaying, backgroundTitle]);
+  useEffect(() => {
+    if (!inBackgroundMode) {
+      return;
+    }
+    return () => stopPlayingInBackground();
+  }, [inBackgroundMode]);
+
+  useEffect(() => {
+    if (!song) {
+      return;
+    }
+    const subscription = AppState.addEventListener("change", (next) => {
+      leftAppAtRef.current = next === "active" ? null : Date.now();
+      lockResumeUsedRef.current = false;
+    });
+    return () => subscription.remove();
+  }, [song]);
+
   // The screen stays on while music plays on it, but not while it plays in the corner.
   const playing = Boolean(current?.playing) && slotWanted;
   useEffect(() => {
@@ -322,6 +359,18 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
       const state = currentRef.current;
       if (status === "ended" && state?.playing) {
         remember({ ...state, playing: false, position: 0, at: Date.now() });
+        return;
+      }
+      const leftAppAt = leftAppAtRef.current;
+      if (
+        status === "paused" &&
+        state?.playing &&
+        leftAppAt !== null &&
+        Date.now() - leftAppAt < LOCK_PAUSE_WINDOW_MS &&
+        !lockResumeUsedRef.current
+      ) {
+        lockResumeUsedRef.current = true;
+        playerRef.current?.play();
       }
     },
     [remember]
