@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
-import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams } from "expo-router";
 
 import { Entrance } from "@/components/motion";
@@ -17,22 +16,21 @@ import {
   Screen,
   SectionHeader,
 } from "@/components/ui";
-import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
 import { SongPicker } from "@/features/music/components/SongPicker";
-import { YouTubePlayer, type PlayerStatus, type YouTubePlayerHandle } from "@/features/music/components/YouTubePlayer";
-import { useListenTogetherChannel } from "@/features/music/hooks/useListenTogetherChannel";
 import { useInviteToListen } from "@/features/music/hooks/useMusicActions";
 import { useSongPicks } from "@/features/music/hooks/useSongPicks";
-import { expectedPosition, formatPlayback, needsResync, parseYouTubeId, youtubeWatchUrl } from "@/features/music/logic";
+import { formatPlayback, parseYouTubeId, youtubeWatchUrl } from "@/features/music/logic";
+import {
+  ListenPlayerSlot,
+  useClaimListenScreen,
+  useListenSession,
+} from "@/features/music/session/ListenSessionProvider";
 import type { ListenState, SongPick } from "@/features/music/types";
 import { toMusicActionMessage } from "@/lib/errors/musicErrorMessages";
 import { colors, radii, spacing } from "@/theme/tokens";
 
-const HEARTBEAT_MS = 5_000;
 const SKIP_SECONDS = 10;
-// Some phones block sound that starts without a tap; after this long we offer one.
-const STUCK_AFTER_MS = 2_500;
 
 function inviteToast(outcome: string, partnerName: string) {
   switch (outcome) {
@@ -72,18 +70,22 @@ function errorCopy(code: number) {
   return "YouTube couldn't play this one.";
 }
 
+/**
+ * The player itself lives in ListenSessionProvider so the music keeps playing when this screen
+ * closes. This screen is the big view of it: a spot for the video, plus the controls.
+ */
 export function ListenTogetherScreen() {
-  useKeepAwake();
+  useClaimListenScreen();
   const goBack = useGoBack("/(couple)/music");
   const toast = useToast();
   const params = useLocalSearchParams<{ videoId?: string; title?: string }>();
-  const { user } = useAuth();
-  const userId = user?.id ?? null;
   const coupleHome = useCoupleHome();
   const paired = coupleHome.state.status === "paired" ? coupleHome.state.data : null;
   const partnerName = paired?.partnerProfile.display_name ?? "Your partner";
   const songs = useSongPicks(paired?.couple.id);
   const invite = useInviteToListen();
+  const session = useListenSession();
+  const { playback, playerError, stuck, act, begin, preview, nudge, getTime, stop } = session;
 
   const paramVideoId = typeof params.videoId === "string" ? parseYouTubeId(params.videoId) : null;
   const fallbackSong = songs.picks[0] ?? null;
@@ -92,146 +94,29 @@ export function ListenTogetherScreen() {
     : fallbackSong
       ? { videoId: fallbackSong.videoId, title: fallbackSong.title }
       : null;
+  // Until the song is loaded into the player (a moment after opening), show it as paused.
+  const shown: ListenState | null =
+    session.shown ?? (startSong ? { ...startSong, playing: false, position: 0, at: 0, by: "" } : null);
+  const startVideoId = startSong?.videoId ?? null;
+  const startTitle = startSong?.title ?? null;
 
-  const playerRef = useRef<YouTubePlayerHandle>(null);
-  const readyRef = useRef(false);
-  const loadedVideoRef = useRef<string | null>(null);
-  const pendingRef = useRef<{ state: ListenState; offset: number } | null>(null);
-  const timeRef = useRef(0);
-  const activeRef = useRef(false);
-  const [current, setCurrent] = useState<ListenState | null>(null);
-  const currentRef = useRef<ListenState | null>(null);
-  const [playback, setPlayback] = useState({ time: 0, duration: 0 });
-  const [playerStatus, setPlayerStatus] = useState<PlayerStatus>("loading");
-  const [playerError, setPlayerError] = useState<number | null>(null);
-  const [stuck, setStuck] = useState(false);
   const [pickingSong, setPickingSong] = useState(false);
+  const handledParamRef = useRef<string | null>(null);
 
-  const shown = current ?? (startSong ? { ...startSong, playing: false, position: 0, at: 0, by: "" } : null);
-
-  const remember = useCallback((state: ListenState) => {
-    currentRef.current = state;
-    setCurrent(state);
-  }, []);
-
-  const apply = useCallback((state: ListenState, offset: number) => {
-    const player = playerRef.current;
-    if (!player || !readyRef.current) {
-      pendingRef.current = { state, offset };
-      return;
-    }
-    const target = expectedPosition(state, Date.now(), offset);
-    if (loadedVideoRef.current !== state.videoId) {
-      loadedVideoRef.current = state.videoId;
-      timeRef.current = target;
-      setPlayerError(null);
-      player.load(state.videoId, target, state.playing);
-      return;
-    }
-    if (needsResync(timeRef.current, target)) {
-      player.seekTo(target);
-    }
-    if (state.playing) {
-      player.play();
-    } else {
-      player.pause();
-    }
-  }, []);
-
-  const getSnapshot = useCallback((): ListenState | null => {
-    const state = currentRef.current;
-    if (!activeRef.current || !state) {
-      return null;
-    }
-    return { ...state, position: timeRef.current, at: Date.now() };
-  }, []);
-
-  // Filled in below, once the channel exists; the channel calls it for every partner update.
-  const onRemoteRef = useRef<(state: ListenState) => void>(() => undefined);
-  const onState = useCallback((state: ListenState) => onRemoteRef.current(state), []);
-  const channel = useListenTogetherChannel(paired?.couple.id, userId, { getSnapshot, onState });
-  const { broadcast, requestSync, getClockOffset } = channel;
-
+  // Opening the screen loads its song unless music is already playing. A song chosen from the
+  // Music screen is cued up (not played) on this phone, as before.
   useEffect(() => {
-    onRemoteRef.current = (state) => {
-      activeRef.current = true;
-      remember(state);
-      apply(state, getClockOffset());
-    };
-  }, [apply, getClockOffset, remember]);
-
-  const act = (changes: Partial<ListenState>) => {
-    const videoId = changes.videoId ?? shown?.videoId;
-    const title = changes.title ?? shown?.title;
-    if (!videoId || !title || !userId) {
+    if (!startVideoId || !startTitle) {
       return;
     }
-    const next: ListenState = {
-      playing: shown?.playing ?? false,
-      position: timeRef.current,
-      ...changes,
-      videoId,
-      title,
-      at: Date.now(),
-      by: userId,
-    };
-    activeRef.current = true;
-    remember(next);
-    apply(next, 0);
-    broadcast(next);
-  };
-
-  // Whoever acted last reports where they are, so a phone that buffered catches up.
-  useEffect(() => {
-    if (!current?.playing || current.by !== userId) {
+    const song = { videoId: startVideoId, title: startTitle };
+    if (paramVideoId && handledParamRef.current !== paramVideoId) {
+      handledParamRef.current = paramVideoId;
+      preview(song);
       return;
     }
-    const timer = setInterval(() => {
-      const snapshot = getSnapshot();
-      if (snapshot) {
-        broadcast(snapshot);
-      }
-    }, HEARTBEAT_MS);
-    return () => clearInterval(timer);
-  }, [broadcast, current?.by, current?.playing, getSnapshot, userId]);
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (next) => {
-      if (next === "active") {
-        requestSync();
-      }
-    });
-    return () => subscription.remove();
-  }, [requestSync]);
-
-  useEffect(() => {
-    if (!current?.playing || playerStatus === "playing") {
-      return;
-    }
-    const timer = setTimeout(() => setStuck(true), STUCK_AFTER_MS);
-    return () => {
-      clearTimeout(timer);
-      setStuck(false);
-    };
-  }, [current?.playing, current?.at, playerStatus]);
-
-  const handleReady = (videoId: string) => {
-    readyRef.current = true;
-    loadedVideoRef.current = videoId;
-    const pending = pendingRef.current;
-    pendingRef.current = null;
-    if (pending) {
-      apply(pending.state, pending.offset);
-    }
-  };
-
-  const handleStatus = (status: PlayerStatus) => {
-    setPlayerStatus(status);
-    const state = currentRef.current;
-    if (status === "ended" && state?.playing) {
-      remember({ ...state, playing: false, position: 0, at: Date.now() });
-    }
-  };
+    begin(song);
+  }, [begin, paramVideoId, preview, startTitle, startVideoId]);
 
   const handleInvite = () => {
     invite.mutate(shown?.title ?? null, {
@@ -241,9 +126,14 @@ export function ListenTogetherScreen() {
     });
   };
 
+  const handleStop = () => {
+    stop();
+    goBack();
+  };
+
   const backProps = { backLabel: "Back to Music", onBack: goBack };
 
-  if (coupleHome.isLoading || (!paramVideoId && songs.isLoading)) {
+  if (coupleHome.isLoading || (!paramVideoId && !shown && songs.isLoading)) {
     return (
       <Screen centered {...backProps}>
         <LoadingState label="Getting the music ready..." />
@@ -269,144 +159,130 @@ export function ListenTogetherScreen() {
 
   const otherSongs = uniqueSongs(songs.picks).filter((pick) => pick.videoId !== shown.videoId).slice(0, 8);
   const presence =
-    channel.status === "connecting"
+    session.channelStatus === "connecting"
       ? "Connecting..."
-      : channel.status === "unavailable"
+      : session.channelStatus === "unavailable"
         ? "Listen together can't connect right now. You can still listen here."
-        : channel.partnerHere
+        : session.partnerHere
           ? `${partnerName} is listening with you`
           : `${partnerName} isn't here yet`;
 
   return (
-    <Screen {...backProps} eyebrow="🎧  Listen together" scroll testID="listen-together" title={shown.title}>
-      <Entrance>
-        <View style={styles.playerCard}>
-          <YouTubePlayer
-            initialVideoId={shown.videoId}
-            onError={setPlayerError}
-            onReady={handleReady}
-            onStatus={handleStatus}
-            onTime={(time, duration) => {
-              timeRef.current = time;
-              setPlayback({ time, duration });
-            }}
-            ref={playerRef}
+    <Screen {...backProps} eyebrow="🎧  Listen together" testID="listen-together" title={shown.title}>
+      <View style={styles.playerCard}>
+        <ListenPlayerSlot />
+        <View style={styles.progressTrack}>
+          <View
+            style={[
+              styles.progressFill,
+              { width: `${playback.duration > 0 ? Math.min(100, (playback.time / playback.duration) * 100) : 0}%` },
+            ]}
           />
-          <View style={styles.progressTrack}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${playback.duration > 0 ? Math.min(100, (playback.time / playback.duration) * 100) : 0}%` },
-              ]}
-            />
-          </View>
-          <View style={styles.timeRow}>
-            <AppText color="textSecondary" variant="caption">
-              {formatPlayback(playback.time)}
-            </AppText>
-            <AppText color="textSecondary" variant="caption">
-              {playback.duration > 0 ? formatPlayback(playback.duration) : "--:--"}
-            </AppText>
-          </View>
-          <View style={styles.controls}>
-            <IconButton
-              accessibilityLabel={`Back ${SKIP_SECONDS} seconds`}
-              icon="play-back"
-              onPress={() => act({ position: Math.max(0, timeRef.current - SKIP_SECONDS) })}
-              size={48}
-              variant="surface"
-            />
-            <IconButton
-              accessibilityLabel={shown.playing ? "Pause for both of you" : "Play for both of you"}
-              icon={shown.playing ? "pause" : "play"}
-              onPress={() => act({ playing: !shown.playing })}
-              size={68}
-              testID="listen-play-pause"
-              variant="inverse"
-            />
-            <IconButton
-              accessibilityLabel={`Forward ${SKIP_SECONDS} seconds`}
-              icon="play-forward"
-              onPress={() => act({ position: timeRef.current + SKIP_SECONDS })}
-              size={48}
-              variant="surface"
-            />
-          </View>
-          {stuck && !playerError ? (
-            <Button
-              icon="volume-high"
-              onPress={() => {
-                if (currentRef.current) {
-                  apply(currentRef.current, currentRef.current.by === userId ? 0 : getClockOffset());
-                }
-                playerRef.current?.play();
-              }}
-              testID="listen-tap-to-start"
-              title="Tap to start listening"
-              variant="secondary"
-            />
-          ) : null}
-          {playerError !== null ? (
-            <>
-              <InlineMessage message={errorCopy(playerError)} tone="warning" />
-              <Button
-                icon="logo-youtube"
-                onPress={() => void Linking.openURL(youtubeWatchUrl(shown.videoId, timeRef.current))}
-                size="sm"
-                title="Open in YouTube"
-                variant="ghost"
-              />
-            </>
-          ) : null}
         </View>
-      </Entrance>
-
-      <Entrance index={1}>
-        <View style={styles.presence}>
-          <View style={[styles.dot, channel.partnerHere ? styles.dotHere : null]} />
-          <AppText style={styles.presenceText} variant="label">
-            {presence}
+        <View style={styles.timeRow}>
+          <AppText color="textSecondary" variant="caption">
+            {formatPlayback(playback.time)}
           </AppText>
-          {channel.status === "connected" && !channel.partnerHere ? (
-            <Button loading={invite.isPending} onPress={handleInvite} size="sm" testID="listen-invite" title="Invite" variant="secondary" />
-          ) : null}
+          <AppText color="textSecondary" variant="caption">
+            {playback.duration > 0 ? formatPlayback(playback.duration) : "--:--"}
+          </AppText>
         </View>
-        <AppText color="textTertiary" style={styles.keepOpen} variant="caption">
-          {"Keep Tara open while you listen. Play, pause and skip move for both of you."}
-        </AppText>
-      </Entrance>
-
-      <Entrance index={2}>
-        <SectionHeader title="Play something else" />
-        {otherSongs.length > 0 ? (
-          <ScrollView contentContainerStyle={styles.chips} horizontal showsHorizontalScrollIndicator={false}>
-            {otherSongs.map((pick) => (
-              <Pressable
-                accessibilityRole="button"
-                key={pick.videoId}
-                onPress={() => act({ videoId: pick.videoId, title: pick.title, position: 0, playing: true })}
-                style={({ pressed }) => [styles.chip, pressed ? styles.chipPressed : null]}
-              >
-                <AppText color="primaryStrong" numberOfLines={1} style={styles.chipText} variant="label">
-                  {pick.title}
-                </AppText>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : null}
-        {pickingSong ? (
-          <SongPicker
-            onCancel={() => setPickingSong(false)}
-            onSubmit={(song) => {
-              setPickingSong(false);
-              act({ videoId: song.videoId, title: song.title, position: 0, playing: true });
-            }}
-            submitLabel="Play it for both of us"
+        <View style={styles.controls}>
+          <IconButton
+            accessibilityLabel={`Back ${SKIP_SECONDS} seconds`}
+            icon="play-back"
+            onPress={() => act({ position: Math.max(0, getTime() - SKIP_SECONDS) })}
+            size={48}
+            variant="surface"
           />
-        ) : (
-          <Button icon="link" onPress={() => setPickingSong(true)} size="sm" title="Paste a YouTube link" variant="ghost" />
-        )}
-      </Entrance>
+          <IconButton
+            accessibilityLabel={shown.playing ? "Pause for both of you" : "Play for both of you"}
+            icon={shown.playing ? "pause" : "play"}
+            onPress={() => act({ playing: !shown.playing })}
+            size={68}
+            testID="listen-play-pause"
+            variant="inverse"
+          />
+          <IconButton
+            accessibilityLabel={`Forward ${SKIP_SECONDS} seconds`}
+            icon="play-forward"
+            onPress={() => act({ position: getTime() + SKIP_SECONDS })}
+            size={48}
+            variant="surface"
+          />
+        </View>
+        {stuck && !playerError ? (
+          <Button icon="volume-high" onPress={nudge} testID="listen-tap-to-start" title="Tap to start listening" variant="secondary" />
+        ) : null}
+        {playerError !== null ? (
+          <>
+            <InlineMessage message={errorCopy(playerError)} tone="warning" />
+            <Button
+              icon="logo-youtube"
+              onPress={() => void Linking.openURL(youtubeWatchUrl(shown.videoId, getTime()))}
+              size="sm"
+              title="Open in YouTube"
+              variant="ghost"
+            />
+          </>
+        ) : null}
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.more}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        style={styles.moreScroll}
+      >
+        <Entrance>
+          <View style={styles.presence}>
+            <View style={[styles.dot, session.partnerHere ? styles.dotHere : null]} />
+            <AppText style={styles.presenceText} variant="label">
+              {presence}
+            </AppText>
+            {session.channelStatus === "connected" && !session.partnerHere ? (
+              <Button loading={invite.isPending} onPress={handleInvite} size="sm" testID="listen-invite" title="Invite" variant="secondary" />
+            ) : null}
+          </View>
+          <AppText color="textTertiary" style={styles.keepOpen} variant="caption">
+            {"The music keeps playing if you leave this screen. Play, pause and skip move for both of you."}
+          </AppText>
+        </Entrance>
+
+        <Entrance index={1}>
+          <SectionHeader title="Play something else" />
+          {otherSongs.length > 0 ? (
+            <ScrollView contentContainerStyle={styles.chips} horizontal showsHorizontalScrollIndicator={false}>
+              {otherSongs.map((pick) => (
+                <Pressable
+                  accessibilityRole="button"
+                  key={pick.videoId}
+                  onPress={() => act({ videoId: pick.videoId, title: pick.title, position: 0, playing: true })}
+                  style={({ pressed }) => [styles.chip, pressed ? styles.chipPressed : null]}
+                >
+                  <AppText color="primaryStrong" numberOfLines={1} style={styles.chipText} variant="label">
+                    {pick.title}
+                  </AppText>
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
+          {pickingSong ? (
+            <SongPicker
+              onCancel={() => setPickingSong(false)}
+              onSubmit={(song) => {
+                setPickingSong(false);
+                act({ videoId: song.videoId, title: song.title, position: 0, playing: true });
+              }}
+              submitLabel="Play it for both of us"
+            />
+          ) : (
+            <Button icon="link" onPress={() => setPickingSong(true)} size="sm" title="Paste a YouTube link" variant="ghost" />
+          )}
+        </Entrance>
+
+        <Button icon="stop-circle-outline" onPress={handleStop} size="sm" testID="listen-stop" title="Stop listening" variant="ghost" />
+      </ScrollView>
     </Screen>
   );
 }
@@ -443,6 +319,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.xl,
     justifyContent: "center",
+  },
+  moreScroll: {
+    flex: 1,
+  },
+  more: {
+    gap: spacing.md,
+    paddingBottom: spacing.lg,
   },
   presence: {
     alignItems: "center",

@@ -167,6 +167,21 @@ export function SettingsHomeScreen() {
         </ListGroup>
       </View>
 
+      <View style={styles.section}>
+        <AppText color="textSecondary" style={styles.sectionLabel} variant="overline">
+          Behind Tara
+        </AppText>
+        <ListGroup>
+          <ListRow
+            description="Why Tara was made, and who it was made for."
+            icon="heart-outline"
+            iconTone="danger"
+            onPress={() => router.push("/(settings)/letter")}
+            title="The first letter"
+          />
+        </ListGroup>
+      </View>
+
       <Button
         icon="log-out-outline"
         loading={isSigningOut}

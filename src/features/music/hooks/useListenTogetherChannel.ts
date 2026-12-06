@@ -124,6 +124,8 @@ export function useListenTogetherChannel(
     return () => {
       channelRef.current = null;
       partnerHereRef.current = false;
+      setStatus("connecting");
+      setPartnerHere(false);
       void channel.untrack();
       void supabase.removeChannel(channel);
     };
