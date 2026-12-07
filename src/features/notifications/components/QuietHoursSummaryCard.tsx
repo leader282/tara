@@ -51,11 +51,11 @@ export function QuietHoursSummaryCard({
           <AppText color={hasQuietHoursWindow ? "textPrimary" : "textSecondary"} variant="caption">
             {hasQuietHoursWindow
               ? `Current quiet hours: ${formatTimeKey(start) ?? start} - ${formatTimeKey(end) ?? end}`
-              : "Quiet hours are not configured yet."}
+              : "Quiet hours are not configured yet"}
           </AppText>
           {!respectQuietHoursEnabled ? (
             <AppText color="warning" variant="caption">
-              Respect quiet hours is off in notification preferences right now.
+              Respect quiet hours is off in notification preferences
             </AppText>
           ) : null}
         </View>

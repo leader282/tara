@@ -23,7 +23,7 @@ export function TimezoneField({ value, onChange, onBlur, errorMessage }: Timezon
         autoCapitalize="none"
         autoCorrect={false}
         errorMessage={errorMessage}
-        helperText="Your partner sees your local time from this."
+        helperText="Your partner sees your local time from this"
         label="Timezone"
         leftIcon="globe-outline"
         onBlur={onBlur}

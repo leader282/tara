@@ -4,32 +4,40 @@ import { useRouter } from "expo-router";
 
 import { useToast } from "@/components/feedback/ToastProvider";
 import type { StartGameInput } from "@/features/games/api/gamesApi";
-import { QUESTIONS_PER_ROUND } from "@/features/games/constants";
-import { GUESS_MY_ANSWER_DECK, pickRoundQuestions, THIS_OR_THAT_DECK } from "@/features/games/content";
+import { pickFinishSentenceRound, pickGuessMyAnswerRound } from "@/features/games/content";
 import { useStartGame } from "@/features/games/hooks/useGameActions";
 import { findActiveSession, getRecentQuestionIds } from "@/features/games/logic";
 import type { GameSessionSummary, PlayGame } from "@/features/games/types";
 import { selectionHaptic } from "@/lib/haptics/haptics";
 import { toGameActionMessage } from "@/lib/errors/gameErrorMessages";
 
-function buildStartInput(
-  game: Exclude<PlayGame, "tap_together" | "doodle_guess">,
-  summaries: readonly GameSessionSummary[]
-): StartGameInput {
+// Games that need something chosen or written before a round exists open a setup screen instead.
+const SETUP_ROUTES: Partial<Record<PlayGame, string>> = {
+  tap_together: "/(couple)/play/tap-together",
+  doodle_guess: "/(couple)/play/doodle",
+  two_truths: "/(couple)/play/two-truths",
+  petals: "/(couple)/play/petals",
+  heart_to_heart: "/(couple)/play/heart-to-heart",
+};
+
+// Retired games start their replacement.
+const REPLACEMENTS: Partial<Record<PlayGame, PlayGame>> = {
+  this_or_that: "guess_my_answer",
+  tic_tac_toe: "connect_four",
+};
+
+function buildStartInput(game: PlayGame, summaries: readonly GameSessionSummary[]): StartGameInput | null {
   switch (game) {
-    case "this_or_that":
-      return {
-        gameType: game,
-        questions: pickRoundQuestions(THIS_OR_THAT_DECK, QUESTIONS_PER_ROUND, getRecentQuestionIds(summaries, game)),
-      };
     case "guess_my_answer":
-      return {
-        gameType: game,
-        questions: pickRoundQuestions(GUESS_MY_ANSWER_DECK, QUESTIONS_PER_ROUND, getRecentQuestionIds(summaries, game)),
-      };
-    case "tic_tac_toe":
+      return { gameType: game, questions: pickGuessMyAnswerRound(getRecentQuestionIds(summaries, game)) };
+    case "finish_sentence":
+      return { gameType: game, questions: pickFinishSentenceRound(getRecentQuestionIds(summaries, game)) };
+    case "connect_four":
+    case "memory_match":
     case "dots_and_boxes":
       return { gameType: game };
+    default:
+      return null;
   }
 }
 
@@ -40,11 +48,12 @@ export function useOpenGame(summaries: readonly GameSessionSummary[]) {
   const startGame = useStartGame();
   const [pendingGame, setPendingGame] = useState<PlayGame | null>(null);
 
-  const openGame = async (game: PlayGame, options: { replace?: boolean } = {}) => {
+  const openGame = async (requestedGame: PlayGame, options: { replace?: boolean } = {}) => {
+    const game = REPLACEMENTS[requestedGame] ?? requestedGame;
     const navigate = (href: string) => (options.replace ? router.replace(href) : router.push(href));
 
     if (game === "tap_together") {
-      navigate("/(couple)/play/tap-together");
+      navigate(SETUP_ROUTES.tap_together ?? "/(couple)/play");
       return;
     }
 
@@ -54,14 +63,20 @@ export function useOpenGame(summaries: readonly GameSessionSummary[]) {
       return;
     }
 
-    if (game === "doodle_guess") {
-      navigate("/(couple)/play/doodle");
+    const setupRoute = SETUP_ROUTES[game];
+    if (setupRoute) {
+      navigate(setupRoute);
+      return;
+    }
+
+    const input = buildStartInput(game, summaries);
+    if (!input) {
       return;
     }
 
     setPendingGame(game);
     try {
-      const result = await startGame.mutateAsync(buildStartInput(game, summaries));
+      const result = await startGame.mutateAsync(input);
       selectionHaptic();
       navigate(`/(couple)/play/${result.gameSessionId}`);
     } catch (error) {

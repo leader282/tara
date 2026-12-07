@@ -38,7 +38,7 @@ export function ConfirmationField({
         <View style={styles.helperRow}>
           <Icon color="success" name="checkmark-circle" size={14} />
           <AppText color="success" variant="caption">
-            Confirmation matches.
+            Confirmation matches
           </AppText>
         </View>
       ) : null}

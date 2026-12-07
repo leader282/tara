@@ -71,6 +71,66 @@ export const doodleStateSchema = z.object({
   word_pattern: z.string(),
   guesses: z.array(z.object({ text: z.string(), correct: z.boolean() })).default([]),
   max_guesses: z.number().int().default(3),
+  choices: z.array(z.string()).optional(),
+  draw_seconds: z.number().int().optional(),
+  guess_seconds: z.number().int().optional(),
+  guess_deadline: z.string().optional(),
+  result: z.object({ guessed: z.boolean(), word: z.string(), timed_out: z.boolean().optional() }).optional(),
+});
+
+const promptQuestionSchema = z.object({ id: z.string().min(1), prompt: z.string().min(1) });
+const sentenceRatingSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+
+export const heartToHeartStateSchema = z.object({
+  level: z.enum(["light", "deep", "spicy"]),
+  questions: z.array(promptQuestionSchema).min(1),
+  result: z.object({ total: z.number().int() }).optional(),
+});
+
+export const finishSentenceStateSchema = z.object({
+  questions: z.array(promptQuestionSchema).min(1),
+  ratings: z.record(z.string(), z.array(sentenceRatingSchema)).default({}),
+  result: z.object({ total: z.number().int() }).optional(),
+});
+
+export const connectFourStateSchema = z.object({
+  players: playerPairSchema,
+  rows: z.number().int().min(1),
+  cols: z.number().int().min(1),
+  board: z.array(z.number().int()),
+  winning_line: z.array(z.number().int()).optional(),
+  last_move: z.object({ cell: z.number().int(), col: z.number().int(), player: z.number().int() }).optional(),
+});
+
+export const memoryMatchStateSchema = z.object({
+  players: playerPairSchema,
+  cards: z.array(z.string().nullable()),
+  matched: z.array(z.number().int()),
+  scores: scoresSchema,
+  face_up: z.object({ card: z.number().int(), symbol: z.string() }).optional(),
+  last_turn: z
+    .object({
+      cards: z.tuple([z.number().int(), z.number().int()]),
+      symbols: z.tuple([z.string(), z.string()]),
+      matched: z.boolean(),
+      player: z.number().int(),
+    })
+    .optional(),
+});
+
+export const twoTruthsStateSchema = z.object({
+  statements: z.tuple([z.string(), z.string(), z.string()]),
+  guess: z.number().int().optional(),
+  result: z.object({ guessed: z.boolean(), lie: z.number().int() }).optional(),
+});
+
+export const petalsStateSchema = z.object({
+  pattern: z.string(),
+  hint: z.string().optional(),
+  letters: z.array(z.string()).default([]),
+  misses: z.number().int().default(0),
+  max_misses: z.number().int().default(6),
+  attempts: z.array(z.string()).default([]),
   result: z.object({ guessed: z.boolean(), word: z.string() }).optional(),
 });
 
@@ -120,6 +180,16 @@ export const guessMyAnswerAnswerSchema = z.object({
   guesses: z.array(z.number().int()),
 });
 export const doodleAnswerSchema = z.object({ word: z.string() });
+export const heartToHeartAnswerSchema = z.object({ answers: z.array(z.string()) });
+export const finishSentenceAnswerSchema = z.object({ mine: z.array(z.string()), guesses: z.array(z.string()) });
+export const twoTruthsAnswerSchema = z.object({ lie: z.number().int() });
+export const petalsAnswerSchema = z.object({ word: z.string() });
+
+export const secretGuessResultRowSchema = z.object({
+  game_session_id: z.string().uuid(),
+  status: gameStatusSchema,
+  is_correct: z.boolean(),
+});
 
 export const startGameResultRowSchema = z.object({
   game_session_id: z.string().uuid(),

@@ -1,0 +1,32 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play, pick "paris" as a Petals word with a Places hint, and send it.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "game-tile-petals"
+    direction: DOWN
+- tapOn:
+    id: "game-tile-petals"
+- extendedWaitUntil:
+    visible: "Pick a secret word"
+    timeout: 20000
+- tapOn:
+    id: "petals-word"
+- inputText: "paris"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "petals-hint-Places"
+    direction: DOWN
+- tapOn:
+    id: "petals-hint-Places"
+- tapOn:
+    id: "petals-send"
+- extendedWaitUntil:
+    visible: "Waiting on .*"
+    timeout: 20000

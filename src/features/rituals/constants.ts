@@ -5,6 +5,10 @@ export const RITUAL_CATEGORIES = [
   "memory",
   "grounding",
   "playful",
+  "connection",
+  "reflection",
+  "care",
+  "dreams",
 ] as const;
 
 export const RITUAL_CATEGORY_LABELS: Record<(typeof RITUAL_CATEGORIES)[number], string> = {
@@ -14,6 +18,10 @@ export const RITUAL_CATEGORY_LABELS: Record<(typeof RITUAL_CATEGORIES)[number], 
   memory: "Memory",
   grounding: "Grounding",
   playful: "Playful",
+  connection: "Closeness",
+  reflection: "Reflection",
+  care: "Care",
+  dreams: "Dreams",
 };
 
 export const RITUAL_INPUT_TYPES = ["text", "text_or_photo", "photo"] as const;

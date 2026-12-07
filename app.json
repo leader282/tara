@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tara",
     "slug": "tara",
-    "version": "1.4.2",
+    "version": "1.6.0",
     "scheme": "tara",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -41,13 +41,7 @@
           "recordAudioAndroid": true
         }
       ],
-      [
-        "expo-video",
-        {
-          "supportsBackgroundPlayback": false,
-          "supportsPictureInPicture": false
-        }
-      ],
+      "expo-video",
       [
         "@sentry/react-native/expo",
         {
@@ -62,15 +56,16 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.leader282.tara",
-      "buildNumber": "7",
+      "buildNumber": "9",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"]
       }
     },
     "android": {
       "predictiveBackGestureEnabled": false,
       "package": "com.leader282.tara",
-      "versionCode": 7,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",

@@ -39,11 +39,18 @@ describe("notification route mapping", () => {
       })
     ).toBe(`/(couple)/play/${CAPSULE_ID}`);
     expect(resolveNotificationRouteFromData({ type: "game_result" })).toBe("/(couple)/play");
+    expect(resolveNotificationRouteFromData({ type: "game_invite", game_type: "doodle_live" })).toBe(
+      "/(couple)/play/doodle-watch"
+    );
     expect(resolveNotificationRouteFromData({ type: "game_invite", game_type: "tap_together" })).toBe(
       "/(couple)/play/tap-together"
     );
     expect(resolveNotificationRouteFromData({ type: "location_share" })).toBe("/(couple)/location");
     expect(resolveNotificationRouteFromData({ type: "location_note" })).toBe("/(couple)/location");
+    expect(resolveNotificationRouteFromData({ type: "music", music_kind: "song" })).toBe("/(couple)/music");
+    expect(resolveNotificationRouteFromData({ type: "music", music_kind: "listen" })).toBe(
+      "/(couple)/music/listen"
+    );
   });
 
   it("routes capsule notifications to capsule list when id is absent", () => {

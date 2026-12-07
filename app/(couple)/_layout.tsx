@@ -7,6 +7,7 @@ import { useCoupleLiveUpdates } from "@/features/couple/hooks/useCoupleLiveUpdat
 import { useLocationSharingSession } from "@/features/location/hooks/useLocationSharingSession";
 import { useRetryAppGates } from "@/features/couple/hooks/useRetryAppGates";
 import { useOnboardingGate } from "@/features/onboarding/hooks/useOnboardingGate";
+import { ListenSessionProvider } from "@/features/music/session/ListenSessionProvider";
 import { PartnerPresenceAlerts } from "@/features/presence/components/PartnerPresenceAlerts";
 import { colors } from "@/theme/tokens";
 
@@ -68,7 +69,7 @@ export default function CoupleLayout() {
   }
 
   return (
-    <>
+    <ListenSessionProvider coupleId={coupleId}>
       <Stack
         screenOptions={{
           contentStyle: { backgroundColor: colors.background },
@@ -76,6 +77,6 @@ export default function CoupleLayout() {
         }}
       />
       <PartnerPresenceAlerts />
-    </>
+    </ListenSessionProvider>
   );
 }

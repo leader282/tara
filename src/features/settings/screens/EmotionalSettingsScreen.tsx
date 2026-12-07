@@ -97,7 +97,7 @@ export function EmotionalSettingsScreen() {
   const onSubmit = handleSubmit(async (values) => {
     const profile = settingsProfileQuery.data?.profile;
     if (!profile) {
-      setSubmitError("Profile details are required before updating emotional preferences.");
+      setSubmitError("Profile details are required before updating emotional preferences");
       return;
     }
 
@@ -118,12 +118,12 @@ export function EmotionalSettingsScreen() {
         tone: "success",
         emoji: EMOTIONAL_TONE_COPY[values.emotionalTone].emoji,
         title: "Emotional preferences saved",
-        message: "Tara will follow your lead.",
+        message: "Tara will follow your lead",
       });
     } catch {
       setSubmitError(
         updateSettingsProfileMutation.friendlyError ??
-          "We couldn't save emotional preferences right now.",
+          "We couldn't save emotional preferences right now",
       );
     }
   });
@@ -131,7 +131,7 @@ export function EmotionalSettingsScreen() {
   if (!user?.id) {
     return (
       <Screen centered onBack={goBack}>
-        <ErrorState message="Please sign in to edit emotional preferences." title="Sign-in required" />
+        <ErrorState message="Please sign in to edit emotional preferences" title="Sign-in required" />
       </Screen>
     );
   }
@@ -148,7 +148,7 @@ export function EmotionalSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="We couldn't load emotional preferences right now."
+          message="We couldn't load emotional preferences right now"
           onRetry={() => {
             void settingsProfileQuery.refetch();
           }}
@@ -162,7 +162,7 @@ export function EmotionalSettingsScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Adjust this whenever you want. It should feel supportive, never like a personality test."
+      subtitle="Change these whenever you like"
       title="Emotional preferences"
     >
       <Card>
@@ -194,7 +194,7 @@ export function EmotionalSettingsScreen() {
 
       <Card>
         <View style={styles.section}>
-          <SectionHeader description="Choose as many as you like." title="Preferred love signals" />
+          <SectionHeader description="Choose as many as you like" title="Preferred love signals" />
           <Controller
             control={control}
             name="preferredLoveSignals"

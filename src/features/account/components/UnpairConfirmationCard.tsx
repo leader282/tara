@@ -26,22 +26,22 @@ export function UnpairConfirmationCard({
   if (!isPaired && !successMessage) {
     return (
       <SettingsDangerZone icon="heart-dislike-outline" title="Unpair from couple">
-        <InlineMessage message="You're not paired with anyone right now." tone="info" />
+        <InlineMessage message="You're not paired with anyone right now" tone="info" />
       </SettingsDangerZone>
     );
   }
 
   return (
     <SettingsDangerZone
-      description="Unpairing archives your shared couple space for both of you."
+      description="Unpairing archives your shared couple space for both of you"
       icon="heart-dislike-outline"
       title="Unpair from couple"
     >
       <ConsequenceList
         items={[
-          "Neither of you can open it afterwards.",
-          "Your shared history isn't deleted right away.",
-          "Exporting or deleting your data are separate steps.",
+          "Neither of you can open it afterwards",
+          "Your shared history isn't deleted right away",
+          "Exporting or deleting your data are separate steps",
         ]}
       />
 
@@ -68,7 +68,7 @@ export function UnpairConfirmationCard({
             try {
               await onConfirm(confirmation.trim());
               setConfirmation("");
-              setSuccessMessage("Couple space archived. Redirecting you now.");
+              setSuccessMessage("Couple space archived");
             } catch {
               // Friendly errors are shown from the parent hook.
             }
