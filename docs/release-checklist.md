@@ -15,7 +15,8 @@ copy without trailing full stops, and a rewritten first letter. Version is `1.6.
 
 Before a Play listing, declare the media playback foreground service in the Play Console.
 
-- [ ] Install the 1.6.0 preview build over 1.5.0 on both phones.
+- [ ] Install the 1.6.0 Android preview build over 1.5.0 on both phones (built from `f00fe4f`, [PR #3](https://github.com/leader282/tara/pull/3), CI green):
+      https://expo.dev/accounts/leader282/projects/tara/builds/baadd277-7ccd-4d76-9654-6398d734cd88
 - [ ] Play a song in Listen together, turn the screen off, and it keeps playing on both phones.
 - [ ] A field near the bottom of a form scrolls above the keyboard; tapping outside closes it.
 
