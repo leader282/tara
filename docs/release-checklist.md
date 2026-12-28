@@ -21,6 +21,11 @@ Before the first Play upload:
 - [x] On a phone: an Android push notification arrives.
 - [x] On two phones: lock one during Listen together. Only that phone pauses, and it rejoins on unlock.
 
+First production `.aab` (1.7.0, `versionCode` 10), built from `29dbe34` on `main`, CI green:
+https://expo.dev/accounts/leader282/projects/tara/builds/6f768dbb-7394-49e4-8a9f-c0cce3cfc0b8
+
+- [ ] Upload it to the Play internal testing track and add both partners as testers.
+
 After the first upload, and before a public release:
 
 - [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.
