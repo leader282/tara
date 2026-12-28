@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tara",
     "slug": "tara",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "scheme": "tara",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -56,16 +56,15 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.leader282.tara",
-      "buildNumber": "9",
+      "buildNumber": "10",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["audio"]
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "predictiveBackGestureEnabled": false,
       "package": "com.leader282.tara",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",

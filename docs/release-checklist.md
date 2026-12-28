@@ -3,6 +3,30 @@
 This checklist is for QA/release hardening only.  
 Phase 14F does **not** include public store submission.
 
+## 1.7.0 Google Play preparation
+
+Listen together now pauses on a phone when Tara leaves the foreground, because YouTube does not
+allow background play. `modules/tara-playback` and the iOS `audio` background mode are removed, and
+the corner player is 200×200. Android push is restored: `app.config.js` sets `googleServicesFile`
+again (dropped in 1.4.2). The location disclosure now says collection continues when the app is
+closed or not in use. Version is `1.7.0` (Android `versionCode` 10, iOS `buildNumber` 10).
+`production` no longer auto-increments, so bump `versionCode` in `app.json` before each Play upload.
+
+Before the first Play upload:
+
+- [ ] Add `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` to the EAS `production` environment.
+- [ ] On a phone: an Android push notification arrives.
+- [ ] On two phones: lock one during Listen together. Only that phone pauses, and it rejoins on unlock.
+
+After the first upload, and before a public release:
+
+- [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.
+- [ ] Remove the tap-blocking layer over the YouTube player and sync taps on the video.
+- [ ] Add a contact email and the third-party services to the privacy policy.
+- [ ] Add terms acceptance and a way to report or block a partner.
+- [ ] Complete the background location, precise location, and foreground service declarations.
+- [ ] Closed test with 12 testers opted in for 14 days, then apply for production access.
+
 ## 1.6.0 internal build
 
 Listen together keeps playing with the screen off or Tara in the background: a local native
@@ -15,8 +39,9 @@ copy without trailing full stops, and a rewritten first letter. Version is `1.6.
 
 Before a Play listing, declare the media playback foreground service in the Play Console.
 
-- [ ] Install the 1.6.0 Android preview build over 1.5.0 on both phones (built from `f00fe4f`, [PR #3](https://github.com/leader282/tara/pull/3), CI green):
-      https://expo.dev/accounts/leader282/projects/tara/builds/baadd277-7ccd-4d76-9654-6398d734cd88
+- [ ] Install the 1.6.0 Android preview build over 1.5.0 on both phones (rebuilt from `c7f4b6d` after the
+      `f00fe4f` download expired, [PR #3](https://github.com/leader282/tara/pull/3), CI green; link expires 11 January 2027):
+      https://expo.dev/accounts/leader282/projects/tara/builds/27c60855-dd3e-417b-930e-b852f1056ad0
 - [ ] Play a song in Listen together, turn the screen off, and it keeps playing on both phones.
 - [ ] A field near the bottom of a form scrolls above the keyboard; tapping outside closes it.
 

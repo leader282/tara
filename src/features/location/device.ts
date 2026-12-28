@@ -282,7 +282,7 @@ function confirmLocationDisclosure(): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       "Share where you are?",
-      "Tara uses your location only while a share is on, including in the background, so your partner can see your current spot. You can stop anytime. Tara does not keep a route.",
+      "Tara collects your location so your partner can see your current spot, even when the app is closed or not in use. This happens only while a share is on. You can stop anytime. Tara does not keep a route.",
       [
         { text: "Not now", style: "cancel", onPress: () => resolve(false) },
         { text: "Continue", onPress: () => resolve(true) },

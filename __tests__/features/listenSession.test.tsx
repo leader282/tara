@@ -1,19 +1,23 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { useEffect } from "react";
-import { Text } from "react-native";
+import { AppState, Text, type AppStateStatus } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ListenSessionProvider, useClaimListenScreen, useListenSession } from "@/features/music/session/ListenSessionProvider";
 
 const mockPlayerMounts = { mounted: 0, unmounted: 0 };
 const mockBroadcast = jest.fn();
+const mockPlayer = { play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(), load: jest.fn() };
+let mockReady: (videoId: string) => void = () => undefined;
 
 jest.mock("@/features/music/components/YouTubePlayer", () => {
-  const { forwardRef, useEffect: useMockEffect } = require("react") as typeof import("react");
+  const { forwardRef, useEffect: useMockEffect, useImperativeHandle } = require("react") as typeof import("react");
   const { View } = require("react-native") as typeof import("react-native");
   return {
-    YouTubePlayer: forwardRef(function MockPlayer(_props: unknown, _ref: unknown) {
+    YouTubePlayer: forwardRef(function MockPlayer(props: { onReady: (videoId: string) => void }, ref) {
+      useImperativeHandle(ref, () => mockPlayer);
+      mockReady = props.onReady;
       useMockEffect(() => {
         mockPlayerMounts.mounted += 1;
         return () => {
@@ -39,10 +43,14 @@ jest.mock("@/features/auth/hooks/useAuth", () => ({
   useAuth: () => ({ user: { id: "11111111-1111-4111-8111-111111111111" } }),
 }));
 
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: jest.fn() }),
-  useFocusEffect: () => undefined,
-}));
+jest.mock("expo-router", () => {
+  const { useEffect: useMockEffect } = require("react") as typeof import("react");
+  return {
+    useRouter: () => ({ push: jest.fn() }),
+    // Every rendered screen counts as focused.
+    useFocusEffect: (effect: () => void | (() => void)) => useMockEffect(effect, [effect]),
+  };
+});
 
 jest.mock("expo-keep-awake", () => ({
   activateKeepAwakeAsync: jest.fn(async () => undefined),
@@ -108,5 +116,35 @@ describe("listen session", () => {
     expect(screen.queryByTestId("mock-youtube-player")).toBeNull();
     expect(screen.queryByTestId("listen-mini-play-pause")).toBeNull();
     expect(mockPlayerMounts.unmounted).toBe(1);
+  });
+
+  it("pauses this phone when Tara leaves the screen, and resumes on return", () => {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+      listeners.push(listener as (state: AppStateStatus) => void);
+      return { remove: () => listeners.splice(listeners.indexOf(listener as (state: AppStateStatus) => void), 1) };
+    });
+    const moveTo = (state: AppStateStatus) =>
+      act(() => {
+        AppState.currentState = state;
+        listeners.slice().forEach((listener) => listener(state));
+      });
+
+    AppState.currentState = "active";
+    render(<Harness showScreen />);
+    act(() => mockReady("dQw4w9WgXcQ"));
+    fireEvent.press(screen.getByTestId("screen-play"));
+    mockPlayer.play.mockClear();
+    mockPlayer.pause.mockClear();
+    mockBroadcast.mockClear();
+
+    moveTo("background");
+    expect(mockPlayer.pause).toHaveBeenCalled();
+    expect(mockPlayer.play).not.toHaveBeenCalled();
+    // Nothing is paused for the partner.
+    expect(mockBroadcast).not.toHaveBeenCalled();
+
+    moveTo("active");
+    expect(mockPlayer.play).toHaveBeenCalled();
   });
 });

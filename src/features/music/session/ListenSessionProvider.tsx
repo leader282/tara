@@ -19,7 +19,6 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { YouTubePlayer, type PlayerStatus, type YouTubePlayerHandle } from "@/features/music/components/YouTubePlayer";
 import { useListenTogetherChannel, type ListenChannelStatus } from "@/features/music/hooks/useListenTogetherChannel";
 import { expectedPosition, needsResync } from "@/features/music/logic";
-import { keepPlayingInBackground, stopPlayingInBackground } from "@/features/music/session/backgroundPlayback";
 import type { ListenState } from "@/features/music/types";
 import { colors, radii, spacing } from "@/theme/tokens";
 
@@ -30,6 +29,9 @@ import { colors, radii, spacing } from "@/theme/tokens";
  * player, the realtime channel and the playback state live here, above every couple screen. On the
  * Listen together screen the player is drawn over a slot the screen reserves; everywhere else it
  * shrinks into a small player in the corner, with play, pause, open and stop.
+ *
+ * YouTube only allows playback while its player is on screen, so it pauses on this phone when Tara
+ * leaves the foreground, and never shrinks below YouTube's 200×200 minimum.
  */
 
 const HEARTBEAT_MS = 5_000;
@@ -38,11 +40,9 @@ const STUCK_AFTER_MS = 2_500;
 // The slide-in of the Listen together screen, so the player doesn't appear before it's in place.
 const SCREEN_TRANSITION_MS = 450;
 const KEEP_AWAKE_TAG = "tara-listen-together";
-// Some phones pause web video as they lock; a pause this soon after leaving the app is undone once.
-const LOCK_PAUSE_WINDOW_MS = 3_000;
 
-const MINI_WIDTH = 168;
-const MINI_VIDEO_HEIGHT = Math.round((MINI_WIDTH * 9) / 16);
+const MINI_WIDTH = 200;
+const MINI_VIDEO_HEIGHT = 200;
 const MINI_BAR_HEIGHT = 40;
 // Clears the tab bar on the screens that have one.
 const MINI_BOTTOM_OFFSET = 76;
@@ -84,6 +84,10 @@ type SlotControls = {
 const SessionContext = createContext<ListenSession | null>(null);
 const SlotContext = createContext<SlotControls | null>(null);
 
+function isAppOnScreen() {
+  return AppState.currentState !== "background" && AppState.currentState !== "inactive";
+}
+
 export function useListenSession(): ListenSession {
   const value = useContext(SessionContext);
   if (!value) {
@@ -114,9 +118,6 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
   const [playerStatus, setPlayerStatus] = useState<PlayerStatus>("loading");
   const [playerError, setPlayerError] = useState<number | null>(null);
   const [stuck, setStuck] = useState(false);
-  const [hasPlayed, setHasPlayed] = useState(false);
-  const leftAppAtRef = useRef<number | null>(null);
-  const lockResumeUsedRef = useRef(false);
 
   const [slotWanted, setSlotWanted] = useState(false);
   const [slotReady, setSlotReady] = useState(false);
@@ -141,9 +142,6 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
   const remember = useCallback((state: ListenState) => {
     currentRef.current = state;
     setCurrent(state);
-    if (state.playing) {
-      setHasPlayed(true);
-    }
   }, []);
 
   const apply = useCallback((state: ListenState, offset: number) => {
@@ -153,17 +151,18 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
       return;
     }
     const target = expectedPosition(state, Date.now(), offset);
+    const play = state.playing && isAppOnScreen();
     if (loadedVideoRef.current !== state.videoId) {
       loadedVideoRef.current = state.videoId;
       timeRef.current = target;
       setPlayerError(null);
-      player.load(state.videoId, target, state.playing);
+      player.load(state.videoId, target, play);
       return;
     }
     if (needsResync(timeRef.current, target)) {
       player.seekTo(target);
     }
-    if (state.playing) {
+    if (play) {
       player.play();
     } else {
       player.pause();
@@ -172,7 +171,8 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
 
   const getSnapshot = useCallback((): ListenState | null => {
     const state = currentRef.current;
-    if (!activeRef.current || !state) {
+    // A phone that paused because Tara left the screen has nothing to tell the partner.
+    if (!activeRef.current || !state || !isAppOnScreen()) {
       return null;
     }
     return { ...state, position: timeRef.current, at: Date.now() };
@@ -261,7 +261,6 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
     setPlayerStatus("loading");
     setPlayerError(null);
     setStuck(false);
-    setHasPlayed(false);
   }, []);
 
   // Whoever acted last reports where they are, so a phone that buffered catches up.
@@ -278,17 +277,36 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
     return () => clearInterval(timer);
   }, [broadcast, current?.by, current?.playing, getSnapshot, userId]);
 
+  const partnerHereRef = useRef(channel.partnerHere);
+  useEffect(() => {
+    partnerHereRef.current = channel.partnerHere;
+  }, [channel.partnerHere]);
+
   useEffect(() => {
     if (!channelOn) {
       return;
     }
     const subscription = AppState.addEventListener("change", (next) => {
-      if (next === "active") {
-        requestSync();
+      if (next !== "active") {
+        playerRef.current?.pause();
+        return;
       }
+      const state = currentRef.current;
+      if (state?.playing) {
+        if (partnerHereRef.current) {
+          // Their player carried on, so catch up with it.
+          apply(state, state.by === userId ? 0 : getClockOffset());
+        } else {
+          // Listening alone: carry on from where this phone paused.
+          const resumed = { ...state, position: timeRef.current, at: Date.now() };
+          remember(resumed);
+          apply(resumed, 0);
+        }
+      }
+      requestSync();
     });
     return () => subscription.remove();
-  }, [channelOn, requestSync]);
+  }, [apply, channelOn, getClockOffset, remember, requestSync, userId]);
 
   useEffect(() => {
     if (!current?.playing || playerStatus === "playing") {
@@ -301,35 +319,8 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
     };
   }, [current?.playing, current?.at, playerStatus]);
 
-  // Once a song has been played, it keeps going with the screen off or Tara in the background.
-  const backgroundTitle = hasPlayed && song ? (current?.title ?? song.title) : null;
-  const backgroundPlaying = Boolean(current?.playing);
-  const inBackgroundMode = backgroundTitle !== null;
-  useEffect(() => {
-    if (backgroundTitle) {
-      keepPlayingInBackground(backgroundTitle, backgroundPlaying);
-    }
-  }, [backgroundPlaying, backgroundTitle]);
-  useEffect(() => {
-    if (!inBackgroundMode) {
-      return;
-    }
-    return () => stopPlayingInBackground();
-  }, [inBackgroundMode]);
-
-  useEffect(() => {
-    if (!song) {
-      return;
-    }
-    const subscription = AppState.addEventListener("change", (next) => {
-      leftAppAtRef.current = next === "active" ? null : Date.now();
-      lockResumeUsedRef.current = false;
-    });
-    return () => subscription.remove();
-  }, [song]);
-
-  // The screen stays on while music plays on it, but not while it plays in the corner.
-  const playing = Boolean(current?.playing) && slotWanted;
+  // The screen stays on while music plays: it would stop if the screen turned off.
+  const playing = Boolean(current?.playing);
   useEffect(() => {
     if (!playing) {
       return;
@@ -361,16 +352,9 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
         remember({ ...state, playing: false, position: 0, at: Date.now() });
         return;
       }
-      const leftAppAt = leftAppAtRef.current;
-      if (
-        status === "paused" &&
-        state?.playing &&
-        leftAppAt !== null &&
-        Date.now() - leftAppAt < LOCK_PAUSE_WINDOW_MS &&
-        !lockResumeUsedRef.current
-      ) {
-        lockResumeUsedRef.current = true;
-        playerRef.current?.play();
+      // A load that was already under way can start after Tara has left the screen.
+      if (status === "playing" && !isAppOnScreen()) {
+        playerRef.current?.pause();
       }
     },
     [remember]
@@ -527,7 +511,8 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
 /** Call from the Listen together screen: it's open, so the partner sees you here and the player moves into the screen. */
 export function useClaimListenScreen() {
   const controls = useContext(SlotContext);
-  useEffect(() => controls?.claimSlot(), [controls]);
+  // On focus, not mount: a screen pushed on top must move the player to the corner, not hide it.
+  useFocusEffect(useCallback(() => controls?.claimSlot(), [controls]));
 }
 
 /**
@@ -569,7 +554,8 @@ export function ListenPlayerSlot() {
 
 const styles = StyleSheet.create({
   slot: {
-    aspectRatio: 16 / 9,
+    // Taller than 16:9 so the player stays at least 200 high on a narrow phone.
+    aspectRatio: 3 / 2,
     backgroundColor: "#000",
     width: "100%",
   },
