@@ -65,6 +65,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.leader282.tara",
       "versionCode": 10,
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundImage": "./assets/adaptive-icon-background.png",
