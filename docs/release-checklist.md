@@ -14,13 +14,17 @@ closed or not in use. Version is `1.7.0` (Android `versionCode` 10, iOS `buildNu
 
 Before the first Play upload:
 
-- [ ] Add `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` to the EAS `production` environment.
+- [x] Add `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` to the EAS `production` environment.
+- [ ] Install the 1.7.0 preview build on both phones (built from `9702fac` on `main`,
+      [PR #3](https://github.com/leader282/tara/pull/3) merged, CI green; link expires 11 January 2027):
+      https://expo.dev/accounts/leader282/projects/tara/builds/37821cda-3f5f-41ff-a37d-2f3b29d4e2e9
 - [ ] On a phone: an Android push notification arrives.
 - [ ] On two phones: lock one during Listen together. Only that phone pauses, and it rejoins on unlock.
 
 After the first upload, and before a public release:
 
 - [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.
+- [ ] Block the unused `SYSTEM_ALERT_WINDOW` permission (`android.blockedPermissions`).
 - [ ] Remove the tap-blocking layer over the YouTube player and sync taps on the video.
 - [ ] Add a contact email and the third-party services to the privacy policy.
 - [ ] Add terms acceptance and a way to report or block a partner.
