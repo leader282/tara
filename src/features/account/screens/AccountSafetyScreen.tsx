@@ -26,7 +26,7 @@ export function AccountSafetyScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="Please sign in to access account safety settings."
+          message="Please sign in to access account safety settings"
           title="Sign-in required"
         />
       </Screen>
@@ -51,7 +51,7 @@ export function AccountSafetyScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Careful controls for your account and your shared space."
+      subtitle="Careful controls for your account and your shared space"
       title="Account and safety"
     >
       <DataExportRequestCard

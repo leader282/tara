@@ -1,0 +1,28 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play, open the partner's Heart to heart round, answer, and see both sides.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-your-turn"
+    timeout: 20000
+- tapOn:
+    id: "game-tile-heart_to_heart"
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "heart-answer"
+          timeout: 20000
+      - tapOn:
+          id: "heart-answer"
+      - inputText: "Answer from the second phone"
+      - hideKeyboard
+      - tapOn:
+          id: "heart-next"
+- extendedWaitUntil:
+    visible: "Answer from the first phone"
+    timeout: 20000
+- assertVisible:
+    id: "heart-again"

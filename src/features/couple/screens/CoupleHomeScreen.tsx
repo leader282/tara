@@ -11,9 +11,12 @@ import { HomeHeader } from "@/features/couple/components/HomeHeader";
 import { HomeShortcuts } from "@/features/couple/components/HomeShortcuts";
 import { PartnerHeroCard } from "@/features/couple/components/PartnerHeroCard";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
+import { SongOfTheDayCard } from "@/features/music/components/SongOfTheDayCard";
+import { useSongPicks } from "@/features/music/hooks/useSongPicks";
 import { PresencePulsePanel } from "@/features/presence/components/PresencePulsePanel";
 import { RecentPulsesCard } from "@/features/presence/components/RecentPulsesCard";
 import { useRecentPresencePulses } from "@/features/presence/hooks/useRecentPresencePulses";
+import { getDeviceTimeZone } from "@/lib/dates/timezone";
 import { queryKeys } from "@/lib/query/queryKeys";
 import { colors, radii, spacing } from "@/theme/tokens";
 
@@ -42,6 +45,7 @@ export function CoupleHomeScreen() {
   const pairedCoupleId =
     coupleHome.state.status === "paired" ? coupleHome.state.data.couple.id : null;
   const recentPresencePulses = useRecentPresencePulses(pairedCoupleId);
+  const songPicks = useSongPicks(pairedCoupleId);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRetry = () => {
@@ -68,6 +72,7 @@ export function CoupleHomeScreen() {
               queryKey: queryKeys.presence.recentList(pairedCoupleId),
             })
           : Promise.resolve(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.music.all }),
       ]);
     } finally {
       setIsRefreshing(false);
@@ -172,9 +177,20 @@ export function CoupleHomeScreen() {
         />
       </Entrance>
       <Entrance index={3}>
-        <PresencePulsePanel partnerDisplayName={partnerDisplayName} />
+        <SongOfTheDayCard
+          myTimeZone={coupleHomeData.currentUserProfile.timezone ?? getDeviceTimeZone()}
+          onOpen={() => router.push("/(couple)/music")}
+          partnerId={coupleHomeData.partnerProfile.id}
+          partnerName={partnerDisplayName}
+          partnerTimeZone={coupleHomeData.partnerProfile.timezone ?? getDeviceTimeZone()}
+          picks={songPicks.picks}
+          userId={user?.id ?? null}
+        />
       </Entrance>
       <Entrance index={4}>
+        <PresencePulsePanel partnerDisplayName={partnerDisplayName} />
+      </Entrance>
+      <Entrance index={5}>
         <RecentPulsesCard
           currentUserId={user?.id ?? ""}
           errorMessage={recentPresencePulses.friendlyError}

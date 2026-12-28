@@ -1,18 +1,22 @@
 appId: com.leader282.tara
 ---
-# From a game screen: back to Play, start tic-tac-toe, and take the first spot.
+# From a game screen: back to Play, start Connect Four, and drop a piece in the first column.
 - back
 - extendedWaitUntil:
     visible:
       id: "play-home"
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "game-tile-connect_four"
+    direction: DOWN
 - tapOn:
-    id: "game-tile-tic_tac_toe"
+    id: "game-tile-connect_four"
 - extendedWaitUntil:
     visible: "Your turn"
     timeout: 20000
 - tapOn:
-    id: "ttt-cell-0"
+    id: "c4-col-0"
 - extendedWaitUntil:
     visible: ".*'s turn, whenever they're ready"
     timeout: 20000

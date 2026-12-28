@@ -13,5 +13,5 @@ appId: com.leader282.tara
     visible:
       id: "play-home"
     timeout: 20000
-- assertVisible: "This or That"
+- assertVisible: "Guess my answer"
 - assertVisible: "Tap together"

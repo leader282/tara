@@ -87,12 +87,12 @@ export function QuietHoursSettingsScreen() {
         title: "Quiet hours saved",
         message:
           values.quietHoursEnabled && values.quietHoursStart && values.quietHoursEnd
-            ? `Tara will stay quiet from ${formatTimeKey(values.quietHoursStart)} to ${formatTimeKey(values.quietHoursEnd)}.`
-            : "Quiet hours are off for now.",
+            ? `Tara will stay quiet from ${formatTimeKey(values.quietHoursStart)} to ${formatTimeKey(values.quietHoursEnd)}`
+            : "Quiet hours are off for now",
       });
     } catch {
       setSubmitError(
-        updateQuietHoursMutation.friendlyError ?? "We couldn't save quiet hours settings right now.",
+        updateQuietHoursMutation.friendlyError ?? "We couldn't save quiet hours settings right now",
       );
     }
   });
@@ -100,7 +100,7 @@ export function QuietHoursSettingsScreen() {
   if (!user?.id) {
     return (
       <Screen centered onBack={goBack}>
-        <ErrorState message="Please sign in to edit quiet hours." title="Sign-in required" />
+        <ErrorState message="Please sign in to edit quiet hours" title="Sign-in required" />
       </Screen>
     );
   }
@@ -117,7 +117,7 @@ export function QuietHoursSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="We couldn't load quiet hours settings right now."
+          message="We couldn't load quiet hours settings right now"
           onRetry={() => {
             void settingsProfileQuery.refetch();
           }}
@@ -128,7 +128,7 @@ export function QuietHoursSettingsScreen() {
   }
 
   return (
-    <Screen onBack={goBack} scroll subtitle="Tara should respect your rest." title="Quiet hours">
+    <Screen onBack={goBack} scroll subtitle="Tara should respect your rest" title="Quiet hours">
       <Card>
         <Controller
           control={control}
@@ -160,7 +160,7 @@ export function QuietHoursSettingsScreen() {
 
       <InlineMessage
         icon="moon-outline"
-        message="During quiet hours, gentle notifications wait until you're awake."
+        message="During quiet hours, gentle notifications wait until you're awake"
         tone="neutral"
       />
 

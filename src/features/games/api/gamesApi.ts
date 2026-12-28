@@ -2,26 +2,39 @@ import type { PostgrestError } from "@supabase/supabase-js";
 
 import { RECENT_GAME_SESSIONS_LIMIT } from "@/features/games/constants";
 import {
+  connectFourStateSchema,
   doodleAnswerSchema,
   doodleGuessSchema,
   doodleStateSchema,
   doodleWordSchema,
   dotsAndBoxesStateSchema,
+  finishSentenceAnswerSchema,
+  finishSentenceStateSchema,
   gameAnswerRowSchema,
   gameIdSchema,
   gameSessionRowSchema,
   gameSessionSummaryRowSchema,
   guessMyAnswerAnswerSchema,
   guessMyAnswerStateSchema,
+  heartToHeartAnswerSchema,
+  heartToHeartStateSchema,
+  memoryMatchStateSchema,
+  petalsAnswerSchema,
+  petalsStateSchema,
+  secretGuessResultRowSchema,
   startGameResultRowSchema,
   tapTogetherInviteOutcomeSchema,
   thisOrThatAnswerSchema,
   thisOrThatStateSchema,
   ticTacToeStateSchema,
+  twoTruthsAnswerSchema,
+  twoTruthsStateSchema,
 } from "@/features/games/schemas";
 import type {
+  DoodleOptions,
   DoodleStroke,
   DotsEdgeKind,
+  FinishSentenceAnswer,
   GameAnswers,
   GameSession,
   GameSessionDetail,
@@ -29,6 +42,10 @@ import type {
   GameType,
   GuessMyAnswerAnswer,
   GuessMyAnswerQuestion,
+  HeartToHeartAnswer,
+  HeartToHeartLevel,
+  PromptQuestion,
+  SentenceRating,
   StartGameResult,
   TapTogetherInviteOutcome,
   ThisOrThatAnswer,
@@ -108,6 +125,18 @@ function toSession(rowInput: unknown): GameSession {
       return { ...base, gameType: row.game_type, state: ticTacToeStateSchema.parse(row.state) };
     case "dots_and_boxes":
       return { ...base, gameType: row.game_type, state: dotsAndBoxesStateSchema.parse(row.state) };
+    case "connect_four":
+      return { ...base, gameType: row.game_type, state: connectFourStateSchema.parse(row.state) };
+    case "memory_match":
+      return { ...base, gameType: row.game_type, state: memoryMatchStateSchema.parse(row.state) };
+    case "two_truths":
+      return { ...base, gameType: row.game_type, state: twoTruthsStateSchema.parse(row.state) };
+    case "petals":
+      return { ...base, gameType: row.game_type, state: petalsStateSchema.parse(row.state) };
+    case "heart_to_heart":
+      return { ...base, gameType: row.game_type, state: heartToHeartStateSchema.parse(row.state) };
+    case "finish_sentence":
+      return { ...base, gameType: row.game_type, state: finishSentenceStateSchema.parse(row.state) };
   }
 }
 
@@ -177,11 +206,17 @@ export async function getGameSessionDetail(sessionId: string, currentUserId: str
 
     const session = toSession(data);
 
-    if (session.gameType === "tic_tac_toe") {
-      return { gameType: session.gameType, session };
-    }
-    if (session.gameType === "dots_and_boxes") {
-      return { gameType: session.gameType, session };
+    switch (session.gameType) {
+      case "tic_tac_toe":
+        return { gameType: session.gameType, session };
+      case "dots_and_boxes":
+        return { gameType: session.gameType, session };
+      case "connect_four":
+        return { gameType: session.gameType, session };
+      case "memory_match":
+        return { gameType: session.gameType, session };
+      default:
+        break;
     }
 
     const { data: answerRows, error: answersError } = await supabase
@@ -211,6 +246,32 @@ export async function getGameSessionDetail(sessionId: string, currentUserId: str
           session,
           answers: splitAnswers(rows, currentUserId, (answer) => doodleAnswerSchema.parse(answer)),
         };
+      case "two_truths":
+        return {
+          gameType: session.gameType,
+          session,
+          answers: splitAnswers(rows, currentUserId, (answer) => twoTruthsAnswerSchema.parse(answer)),
+        };
+      case "petals":
+        return {
+          gameType: session.gameType,
+          session,
+          answers: splitAnswers(rows, currentUserId, (answer) => petalsAnswerSchema.parse(answer)),
+        };
+      case "heart_to_heart":
+        return {
+          gameType: session.gameType,
+          session,
+          answers: splitAnswers(rows, currentUserId, (answer) => heartToHeartAnswerSchema.parse(answer)),
+        };
+      case "finish_sentence":
+        return {
+          gameType: session.gameType,
+          session,
+          answers: splitAnswers(rows, currentUserId, (answer) => finishSentenceAnswerSchema.parse(answer)),
+        };
+      default:
+        throw new GameActionError("not_found");
     }
   } catch (error) {
     throw toGameActionError(error);
@@ -220,11 +281,26 @@ export async function getGameSessionDetail(sessionId: string, currentUserId: str
 export type StartGameInput =
   | { gameType: "this_or_that"; questions: ThisOrThatQuestion[] }
   | { gameType: "guess_my_answer"; questions: GuessMyAnswerQuestion[] }
-  | { gameType: "tic_tac_toe" | "dots_and_boxes" };
+  | { gameType: "heart_to_heart"; level: HeartToHeartLevel; questions: PromptQuestion[] }
+  | { gameType: "finish_sentence"; questions: PromptQuestion[] }
+  | { gameType: "tic_tac_toe" | "dots_and_boxes" | "connect_four" | "memory_match" };
+
+function toStartContent(input: StartGameInput): Json {
+  switch (input.gameType) {
+    case "heart_to_heart":
+      return { level: input.level, questions: input.questions };
+    case "this_or_that":
+    case "guess_my_answer":
+    case "finish_sentence":
+      return { questions: input.questions };
+    default:
+      return {};
+  }
+}
 
 export async function startGameSession(input: StartGameInput): Promise<StartGameResult> {
   try {
-    const content: Json = "questions" in input ? { questions: input.questions } : {};
+    const content = toStartContent(input);
     const { data, error } = await supabase.rpc("start_game_session", {
       p_game_type: input.gameType,
       p_content: content,
@@ -238,7 +314,10 @@ export async function startGameSession(input: StartGameInput): Promise<StartGame
   }
 }
 
-export type SubmitGameAnswerInput = { sessionId: string; answer: ThisOrThatAnswer | GuessMyAnswerAnswer };
+export type SubmitGameAnswerInput = {
+  sessionId: string;
+  answer: ThisOrThatAnswer | GuessMyAnswerAnswer | HeartToHeartAnswer | FinishSentenceAnswer;
+};
 
 export async function submitGameAnswer({ sessionId, answer }: SubmitGameAnswerInput): Promise<"active" | "finished"> {
   try {
@@ -254,7 +333,7 @@ export async function submitGameAnswer({ sessionId, answer }: SubmitGameAnswerIn
   }
 }
 
-export type GameMove = { cell: number } | { edge: DotsEdgeKind; index: number };
+export type GameMove = { cell: number } | { edge: DotsEdgeKind; index: number } | { col: number } | { card: number };
 
 export async function playGameMove({ sessionId, move }: { sessionId: string; move: GameMove }): Promise<void> {
   try {
@@ -269,11 +348,31 @@ export async function playGameMove({ sessionId, move }: { sessionId: string; mov
   }
 }
 
-export async function startDoodleRound({ word, strokes }: { word: string; strokes: DoodleStroke[] }): Promise<string> {
+export type StartDoodleInput = {
+  word: string;
+  strokes: DoodleStroke[];
+  options?: DoodleOptions;
+  /** The other three words when guessing is pick-from-four. */
+  decoys?: string[];
+};
+
+export async function startDoodleRound({ word, strokes, options, decoys = [] }: StartDoodleInput): Promise<string> {
   try {
+    const cleanWord = doodleWordSchema.parse(word);
+    const roundOptions: Record<string, Json> = {};
+    if (options?.drawSeconds) {
+      roundOptions.draw_seconds = options.drawSeconds;
+    }
+    if (options?.guessSeconds) {
+      roundOptions.guess_seconds = options.guessSeconds;
+    }
+    if (options?.choices) {
+      roundOptions.choices = [cleanWord, ...decoys];
+    }
     const { data, error } = await supabase.rpc("start_doodle_round", {
-      p_word: doodleWordSchema.parse(word),
+      p_word: cleanWord,
       p_strokes: strokes,
+      p_options: roundOptions,
     });
 
     throwIfGameError(error);
@@ -302,6 +401,95 @@ export async function submitDoodleGuess({ sessionId, guess }: { sessionId: strin
       throw new GameActionError("unknown");
     }
     return { isCorrect: row.is_correct, guessesLeft: row.guesses_left, finished: row.status === "finished" };
+  } catch (error) {
+    throw toGameActionError(error);
+  }
+}
+
+/** Starts the guess timer the first time the guesser opens a timed round. Returns the deadline. */
+export async function openDoodleRound(sessionId: string): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.rpc("open_doodle_round", { p_game_session_id: gameIdSchema.parse(sessionId) });
+    throwIfGameError(error);
+    return data ?? null;
+  } catch (error) {
+    throw toGameActionError(error);
+  }
+}
+
+/** Ends a timed round once its timer has run out. Returns the round's status afterwards. */
+export async function expireDoodleRound(sessionId: string): Promise<string> {
+  try {
+    const { data, error } = await supabase.rpc("expire_doodle_round", { p_game_session_id: gameIdSchema.parse(sessionId) });
+    throwIfGameError(error);
+    return data ?? "active";
+  } catch (error) {
+    throw toGameActionError(error);
+  }
+}
+
+export async function inviteToWatchDoodle(): Promise<TapTogetherInviteOutcome> {
+  try {
+    const { data, error } = await supabase.rpc("invite_partner_to_watch_doodle");
+    throwIfGameError(error);
+    return tapTogetherInviteOutcomeSchema.parse(data);
+  } catch (error) {
+    throw toGameActionError(error);
+  }
+}
+
+export type SecretRoundInput =
+  | { gameType: "two_truths"; statements: [string, string, string]; lie: number }
+  | { gameType: "petals"; word: string; hint?: string };
+
+export async function startSecretRound(input: SecretRoundInput): Promise<string> {
+  try {
+    const content: Json =
+      input.gameType === "two_truths"
+        ? { statements: input.statements.map((statement) => statement.trim()), lie: input.lie }
+        : { word: input.word.trim(), ...(input.hint ? { hint: input.hint } : {}) };
+    const { data, error } = await supabase.rpc("start_secret_round", {
+      p_game_type: input.gameType,
+      p_content: content,
+    });
+
+    throwIfGameError(error);
+    const sessionId = data?.[0]?.game_session_id;
+    if (!sessionId) {
+      throw new GameActionError("unknown");
+    }
+    return sessionId;
+  } catch (error) {
+    throw toGameActionError(error);
+  }
+}
+
+export type SecretGuess = { index: number } | { letter: string } | { word: string };
+export type SecretGuessResult = { isCorrect: boolean; finished: boolean };
+
+export async function submitSecretGuess({ sessionId, guess }: { sessionId: string; guess: SecretGuess }): Promise<SecretGuessResult> {
+  try {
+    const { data, error } = await supabase.rpc("submit_secret_guess", {
+      p_game_session_id: gameIdSchema.parse(sessionId),
+      p_guess: guess,
+    });
+
+    throwIfGameError(error);
+    const row = secretGuessResultRowSchema.parse(data?.[0]);
+    return { isCorrect: row.is_correct, finished: row.status === "finished" };
+  } catch (error) {
+    throw toGameActionError(error);
+  }
+}
+
+export async function rateFinishSentence({ sessionId, ratings }: { sessionId: string; ratings: SentenceRating[] }): Promise<void> {
+  try {
+    const { error } = await supabase.rpc("rate_finish_sentence", {
+      p_game_session_id: gameIdSchema.parse(sessionId),
+      p_ratings: ratings,
+    });
+
+    throwIfGameError(error);
   } catch (error) {
     throw toGameActionError(error);
   }
@@ -341,6 +529,13 @@ export async function recordTapTogether(heldSeconds: number): Promise<void> {
   }
 }
 
-export function isTurnBasedGame(gameType: GameType): gameType is "tic_tac_toe" | "dots_and_boxes" {
-  return gameType === "tic_tac_toe" || gameType === "dots_and_boxes";
+export function isTurnBasedGame(
+  gameType: GameType
+): gameType is "tic_tac_toe" | "dots_and_boxes" | "connect_four" | "memory_match" {
+  return (
+    gameType === "tic_tac_toe" ||
+    gameType === "dots_and_boxes" ||
+    gameType === "connect_four" ||
+    gameType === "memory_match"
+  );
 }

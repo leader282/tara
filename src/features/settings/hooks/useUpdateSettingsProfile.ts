@@ -22,7 +22,7 @@ export function useUpdateSettingsProfile() {
       if (!user?.id) {
         throw new SettingsActionError(
           "permission_denied",
-          "You need to be signed in to update settings.",
+          "You need to be signed in to update settings",
         );
       }
 

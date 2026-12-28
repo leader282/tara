@@ -189,10 +189,8 @@ export function CapsuleDetailScreen() {
     return (
       <Screen centered {...screenProps}>
         <EmptyState
-          actionLabel="Back to capsules"
           description="It was deleted, so there's nothing here anymore."
           icon="trash-outline"
-          onActionPress={goBack}
           title="This capsule was deleted"
         />
       </Screen>

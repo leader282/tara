@@ -24,7 +24,7 @@ const copyByStatus: Record<
 > = {
   none: {
     title: "Not paired yet",
-    description: "Couple settings appear once you pair with your partner.",
+    description: "Couple settings appear once you pair with your partner",
     badge: "Not paired",
     tone: "neutral",
     icon: "person-outline",
@@ -33,7 +33,7 @@ const copyByStatus: Record<
   },
   waiting: {
     title: "Waiting for your partner",
-    description: "Couple settings appear once your partner joins with your invite.",
+    description: "Couple settings appear once your partner joins with your invite",
     badge: "Waiting",
     tone: "warning",
     icon: "hourglass-outline",
@@ -42,7 +42,7 @@ const copyByStatus: Record<
   },
   paired: {
     title: "Paired",
-    description: "Your private space for two is active.",
+    description: "Your private space for two is active",
     badge: "Paired",
     tone: "success",
     icon: "heart",

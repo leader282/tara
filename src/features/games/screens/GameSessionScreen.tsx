@@ -7,12 +7,18 @@ import { useGoBack } from "@/components/navigation/useGoBack";
 import { ErrorState, IconButton, LoadingState, Screen } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
+import { ConnectFourGame } from "@/features/games/components/ConnectFourGame";
 import { DoodleGame, DoodleGuessForm, isDoodleGuesser } from "@/features/games/components/DoodleGame";
 import { DotsAndBoxesGame } from "@/features/games/components/DotsAndBoxesGame";
+import { FinishSentenceGame } from "@/features/games/components/FinishSentenceGame";
 import { GuessMyAnswerGame } from "@/features/games/components/GuessMyAnswerGame";
+import { HeartToHeartGame } from "@/features/games/components/HeartToHeartGame";
+import { MemoryMatchGame } from "@/features/games/components/MemoryMatchGame";
+import { PetalsGame } from "@/features/games/components/PetalsGame";
 import { PlayGateScreen } from "@/features/games/components/PlayGateScreen";
 import { ThisOrThatGame } from "@/features/games/components/ThisOrThatGame";
 import { TicTacToeGame } from "@/features/games/components/TicTacToeGame";
+import { TwoTruthsGame } from "@/features/games/components/TwoTruthsGame";
 import { GAME_DETAILS } from "@/features/games/constants";
 import { useCancelGame } from "@/features/games/hooks/useGameActions";
 import { useGameSession, useGameSummaries } from "@/features/games/hooks/useGameQueries";
@@ -94,7 +100,7 @@ export function GameSessionScreen() {
         return (
           <ThisOrThatGame
             answers={detail.answers}
-            isStartingAgain={pendingGame === "this_or_that"}
+            isStartingAgain={pendingGame === "guess_my_answer"}
             onPlayAgain={playAgain}
             partnerName={partnerName}
             session={detail.session}
@@ -125,7 +131,7 @@ export function GameSessionScreen() {
       case "tic_tac_toe":
         return (
           <TicTacToeGame
-            isStartingAgain={pendingGame === "tic_tac_toe"}
+            isStartingAgain={pendingGame === "connect_four"}
             onRematch={playAgain}
             partnerName={partnerName}
             session={detail.session}
@@ -142,12 +148,74 @@ export function GameSessionScreen() {
             userId={userId}
           />
         );
+      case "connect_four":
+        return (
+          <ConnectFourGame
+            isStartingAgain={pendingGame === "connect_four"}
+            onRematch={playAgain}
+            partnerName={partnerName}
+            session={detail.session}
+            userId={userId}
+          />
+        );
+      case "memory_match":
+        return (
+          <MemoryMatchGame
+            isStartingAgain={pendingGame === "memory_match"}
+            onRematch={playAgain}
+            partnerName={partnerName}
+            session={detail.session}
+            userId={userId}
+          />
+        );
+      case "heart_to_heart":
+        return (
+          <HeartToHeartGame
+            answers={detail.answers}
+            isStartingAgain={false}
+            onPlayAgain={playAgain}
+            partnerName={partnerName}
+            session={detail.session}
+            userId={userId}
+          />
+        );
+      case "finish_sentence":
+        return (
+          <FinishSentenceGame
+            answers={detail.answers}
+            isStartingAgain={pendingGame === "finish_sentence"}
+            onPlayAgain={playAgain}
+            partnerName={partnerName}
+            session={detail.session}
+            userId={userId}
+          />
+        );
+      case "two_truths":
+        return (
+          <TwoTruthsGame
+            answers={detail.answers}
+            onPlayAgain={playAgain}
+            partnerName={partnerName}
+            session={detail.session}
+            userId={userId}
+          />
+        );
+      case "petals":
+        return (
+          <PetalsGame
+            answers={detail.answers}
+            onPlayAgain={playAgain}
+            partnerName={partnerName}
+            session={detail.session}
+            userId={userId}
+          />
+        );
     }
   })();
 
   const footer =
     detail.gameType === "doodle_guess" && isDoodleGuesser(detail.session, userId) ? (
-      <DoodleGuessForm sessionId={detail.session.id} />
+      <DoodleGuessForm session={detail.session} />
     ) : undefined;
 
   return (

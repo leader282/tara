@@ -1,0 +1,26 @@
+appId: com.leader282.tara
+---
+# From the Play tab, after the partner has played: picks the first option everywhere, so both
+# partners knew each other on all five.
+- extendedWaitUntil:
+    visible:
+      id: "play-your-turn"
+    timeout: 20000
+- tapOn:
+    id: "game-tile-guess_my_answer"
+- extendedWaitUntil:
+    visible: "Question 1 of 5"
+    timeout: 20000
+- repeat:
+    times: 5
+    commands:
+      - tapOn:
+          id: "guess-mine-0"
+      - tapOn:
+          id: "guess-partner-0"
+      - tapOn:
+          id: "guess-next"
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Out of 5 each"
+    timeout: 20000

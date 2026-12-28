@@ -14,16 +14,16 @@ export function PrivacyCenterScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Tara is built as a private emotional space for exactly two partners."
+      subtitle="Tara is built as a private emotional space for exactly two partners"
       title="Privacy center"
     >
       <PrivacyExplanationCard
         icon="eye-off-outline"
         points={[
-          "No public profiles, no followers, and no discovery feed.",
-          "Location stays off until you share a spot or pin a note. A share is your current spot, not a route, and it ends when you stop it.",
-          "No last-seen or read receipts by default.",
-          "Only your partner can access shared couple-space content.",
+          "No public profiles, no followers, and no discovery feed",
+          "Location stays off until you share a spot or pin a note, and a share ends the moment you stop it",
+          "No last-seen or read receipts by default",
+          "Only your partner can access shared couple-space content",
         ]}
         title="How your space stays private"
       />
@@ -31,10 +31,10 @@ export function PrivacyCenterScreen() {
       <PrivacyExplanationCard
         icon="lock-closed-outline"
         points={[
-          "Ritual answers appear only after you've both answered.",
-          "Capsules stay sealed until the time you chose.",
-          "Photos and videos stay private to your couple space.",
-          "Notifications say what your partner shared, never your notes, answers, or photos.",
+          "Ritual answers appear only after you've both answered",
+          "Capsules stay sealed until the time you chose",
+          "Photos and videos stay private to your couple space",
+          "Notifications say what your partner shared, never your notes, answers, or photos",
         ]}
         title="How shared content is protected"
       />
@@ -42,9 +42,9 @@ export function PrivacyCenterScreen() {
       <PrivacyExplanationCard
         icon="options-outline"
         points={[
-          "No AI reads your private memories.",
-          "Tara keeps your 5 most recent rituals and the last 7 days of your timeline, and deletes older ones.",
-          "You can save a copy of what you've written, or delete your account, in Account and safety. Deletion finishes after 7 days.",
+          "No AI reads your private memories",
+          "Tara keeps your 5 most recent rituals and the last 7 days of your timeline, and deletes older ones",
+          "Save a copy of what you've written or delete your account from Account and safety",
         ]}
         title="Your privacy controls"
       />

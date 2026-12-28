@@ -83,6 +83,6 @@ tags:
 # paired session).
 - scrollUntilVisible:
     element:
-      text: "You're not paired with anyone right now."
+      text: "You're not paired with anyone right now"
     direction: UP
     timeout: 10000

@@ -81,17 +81,17 @@ export function ProfileSettingsScreen() {
       toast.show({
         tone: "success",
         title: "Profile saved",
-        message: "Your partner will see the update right away.",
+        message: "Your partner will see the update right away",
       });
     } catch {
-      setSubmitError(updateSettingsProfileMutation.friendlyError ?? "We couldn't save profile settings.");
+      setSubmitError(updateSettingsProfileMutation.friendlyError ?? "We couldn't save profile settings");
     }
   });
 
   if (!user?.id) {
     return (
       <Screen centered onBack={goBack}>
-        <ErrorState message="Please sign in to edit profile settings." title="Sign-in required" />
+        <ErrorState message="Please sign in to edit profile settings" title="Sign-in required" />
       </Screen>
     );
   }
@@ -108,7 +108,7 @@ export function ProfileSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="We couldn't load profile settings right now."
+          message="We couldn't load profile settings right now"
           onRetry={() => {
             void settingsProfileQuery.refetch();
           }}
@@ -122,7 +122,7 @@ export function ProfileSettingsScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Update how your side of Tara appears in your couple space."
+      subtitle="Update how your side of Tara appears in your couple space"
       title="Profile settings"
     >
       <Card>
@@ -213,7 +213,7 @@ export function ProfileSettingsScreen() {
                 accessibilityLabel="Birthday"
                 clearable
                 errorMessage={fieldState.error?.message}
-                helperText="Only your partner can see this."
+                helperText="Only your partner can see this"
                 label="Birthday (optional)"
                 maxDate={toDateKey(new Date())}
                 onChange={field.onChange}

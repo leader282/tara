@@ -58,3 +58,6 @@ GoogleService-Info.plist
 
 # Vercel CLI project links
 .vercel
+
+# Gradle output from local native modules
+modules/*/android/build/

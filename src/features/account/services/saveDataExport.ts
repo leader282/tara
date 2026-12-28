@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 
 import { AccountActionError } from "@/lib/errors/accountErrorMessages";
 
-const SAVE_FAILED = "Couldn't save your export on this phone. Try again.";
+const SAVE_FAILED = "Couldn't save your export on this phone, please try again";
 
 export async function saveDataExportFile(requestId: string, payload: unknown): Promise<void> {
   const directory = FileSystem.cacheDirectory;

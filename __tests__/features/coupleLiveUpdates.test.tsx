@@ -108,6 +108,8 @@ describe("couple live updates", () => {
       ["location_places", "DELETE", `couple_id=eq.${COUPLE_ID}`],
       ["location_notes", "INSERT", `couple_id=eq.${COUPLE_ID}`],
       ["location_notes", "DELETE", `couple_id=eq.${COUPLE_ID}`],
+      ["song_picks", "INSERT", `couple_id=eq.${COUPLE_ID}`],
+      ["song_picks", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
       ["profiles", "UPDATE", undefined],
       ["couple_settings", "UPDATE", `couple_id=eq.${COUPLE_ID}`],
     ]);
@@ -187,6 +189,7 @@ describe("couple live updates", () => {
       "presence",
       "games",
       "location",
+      "music",
     ]);
   });
 
@@ -204,7 +207,7 @@ describe("couple live updates", () => {
     appStateListener?.("background");
     jest.advanceTimersByTime(60_000);
     appStateListener?.("active");
-    expect(invalidateQueries).toHaveBeenCalledTimes(8);
+    expect(invalidateQueries).toHaveBeenCalledTimes(9);
   });
 
   it("stops listening once there is no couple", () => {

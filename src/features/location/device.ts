@@ -202,20 +202,53 @@ export async function readLocationAccess(): Promise<LocationAccess> {
   }
 }
 
-// Only frames the map on this phone. Never prompts and never shares anything.
-export async function readLastKnownSpot(): Promise<{ latitude: number; longitude: number } | null> {
+export type MapSpotAccess = "granted" | "denied" | "undetermined" | "unavailable";
+
+/**
+ * Where this phone is, only to center this phone's map. Nothing is shared. It asks for "while using
+ * the app" permission at most once (when `ask` is set and the system still lets it ask).
+ */
+export async function readSpotForMap({ ask }: { ask: boolean }): Promise<{
+  access: MapSpotAccess;
+  spot: { latitude: number; longitude: number } | null;
+}> {
   if (!locationSharingSupported()) {
-    return null;
+    return { access: "unavailable", spot: null };
   }
 
   try {
-    const foreground = await Location.getForegroundPermissionsAsync();
-    if (foreground.status !== "granted") {
-      return null;
+    let permission = await Location.getForegroundPermissionsAsync();
+    if (permission.status !== "granted" && ask && permission.canAskAgain) {
+      permission = await Location.requestForegroundPermissionsAsync();
+    }
+    if (permission.status !== "granted") {
+      return { access: permission.canAskAgain ? "undetermined" : "denied", spot: null };
     }
 
-    const position = await Location.getLastKnownPositionAsync();
-    return position ? { latitude: position.coords.latitude, longitude: position.coords.longitude } : null;
+    const lastKnown = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 });
+    const position =
+      lastKnown ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+    return {
+      access: "granted",
+      spot: { latitude: position.coords.latitude, longitude: position.coords.longitude },
+    };
+  } catch {
+    return { access: "unavailable", spot: null };
+  }
+}
+
+/** A fresh fix after the quick last-known one, so the distance is current. */
+export async function readFreshSpotForMap(): Promise<{ latitude: number; longitude: number } | null> {
+  if (!locationSharingSupported()) {
+    return null;
+  }
+  try {
+    const permission = await Location.getForegroundPermissionsAsync();
+    if (permission.status !== "granted") {
+      return null;
+    }
+    const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    return { latitude: position.coords.latitude, longitude: position.coords.longitude };
   } catch {
     return null;
   }
@@ -249,7 +282,7 @@ function confirmLocationDisclosure(): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       "Share where you are?",
-      "Tara uses your location only while a share is on, including in the background, so your partner can see your current spot. You can stop anytime. Tara does not keep a route.",
+      "Tara collects your location so your partner can see your current spot, even when the app is closed or not in use. This happens only while a share is on. You can stop anytime. Tara does not keep a route.",
       [
         { text: "Not now", style: "cancel", onPress: () => resolve(false) },
         { text: "Continue", onPress: () => resolve(true) },

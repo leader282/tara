@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Keyboard, Linking, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 
 import { EmptyState, ErrorState, LoadingState, Screen } from "@/components/ui";
+import {
+  dismissKeyboardOnTap,
+  useFocusedInputReveal,
+} from "@/components/ui/useFocusedInputReveal";
 import { useKeyboardOverlap } from "@/components/ui/useKeyboardOverlap";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useCoupleHome } from "@/features/couple/hooks/useCoupleHome";
+import { BetweenUsCard, type PartnerSpot } from "@/features/location/components/BetweenUsCard";
 import { WhereBody } from "@/features/location/components/WhereBody";
 import { WhereMap } from "@/features/location/components/WhereMap";
 import type { ShareDurationMinutes } from "@/features/location/constants";
@@ -20,7 +24,14 @@ import {
 import { useLocationActions } from "@/features/location/hooks/useLocationActions";
 import { useLocationNotes } from "@/features/location/hooks/useLocationNotes";
 import { useLocationShares } from "@/features/location/hooks/useLocationShares";
-import { isShareLive } from "@/features/location/logic";
+import { useMapSpot } from "@/features/location/hooks/useMapSpot";
+import {
+  apartCopy,
+  directionsUrl,
+  isShareLive,
+  meetupSearchUrl,
+  midpointOf,
+} from "@/features/location/logic";
 import type { LocationShare } from "@/features/location/types";
 import { confirmHaptic } from "@/lib/haptics/haptics";
 import { queryKeys } from "@/lib/query/queryKeys";
@@ -32,7 +43,6 @@ function spotOf(share: LocationShare | null) {
 }
 
 export function WhereScreen() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { height: windowHeight } = useWindowDimensions();
@@ -47,14 +57,62 @@ export function WhereScreen() {
   const [access, setAccess] = useState<LocationAccess | "unknown">("unknown");
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [sheetHeight, setSheetHeight] = useState(0);
+  const [halfwayShown, setHalfwayShown] = useState(false);
+  const mapSpot = useMapSpot();
   const sheetRef = useRef<View>(null);
   const keyboardOverlap = useKeyboardOverlap(sheetRef);
+  const sheetScrollRef = useRef<ScrollView>(null);
+  const { trackScroll } = useFocusedInputReveal(sheetScrollRef);
 
   const ownShare = shares.shares.find((share) => share.userId === user?.id && isShareLive(share)) ?? null;
   const ownShareId = ownShare?.id ?? null;
   const partnerShare =
     shares.shares.find((share) => share.userId !== user?.id && isShareLive(share)) ?? null;
   const shownAccess = ownShare ? access : "unknown";
+  const partnerId = paired?.partnerProfile.id ?? null;
+
+  const mySpot = spotOf(ownShare) ?? mapSpot.spot;
+  const partnerSpot = useMemo<PartnerSpot | null>(() => {
+    const live = spotOf(partnerShare);
+    if (live) {
+      return { spot: live, source: "live" };
+    }
+    const latestNote = notes.notes.find((note) => note.userId === partnerId);
+    return latestNote
+      ? {
+          spot: { latitude: latestNote.latitude, longitude: latestNote.longitude },
+          source: "note",
+          at: latestNote.createdAt,
+        }
+      : null;
+  }, [notes.notes, partnerId, partnerShare]);
+  const halfway =
+    halfwayShown && mySpot && partnerSpot ? midpointOf(mySpot, partnerSpot.spot) : null;
+  const platform = Platform.OS === "ios" ? "ios" : Platform.OS === "android" ? "android" : "web";
+
+  const openMaps = (url: string, fallback: string) => {
+    void Linking.openURL(url).catch(() => Linking.openURL(fallback).catch(() => undefined));
+  };
+
+  const handleDirections = () => {
+    if (partnerSpot) {
+      openMaps(directionsUrl(partnerSpot.spot, platform), directionsUrl(partnerSpot.spot, "web"));
+    }
+  };
+
+  const handleFindHalfway = () => {
+    if (halfway) {
+      openMaps(meetupSearchUrl(halfway, platform), meetupSearchUrl(halfway, "web"));
+    }
+  };
+
+  const handleRequestLocation = () => {
+    if (mapSpot.access === "denied") {
+      void Linking.openSettings();
+      return;
+    }
+    void mapSpot.request();
+  };
 
   useEffect(() => {
     if (!ownShareId) {
@@ -154,10 +212,8 @@ export function WhereScreen() {
     return (
       <Screen centered edges={["top"]} headerTitle="Location">
         <EmptyState
-          actionLabel="Back home"
           description="The map opens once you're both here."
           icon="navigate-outline"
-          onActionPress={() => router.replace("/(couple)")}
           title="Your space is still opening"
         />
       </Screen>
@@ -181,15 +237,21 @@ export function WhereScreen() {
   }
 
   return (
-    <View style={styles.fill}>
+    <View {...dismissKeyboardOnTap} style={styles.fill}>
       <WhereMap
         bottomInset={sheetHeight}
+        halfway={halfway}
+        localSpot={mapSpot.spot}
         me={{ name: myName, spot: spotOf(ownShare) }}
         notes={notes.notes}
-        onSelectNote={setSelectedNoteId}
+        onSelectNote={(noteId) => {
+          Keyboard.dismiss();
+          setSelectedNoteId(noteId);
+        }}
         ownUserId={user?.id ?? null}
         partner={{ name: partnerName, spot: spotOf(partnerShare) }}
         selectedNoteId={selectedNoteId}
+        statusOverride={mySpot && partnerSpot ? apartCopy(mySpot, partnerSpot.spot) : null}
       />
       <View
         onLayout={(event) => setSheetHeight(Math.round(event.nativeEvent.layout.height))}
@@ -200,8 +262,23 @@ export function WhereScreen() {
         <ScrollView
           contentContainerStyle={styles.sheetContent}
           keyboardShouldPersistTaps="handled"
+          onScroll={trackScroll}
+          ref={sheetScrollRef}
+          scrollEventThrottle={16}
           style={{ maxHeight: Math.round(windowHeight * 0.52) }}
         >
+          <BetweenUsCard
+            halfwayShown={halfway !== null}
+            mapAccess={mapSpot.access}
+            mySpot={mySpot}
+            onDirections={handleDirections}
+            onFindHalfway={handleFindHalfway}
+            onRequestLocation={handleRequestLocation}
+            onToggleHalfway={() => setHalfwayShown((shown) => !shown)}
+            partnerName={partnerName}
+            partnerSpot={partnerSpot}
+            partnerTimeZone={paired?.partnerProfile.timezone ?? null}
+          />
           <WhereBody
             access={shownAccess}
             isDropping={actions.isDropping}

@@ -11,7 +11,6 @@ import {
   PersonPin,
   type PinTone,
 } from "@/features/location/components/MapPins";
-import { readLastKnownSpot } from "@/features/location/device";
 import { apartCopy, noteTime } from "@/features/location/logic";
 import type { LocationNote } from "@/features/location/types";
 import { colors, radii, spacing } from "@/theme/tokens";
@@ -75,6 +74,11 @@ type WhereMapProps = {
   selectedNoteId: string | null;
   onSelectNote: (noteId: string | null) => void;
   bottomInset: number;
+  /** This phone's own spot, never shared; used to center the map when you aren't live. */
+  localSpot?: LatLng | null;
+  /** A short line for the top chip when it can say more than who is live, like a distance. */
+  statusOverride?: string | null;
+  halfway?: LatLng | null;
 };
 
 // Android snapshots a marker view and does not redraw it for style changes, so a marker is
@@ -132,6 +136,9 @@ export function WhereMap({
   selectedNoteId,
   onSelectNote,
   bottomInset,
+  localSpot = null,
+  statusOverride = null,
+  halfway = null,
 }: WhereMapProps) {
   const mapRef = useRef<MapView>(null);
   const followRef = useRef(true);
@@ -156,8 +163,9 @@ export function WhereMap({
 
   const framePoints = useMemo(() => {
     const points: LatLng[] = [];
-    if (me.spot) {
-      points.push(me.spot);
+    const mine = me.spot ?? localSpot;
+    if (mine) {
+      points.push(mine);
     }
     if (partner.spot) {
       points.push(partner.spot);
@@ -167,8 +175,11 @@ export function WhereMap({
         points.push({ latitude: note.latitude, longitude: note.longitude });
       }
     }
+    if (halfway) {
+      points.push(halfway);
+    }
     return points;
-  }, [bubbleNoteIds, me.spot, notes, partner.spot]);
+  }, [bubbleNoteIds, halfway, localSpot, me.spot, notes, partner.spot]);
 
   const frame = useCallback(
     (animated: boolean) => {
@@ -177,9 +188,15 @@ export function WhereMap({
         return;
       }
 
-      map.animateToRegion(regionAround(framePoints), animated ? 450 : 0);
+      const onlyThisPhone = framePoints.length === 1 && !me.spot && localSpot !== null;
+      map.animateToRegion(
+        onlyThisPhone
+          ? { ...framePoints[0], latitudeDelta: AREA_DELTA, longitudeDelta: AREA_DELTA }
+          : regionAround(framePoints),
+        animated ? 450 : 0
+      );
     },
-    [framePoints, mapReady]
+    [framePoints, localSpot, mapReady, me.spot]
   );
 
   const frameKey = framePoints.map((point) => `${point.latitude},${point.longitude}`).join("|");
@@ -188,23 +205,6 @@ export function WhereMap({
       frame(true);
     }
   }, [frame, frameKey, selectedNoteId]);
-
-  useEffect(() => {
-    if (framePoints.length > 0) {
-      return;
-    }
-
-    let cancelled = false;
-    void readLastKnownSpot().then((spot) => {
-      if (!cancelled && spot) {
-        mapRef.current?.animateToRegion({ ...spot, latitudeDelta: AREA_DELTA, longitudeDelta: AREA_DELTA }, 450);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [framePoints.length]);
 
   const selectedNote = notes.find((note) => note.id === selectedNoteId) ?? null;
   useEffect(() => {
@@ -226,10 +226,13 @@ export function WhereMap({
   };
 
   const toneFor = (userId: string): PinTone => (userId === ownUserId ? "own" : "partner");
-  const both = me.spot && partner.spot ? { from: me.spot, to: partner.spot } : null;
+  const mine = me.spot ?? localSpot;
+  const both = mine && partner.spot ? { from: mine, to: partner.spot } : null;
 
   let status: string | null = null;
-  if (both) {
+  if (statusOverride) {
+    status = statusOverride;
+  } else if (both) {
     status = apartCopy(both.from, both.to);
   } else if (partner.spot) {
     status = `${partner.name} is live`;
@@ -259,7 +262,7 @@ export function WhereMap({
         showsCompass={false}
         showsMyLocationButton={false}
         showsPointsOfInterests
-        showsUserLocation={false}
+        showsUserLocation={!me.spot && localSpot !== null}
         style={StyleSheet.absoluteFill}
         toolbarEnabled={false}
       >
@@ -308,6 +311,16 @@ export function WhereMap({
             </SnapshotMarker>
           );
         })}
+
+        {halfway ? (
+          <SnapshotMarker anchor={{ x: 0.5, y: 0.5 }} contentKey="halfway" coordinate={halfway} zIndex={25}>
+            <View style={styles.halfway} testID="where-halfway-marker">
+              <AppText color="textInverse" variant="label">
+                Halfway
+              </AppText>
+            </View>
+          </SnapshotMarker>
+        ) : null}
 
         {partner.spot ? (
           <SnapshotMarker
@@ -394,6 +407,14 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     height: 8,
     width: 8,
+  },
+  halfway: {
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.surface,
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
   recenter: {
     boxShadow: "0px 6px 18px rgba(51, 30, 22, 0.12)",

@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type Ref } from "react";
 import {
+  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
@@ -12,6 +13,7 @@ import {
 
 import { AppText } from "@/components/ui/AppText";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { useRevealFocusedInput } from "@/components/ui/useFocusedInputReveal";
 import { colors, radii, spacing } from "@/theme/tokens";
 import { textVariants } from "@/theme/typography";
 
@@ -69,8 +71,13 @@ export function TextField({
     [ref],
   );
 
+  const revealFocusedInput = useRevealFocusedInput();
+
   const handleFocus: TextInputProps["onFocus"] = (event) => {
     setIsFocused(true);
+    if (Keyboard.isVisible()) {
+      revealFocusedInput?.();
+    }
     onFocus?.(event);
   };
 

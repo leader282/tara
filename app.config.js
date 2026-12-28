@@ -44,6 +44,18 @@ function withGoogleMaps(expo) {
   };
 }
 
+// Android push needs Firebase. google-services.json is gitignored; EAS builds receive it through
+// the GOOGLE_SERVICES_JSON file variable.
+function withFirebase(expo) {
+  return {
+    ...expo,
+    android: {
+      ...expo.android,
+      googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json",
+    },
+  };
+}
+
 module.exports = {
-  expo: withGoogleMaps(appJson.expo),
+  expo: withFirebase(withGoogleMaps(appJson.expo)),
 };

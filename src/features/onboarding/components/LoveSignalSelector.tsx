@@ -19,32 +19,32 @@ const labelBySignal: Record<LoveSignal, { label: string; description: string; em
   },
   good_morning_good_night: {
     label: "Good morning / good night",
-    description: "Warm beginnings and softer endings to the day.",
+    description: "Warm beginnings and softer endings to the day",
     emoji: "🌅",
   },
   shared_photos: {
     label: "Shared photos",
-    description: "Tiny glimpses of everyday life together.",
+    description: "Tiny glimpses of everyday life together",
     emoji: "📷",
   },
   tiny_notes: {
     label: "Tiny notes",
-    description: "Short messages of care without pressure to reply fast.",
+    description: "Short messages of care without pressure to reply fast",
     emoji: "💌",
   },
   rituals: {
     label: "Gentle rituals",
-    description: "Simple routines that feel grounding, never guilt-heavy.",
+    description: "Simple routines that feel grounding, never guilt-heavy",
     emoji: "✨",
   },
   countdowns: {
     label: "Countdown moments",
-    description: "Shared anticipation for the next reunion.",
+    description: "Shared anticipation for the next reunion",
     emoji: "⏳",
   },
   memory_capsules: {
     label: "Memory capsules",
-    description: "Save meaningful moments for later with intention.",
+    description: "Save meaningful moments for later with intention",
     emoji: "🎁",
   },
 };

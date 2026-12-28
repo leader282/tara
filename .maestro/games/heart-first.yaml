@@ -1,0 +1,32 @@
+appId: com.leader282.tara
+---
+# From a game screen: back to Play, start a Deep round of Heart to heart, and answer all three.
+- back
+- extendedWaitUntil:
+    visible:
+      id: "play-home"
+    timeout: 20000
+- tapOn:
+    id: "game-tile-heart_to_heart"
+- extendedWaitUntil:
+    visible: "How deep tonight?"
+    timeout: 20000
+- tapOn: "Deep"
+- tapOn:
+    id: "heart-start"
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "heart-answer"
+          timeout: 20000
+      - tapOn:
+          id: "heart-answer"
+      - inputText: "Answer from the first phone"
+      - hideKeyboard
+      - tapOn:
+          id: "heart-next"
+- extendedWaitUntil:
+    visible: "Your answers are in"
+    timeout: 20000

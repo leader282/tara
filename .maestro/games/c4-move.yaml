@@ -1,9 +1,9 @@
 appId: com.leader282.tara
 ---
-# Waits for this partner's turn, then plays CELL (0-8).
+# Waits for this partner's turn, then drops a piece in COL (0-6).
 - extendedWaitUntil:
     visible: "Your turn"
     timeout: 30000
 - tapOn:
-    id: "ttt-cell-${CELL}"
+    id: "c4-col-${COL}"
 - waitForAnimationToEnd

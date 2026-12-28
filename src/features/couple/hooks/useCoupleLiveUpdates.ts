@@ -47,6 +47,7 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
     const refreshTimeline = () => refresh(queryKeys.timeline.all);
     const refreshGames = () => refresh(queryKeys.games.all, queryKeys.timeline.all);
     const refreshLocation = () => refresh(queryKeys.location.all);
+    const refreshMusic = () => refresh(queryKeys.music.all);
     const refreshPartnerProfile = () => refresh(queryKeys.couple.home(userId));
     const refreshCoupleSettings = () =>
       refresh(queryKeys.settings.couple(coupleId), queryKeys.couple.home(userId));
@@ -60,7 +61,8 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
         queryKeys.timeline.all,
         queryKeys.presence.all,
         queryKeys.games.all,
-        queryKeys.location.all
+        queryKeys.location.all,
+        queryKeys.music.all
       );
 
     const coupleFilter = `couple_id=eq.${coupleId}`;
@@ -148,6 +150,16 @@ export function useCoupleLiveUpdates(coupleId: string | null | undefined): void 
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "location_notes", filter: coupleFilter },
         refreshLocation
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "song_picks", filter: coupleFilter },
+        refreshMusic
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "song_picks", filter: coupleFilter },
+        refreshMusic
       )
       // Profiles only reach their owner and their active partner.
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, refreshPartnerProfile)

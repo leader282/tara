@@ -151,7 +151,6 @@ export function CreateCapsuleScreen() {
     >
       <CapsuleCreateForm
         isSubmitting={createCapsuleMutation.isPending}
-        onCancel={goBack}
         onSubmit={handleSubmitCapsule}
         submitError={submitError ?? createCapsuleMutation.friendlyError}
       />

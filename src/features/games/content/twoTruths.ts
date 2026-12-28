@@ -1,0 +1,23 @@
+// Nudges for when the blank page is the hardest part.
+export const TWO_TRUTHS_IDEAS: readonly string[] = [
+  "Something from your childhood",
+  "A food you love or can't stand",
+  "A place you've been",
+  "A hidden talent",
+  "Your first job",
+  "Something embarrassing",
+  "A famous person you've met or almost met",
+  "An injury or a close call",
+  "Something you collected as a kid",
+  "A weird habit",
+  "Your first crush",
+  "A rule you broke",
+  "Something about your family",
+  "A fear you have",
+  "A school memory",
+  "A sport or game you played",
+  "A secret dream",
+  "Something you've never told anyone here",
+  "A song you know every word to",
+  "A time you got lost",
+];

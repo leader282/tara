@@ -17,6 +17,7 @@ import {
   SectionHeader,
 } from "@/components/ui";
 import { useActiveCoupleState } from "@/features/couple/hooks/useActiveCoupleState";
+import { useRetryAppGates } from "@/features/couple/hooks/useRetryAppGates";
 import { OnboardingOptionCard } from "@/features/onboarding/components/OnboardingOptionCard";
 import { SETTINGS_COUPLE_THEME_OPTIONS, SETTINGS_RITUAL_FREQUENCIES } from "@/features/settings/constants";
 import { useCoupleSettings } from "@/features/settings/hooks/useCoupleSettings";
@@ -34,17 +35,17 @@ const ritualFrequencyCopy: Record<
 > = {
   daily: {
     label: "Daily",
-    description: "A ritual each day when it feels right.",
+    description: "A ritual each day when it feels right",
     emoji: "☀️",
   },
   few_times_week: {
     label: "Few times a week",
-    description: "A gentle rhythm through the week.",
+    description: "A gentle rhythm through the week",
     emoji: "🌤️",
   },
   weekly: {
     label: "Weekly",
-    description: "One shared ritual each week.",
+    description: "One shared ritual each week",
     emoji: "📅",
   },
 };
@@ -53,6 +54,7 @@ export function CoupleSettingsScreen() {
   const goBack = useGoBack("/(settings)");
   const toast = useToast();
   const activeCoupleState = useActiveCoupleState();
+  const retryGates = useRetryAppGates();
   const pairedCoupleId =
     activeCoupleState.state.status === "paired" ? activeCoupleState.state.couple.id : null;
   const coupleSettingsQuery = useCoupleSettings(pairedCoupleId);
@@ -99,11 +101,11 @@ export function CoupleSettingsScreen() {
         tone: "success",
         emoji: "💞",
         title: "Couple settings saved",
-        message: "These shared settings apply to both of you.",
+        message: "These shared settings apply to both of you",
       });
     } catch {
       setSubmitError(
-        updateCoupleSettingsMutation.friendlyError ?? "We couldn't save couple settings right now.",
+        updateCoupleSettingsMutation.friendlyError ?? "We couldn't save couple settings right now",
       );
     }
   });
@@ -123,9 +125,8 @@ export function CoupleSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="We couldn't load your couple status right now."
-          onRetry={goBack}
-          retryLabel="Back to settings"
+          message="We couldn't load your couple status right now"
+          onRetry={retryGates}
           title="Couple settings unavailable"
         />
       </Screen>
@@ -136,10 +137,8 @@ export function CoupleSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <EmptyState
-          actionLabel="Back to settings"
-          description="Couple settings unlock after your private space is fully paired."
+          description="Couple settings unlock after your private space is fully paired"
           icon="heart-outline"
-          onActionPress={goBack}
           title="Available after pairing"
         />
       </Screen>
@@ -158,7 +157,7 @@ export function CoupleSettingsScreen() {
     return (
       <Screen centered onBack={goBack}>
         <ErrorState
-          message="We couldn't load current couple settings right now."
+          message="We couldn't load current couple settings right now"
           onRetry={() => {
             void coupleSettingsQuery.refetch();
           }}
@@ -172,7 +171,7 @@ export function CoupleSettingsScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Settings you share with your partner."
+      subtitle="Settings you share with your partner"
       title="Couple settings"
     >
       <Card>
@@ -253,7 +252,7 @@ export function CoupleSettingsScreen() {
 
       {coupleSettingsQuery.error && coupleSettingsQuery.data ? (
         <InlineMessage
-          message="Showing last known values while refreshing shared settings."
+          message="Showing last known values while refreshing shared settings"
           tone="warning"
         />
       ) : null}

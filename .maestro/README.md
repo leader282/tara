@@ -152,8 +152,10 @@ E2E_RUN_ID="debug1" npm run e2e:maestro:data:cleanup
 the screen the previous one left on:
 
 1. `open-play.yaml` on both (the seeded owner and partner, with `E2E_EMAIL` and `E2E_PASSWORD`).
-2. This or That: `this-or-that-first.yaml` on A, then `this-or-that-second.yaml` on B (3 of 5 match).
-3. Tic-tac-toe: `ttt-start.yaml` on A, `ttt-join.yaml` on B, then `ttt-move.yaml` with `-e CELL=` 4 (B), 1 (A), 5 (B), 2 (A). A wins.
+2. Guess my answer: `guess-first.yaml` on A, then `guess-second.yaml` on B (both knew each other on 5 of 5).
+3. Connect Four: `c4-start.yaml` on A, `c4-join.yaml` on B, then `c4-move.yaml` with `-e COL=` 1 (B), 0 (A), 1 (B), 0 (A), 1 (B), 0 (A). A wins with four down the first column.
+6. Heart to heart: `heart-first.yaml` on A, then `heart-second.yaml` on B (B sees A's answers once B sends theirs).
+7. Petals: `petals-pick.yaml` on A (the word is "paris"), then `petals-guess.yaml` on B (one miss, then solved).
 4. Tap together: `tap-together-open.yaml` on both, then hold both at once from a shell, for example `adb -s <id> shell input swipe 500 1500 520 1520 6000 &` on each.
 5. Doodle: `doodle-draw.yaml` on A; read the word with `select answer->>'word' from game_answers` in local Postgres; `relaunch-to-play.yaml` and `doodle-guess.yaml` with `-e WORD=` on B.
 
@@ -235,6 +237,9 @@ can be automated reliably:
 - video recording: the journey takes photos with the in-app camera, but recording video with the
   emulator's virtual camera crashes the emulator itself on macOS. Library videos upload and play
   fine, so push a short MP4 to `/sdcard/Movies` to check that path by hand.
+- Listen together playback: the YouTube player runs inside a WebView and needs real audio and
+  network to YouTube, and staying in step can only be judged by ear on two phones. Use
+  the Song of the day section of `docs/manual-test-checklist.md`.
 - push notification delivery across APNs/FCM: the app only registers push tokens on
   physical devices, so on emulators the journey only checks the first-use permission prompt,
   and the queue can be checked server-side

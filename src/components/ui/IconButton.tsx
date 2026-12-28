@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { colors, radii, type ColorName } from "@/theme/tokens";
+import { colors, radii, shadows, type ColorName } from "@/theme/tokens";
 
-type IconButtonVariant = "plain" | "tonal" | "surface" | "inverse";
+type IconButtonVariant = "plain" | "tonal" | "surface" | "inverse" | "primary";
 
 type IconButtonProps = {
   icon: IconName;
@@ -23,6 +23,7 @@ const backgroundByVariant: Record<IconButtonVariant, string> = {
   tonal: colors.primarySoft,
   surface: colors.surface,
   inverse: "rgba(255, 255, 255, 0.16)",
+  primary: colors.primary,
 };
 
 const pressedBackgroundByVariant: Record<IconButtonVariant, string> = {
@@ -30,6 +31,7 @@ const pressedBackgroundByVariant: Record<IconButtonVariant, string> = {
   tonal: "#F1D7D1",
   surface: colors.surfaceMuted,
   inverse: "rgba(255, 255, 255, 0.28)",
+  primary: colors.primaryPressed,
 };
 
 const iconColorByVariant: Record<IconButtonVariant, ColorName> = {
@@ -37,6 +39,7 @@ const iconColorByVariant: Record<IconButtonVariant, ColorName> = {
   tonal: "primaryStrong",
   surface: "textPrimary",
   inverse: "inkText",
+  primary: "textInverse",
 };
 
 export function IconButton({
@@ -68,6 +71,7 @@ export function IconButton({
           width: size,
         },
         variant === "surface" ? styles.surface : null,
+        variant === "primary" ? shadows.primary : null,
         disabled ? styles.disabled : null,
         style,
       ]}

@@ -5,7 +5,16 @@ import type { ReactElement } from "react";
 
 import { ThisOrThatGame } from "@/features/games/components/ThisOrThatGame";
 import { TicTacToeGame } from "@/features/games/components/TicTacToeGame";
-import { DOODLE_WORDS, GUESS_MY_ANSWER_DECK, pickRoundQuestions, THIS_OR_THAT_DECK } from "@/features/games/content";
+import {
+  DOODLE_WORDS,
+  DOODLE_WORDS_BY_DIFFICULTY,
+  doodleDifficultyOf,
+  GUESS_MY_ANSWER_DECK,
+  pickDoodleWords,
+  pickGuessMyAnswerRound,
+  pickRoundQuestions,
+  QUICK_PICK_DECK,
+} from "@/features/games/content";
 import {
   describeGameOutcome,
   doodlePathLength,
@@ -29,6 +38,12 @@ const ME = "11111111-1111-4111-8111-111111111111";
 const PARTNER = "22222222-2222-4222-8222-222222222222";
 const SESSION_ID = "33333333-3333-4333-8333-333333333333";
 const COUPLE_ID = "44444444-4444-4444-8444-444444444444";
+
+const THIS_OR_THAT_QUESTIONS = [
+  { id: "tt-sunrise", a: "Sunrise", a_emoji: "🌅", b: "Sunset", b_emoji: "🌇" },
+  { id: "tt-coffee", a: "Coffee", a_emoji: "☕", b: "Tea", b_emoji: "🍵" },
+  { id: "tt-beach", a: "Beach", a_emoji: "🏖️", b: "Mountains", b_emoji: "🏔️" },
+];
 
 const baseSession = {
   id: SESSION_ID,
@@ -72,7 +87,7 @@ function renderWithQueries(element: ReactElement) {
 describe("game logic", () => {
   it("counts This or That matches", () => {
     const rows = summarizeThisOrThat(
-      THIS_OR_THAT_DECK.slice(0, 3),
+      THIS_OR_THAT_QUESTIONS,
       { picks: ["a", "b", "a"] },
       { picks: ["a", "a", "a"] }
     );
@@ -141,16 +156,14 @@ describe("game logic", () => {
 
 describe("game content", () => {
   it("fits within what the server accepts", () => {
-    const ids = [...THIS_OR_THAT_DECK, ...GUESS_MY_ANSWER_DECK].map((question) => question.id);
+    const deck = [...QUICK_PICK_DECK, ...GUESS_MY_ANSWER_DECK];
+    const ids = deck.map((question) => question.id);
     expect(new Set(ids).size).toBe(ids.length);
+    expect(QUICK_PICK_DECK.length).toBeGreaterThanOrEqual(150);
+    expect(GUESS_MY_ANSWER_DECK.length).toBeGreaterThanOrEqual(150);
 
-    for (const question of THIS_OR_THAT_DECK) {
+    for (const question of deck) {
       expect(question.id.length).toBeLessThanOrEqual(40);
-      expect(question.a.length).toBeLessThanOrEqual(60);
-      expect(question.b.length).toBeLessThanOrEqual(60);
-    }
-
-    for (const question of GUESS_MY_ANSWER_DECK) {
       expect(question.prompt.length).toBeLessThanOrEqual(140);
       expect(question.options.length).toBeGreaterThanOrEqual(2);
       expect(question.options.length).toBeLessThanOrEqual(4);
@@ -161,14 +174,33 @@ describe("game content", () => {
     for (const word of DOODLE_WORDS) {
       expect(word).toMatch(/^[a-z][a-z '-]{1,31}$/);
     }
+    expect(new Set(DOODLE_WORDS).size).toBe(DOODLE_WORDS.length);
+    expect(DOODLE_WORDS.length).toBeGreaterThanOrEqual(350);
   });
 
   it("prefers questions that weren't in recent rounds", () => {
-    const recent = new Set(THIS_OR_THAT_DECK.slice(0, THIS_OR_THAT_DECK.length - 5).map((question) => question.id));
-    const picked = pickRoundQuestions(THIS_OR_THAT_DECK, 5, recent);
+    const recent = new Set(QUICK_PICK_DECK.slice(0, QUICK_PICK_DECK.length - 5).map((question) => question.id));
+    const picked = pickRoundQuestions(QUICK_PICK_DECK, 5, recent);
 
     expect(picked).toHaveLength(5);
     picked.forEach((question) => expect(recent.has(question.id)).toBe(false));
+  });
+
+  it("opens a Guess my answer round with two quick picks, then fuller questions", () => {
+    const round = pickGuessMyAnswerRound();
+
+    expect(round).toHaveLength(5);
+    expect(round.slice(0, 2).every((question) => question.options.length === 2)).toBe(true);
+    expect(round.slice(2).every((question) => GUESS_MY_ANSWER_DECK.includes(question))).toBe(true);
+  });
+
+  it("offers one doodle word per difficulty, easiest first", () => {
+    const words = pickDoodleWords();
+
+    expect(words.map((word) => doodleDifficultyOf(word))).toEqual(["easy", "medium", "hard"]);
+    const shuffledAgain = pickDoodleWords(words);
+    shuffledAgain.forEach((word) => expect(words).not.toContain(word));
+    expect(DOODLE_WORDS_BY_DIFFICULTY.hard.length).toBeGreaterThan(0);
   });
 });
 
@@ -230,7 +262,7 @@ describe("ThisOrThatGame", () => {
     ...baseSession,
     currentTurnUserId: null,
     gameType: "this_or_that",
-    state: { questions: THIS_OR_THAT_DECK.slice(0, 3) },
+    state: { questions: THIS_OR_THAT_QUESTIONS },
     ...overrides,
   });
 

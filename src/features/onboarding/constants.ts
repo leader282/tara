@@ -9,27 +9,27 @@ type ToneCopy = {
 export const EMOTIONAL_TONE_COPY: Record<EmotionalTone, ToneCopy> = {
   soft: {
     label: "Soft",
-    description: "Gentle and calm check-ins.",
+    description: "Gentle and calm check-ins",
     emoji: "🌸",
   },
   playful: {
     label: "Playful",
-    description: "Light, cute moments that keep things fun.",
+    description: "Light, cute moments that keep things fun",
     emoji: "🎈",
   },
   grounding: {
     label: "Grounding",
-    description: "Steady connection when life feels busy.",
+    description: "Steady connection when life feels busy",
     emoji: "🌿",
   },
   romantic: {
     label: "Romantic",
-    description: "More affection in your everyday rhythm.",
+    description: "More affection in your everyday rhythm",
     emoji: "🌹",
   },
   minimal: {
     label: "Minimal",
-    description: "Simple, low-noise ways to stay close.",
+    description: "Simple, low-noise ways to stay close",
     emoji: "🤍",
   },
 };
@@ -37,17 +37,17 @@ export const EMOTIONAL_TONE_COPY: Record<EmotionalTone, ToneCopy> = {
 export const NOTIFICATION_TONE_COPY: Record<NotificationTone, ToneCopy> = {
   gentle: {
     label: "Gentle",
-    description: "Warm and calm reminders.",
+    description: "Warm and calm reminders",
     emoji: "🕊️",
   },
   minimal: {
     label: "Minimal",
-    description: "Quiet and low-key nudges.",
+    description: "Quiet and low-key nudges",
     emoji: "🔕",
   },
   playful: {
     label: "Playful",
-    description: "A little extra spark in tone.",
+    description: "A little extra spark in tone",
     emoji: "🎉",
   },
 };

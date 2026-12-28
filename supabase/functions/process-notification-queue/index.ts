@@ -107,6 +107,7 @@ function allowsNotificationType(
 
   switch (notificationType) {
     case "presence_pulse":
+    case "music":
       return preferences.presence_enabled;
     case "ritual_ready":
     case "ritual_reminder":

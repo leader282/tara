@@ -59,6 +59,10 @@ export const queryKeys = {
     shares: (coupleId: string) => ["location", "shares", coupleId] as const,
     notes: (coupleId: string) => ["location", "notes", coupleId] as const,
   },
+  music: {
+    all: ["music"] as const,
+    picks: (coupleId: string) => ["music", "picks", coupleId] as const,
+  },
   games: {
     all: ["games"] as const,
     summaries: (coupleId: string) => ["games", "summaries", coupleId] as const,

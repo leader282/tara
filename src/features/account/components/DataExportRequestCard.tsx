@@ -96,7 +96,7 @@ export function DataExportRequestCard({
         </View>
 
         <AppText color="textSecondary" variant="bodyMuted">
-          Save a copy of what you&apos;ve written in Tara: your profile, ritual answers, capsules, map notes, and game answers. Photos and videos stay in the app and are deleted with your account.
+          Save a copy of your profile, ritual answers, capsules, map notes, and game answers
         </AppText>
 
         {statusLines.length > 0 ? (

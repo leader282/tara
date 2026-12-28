@@ -29,6 +29,6 @@ describe("settings feature logic", () => {
       }),
     );
 
-    expect(screen.getByText("Confirmation matches.")).toBeTruthy();
+    expect(screen.getByText("Confirmation matches")).toBeTruthy();
   });
 });

@@ -53,7 +53,7 @@ export function SettingsHomeScreen() {
   };
 
   const handleSignOut = () => {
-    Alert.alert("Sign out of Tara?", "Your space stays safe. You can sign back in anytime.", [
+    Alert.alert("Sign out of Tara?", "Your space stays safe and you can sign back in anytime", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Sign out",
@@ -69,7 +69,7 @@ export function SettingsHomeScreen() {
     <Screen
       onBack={goBack}
       scroll
-      subtitle="Choose what feels calm, private, and supportive."
+      subtitle="Choose what feels calm, private, and supportive"
       title="Settings"
     >
       <Card
@@ -101,27 +101,27 @@ export function SettingsHomeScreen() {
         </AppText>
         <ListGroup>
           <ListRow
-            description="Display name, timezone, and personal details."
+            description="Display name, timezone, and personal details"
             icon="person-outline"
             onPress={() => router.push("/(settings)/profile")}
             title="Profile"
           />
           <ListRow
-            description="Emotional tone, love signals, and notification tone."
+            description="Emotional tone, love signals, and notification tone"
             icon="color-palette-outline"
             iconTone="warning"
             onPress={() => router.push("/(settings)/emotional")}
             title="Emotional preferences"
           />
           <ListRow
-            description="Set rest hours Tara should respect."
+            description="Set rest hours Tara should respect"
             icon="moon-outline"
             iconTone="info"
             onPress={() => router.push("/(settings)/quiet-hours")}
             title="Quiet hours"
           />
           <ListRow
-            description="Choose which gentle reminders you want."
+            description="Choose which gentle reminders you want"
             icon="notifications-outline"
             iconTone="success"
             onPress={() => router.push("/(settings)/notifications")}
@@ -136,7 +136,7 @@ export function SettingsHomeScreen() {
         </AppText>
         <ListGroup>
           <ListRow
-            description={isPaired ? "Anniversary and shared ritual rhythm." : "Available after pairing."}
+            description={isPaired ? "Anniversary and shared ritual rhythm" : "Available after pairing"}
             disabled={!isPaired}
             icon="heart-outline"
             onPress={isPaired ? () => router.push("/(settings)/couple") : undefined}
@@ -151,18 +151,33 @@ export function SettingsHomeScreen() {
         </AppText>
         <ListGroup>
           <ListRow
-            description="How Tara protects your private space for two."
+            description="How Tara protects your private space for two"
             icon="shield-checkmark-outline"
             iconTone="success"
             onPress={() => router.push("/(settings)/privacy")}
             title="Privacy center"
           />
           <ListRow
-            description="Unpair, request data export, or request account deletion."
+            description="Unpair, request data export, or request account deletion"
             icon="lock-closed-outline"
             iconTone="neutral"
             onPress={() => router.push("/(settings)/account")}
             title="Account and safety"
+          />
+        </ListGroup>
+      </View>
+
+      <View style={styles.section}>
+        <AppText color="textSecondary" style={styles.sectionLabel} variant="overline">
+          Behind Tara
+        </AppText>
+        <ListGroup>
+          <ListRow
+            description="Why Tara was made, and who it was made for"
+            icon="heart-outline"
+            iconTone="danger"
+            onPress={() => router.push("/(settings)/letter")}
+            title="The first letter"
           />
         </ListGroup>
       </View>

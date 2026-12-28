@@ -124,11 +124,17 @@ export function getSessionTurnStatus(
   switch (summary.gameType) {
     case "this_or_that":
     case "guess_my_answer":
+    case "heart_to_heart":
+    case "finish_sentence":
       return summary.submittedUserIds.includes(userId) ? "their_turn" : "your_turn";
     case "doodle_guess":
+    case "two_truths":
+    case "petals":
       return summary.createdBy === userId ? "their_turn" : "your_turn";
     case "tic_tac_toe":
     case "dots_and_boxes":
+    case "connect_four":
+    case "memory_match":
       return summary.currentTurnUserId === userId ? "your_turn" : "their_turn";
   }
 }
@@ -174,11 +180,33 @@ export function describeGameOutcome(
       }
       return guessed ? `Guessed "${word}"` : `The word was "${word}"`;
     }
+    case "petals": {
+      const word = typeof summary.result?.word === "string" ? summary.result.word : null;
+      if (!word) {
+        return "Word revealed";
+      }
+      return summary.result?.guessed === true ? `Saved the flower: "${word}"` : `The word was "${word}"`;
+    }
+    case "two_truths":
+      if (!summary.result) {
+        return "Lie revealed";
+      }
+      return summary.result.guessed === true ? "Spotted the lie" : "The lie slipped past";
+    case "heart_to_heart": {
+      const total = readNumber(summary.result, "total");
+      return total !== null ? `Answered ${total} questions together` : "Answers revealed";
+    }
+    case "finish_sentence": {
+      const total = readNumber(summary.result, "total");
+      return total !== null ? `Finished ${total} sentences for each other` : "Sentences revealed";
+    }
     case "tic_tac_toe":
+    case "connect_four":
+    case "memory_match":
     case "dots_and_boxes": {
       const winner =
         summary.winnerUserId === null ? "A draw" : summary.winnerUserId === userId ? "You won" : `${partnerName} won`;
-      if (summary.gameType === "dots_and_boxes" && summary.scores && summary.players) {
+      if ((summary.gameType === "dots_and_boxes" || summary.gameType === "memory_match") && summary.scores && summary.players) {
         const mineIndex = getPlayerIndex(summary.players, userId) ?? 0;
         return `${winner} · ${summary.scores[mineIndex]}–${summary.scores[mineIndex === 0 ? 1 : 0]}`;
       }
@@ -196,6 +224,44 @@ export function findActiveSession(
 
 export function getRecentQuestionIds(sessions: readonly GameSessionSummary[], game: PlayGame): Set<string> {
   return new Set(sessions.filter((session) => session.gameType === game).flatMap((session) => session.questionIds));
+}
+
+// Connect Four ----------------------------------------------------------------------------------
+
+/** The cell a piece dropped in this column would land in, or null if the column is full. */
+export function getConnectFourDropCell(board: readonly number[], cols: number, col: number): number | null {
+  const rows = Math.floor(board.length / cols);
+  for (let row = rows - 1; row >= 0; row -= 1) {
+    const cell = row * cols + col;
+    if (board[cell] === -1) {
+      return cell;
+    }
+  }
+  return null;
+}
+
+// Finish my sentence ----------------------------------------------------------------------------
+
+export const SENTENCE_RATING_LABELS = ["Not quite", "Close", "Nailed it"] as const;
+
+/** Points out of 2 per sentence, from the ratings the partner gave this user's guesses. */
+export function scoreSentenceGuesses(ratings: readonly number[] | undefined): number | null {
+  return ratings ? ratings.reduce((sum, rating) => sum + rating, 0) : null;
+}
+
+// Petals ----------------------------------------------------------------------------------------
+
+export function petalsRemaining(state: { misses: number; max_misses: number }): number {
+  return Math.max(state.max_misses - state.misses, 0);
+}
+
+export function normalizePetalsWord(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+export function isValidPetalsWord(value: string): boolean {
+  const word = normalizePetalsWord(value);
+  return word.length >= 2 && word.length <= 24 && /^[a-z][a-z '-]*[a-z]$/.test(word) && word.replace(/[^a-z]/g, "").length >= 2;
 }
 
 // Doodles ---------------------------------------------------------------------------------------

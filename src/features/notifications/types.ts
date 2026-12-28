@@ -64,4 +64,6 @@ export type NotificationRoute =
   | `/(couple)/capsules/${string}`
   | "/(couple)/play"
   | `/(couple)/play/${string}`
-  | "/(couple)/location";
+  | "/(couple)/location"
+  | "/(couple)/music"
+  | "/(couple)/music/listen";

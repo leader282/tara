@@ -92,5 +92,6 @@ export const notificationTapPayloadSchema = z
     presence_event_id: z.string().uuid().optional(),
     game_session_id: z.string().uuid().optional(),
     game_type: z.string().trim().min(1).optional(),
+    music_kind: z.string().trim().min(1).optional(),
   })
   .strict();

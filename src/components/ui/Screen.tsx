@@ -5,6 +5,7 @@ import {
   StyleSheet,
   View,
   type RefreshControlProps,
+  type ScrollView,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -12,6 +13,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/ui/AppText";
 import { ScreenHeader } from "@/components/ui/ScreenHeader";
+import {
+  dismissKeyboardOnTap,
+  FocusedInputRevealProvider,
+  useFocusedInputReveal,
+} from "@/components/ui/useFocusedInputReveal";
 import { useKeyboardOverlap } from "@/components/ui/useKeyboardOverlap";
 import { colors, layout, spacing } from "@/theme/tokens";
 
@@ -59,6 +65,14 @@ export function Screen({
   const containerRef = useRef<View>(null);
   const [scrollY] = useState(() => new Animated.Value(0));
   const keyboardOverlap = useKeyboardOverlap(containerRef);
+  const scrollRef = useRef<ScrollView>(null);
+  const { reveal, trackScroll } = useFocusedInputReveal(scrollRef);
+  const [handleScroll] = useState(() =>
+    Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+      listener: trackScroll,
+      useNativeDriver: true,
+    })
+  );
 
   const hasTopBar = Boolean(onBack || headerRight || headerTitle);
   const padTop = edges.includes("top");
@@ -99,74 +113,72 @@ export function Screen({
   ) : null;
 
   return (
-    <View
-      ref={containerRef}
-      style={[styles.root, { paddingBottom: keyboardOverlap }, style]}
-      testID={testID}
-    >
-      {hasTopBar ? (
-        <View style={{ paddingTop: padTop ? insets.top : 0 }}>
-          <ScreenHeader
-            backLabel={backLabel}
-            dividerOpacity={scroll ? dividerOpacity : 0}
-            onBack={onBack}
-            right={headerRight}
-            title={compactTitle}
-            titleOpacity={scroll ? titleOpacity : title ? 0 : 1}
-          />
-        </View>
-      ) : null}
+    <FocusedInputRevealProvider value={scroll ? reveal : null}>
+      <View
+        {...dismissKeyboardOnTap}
+        ref={containerRef}
+        style={[styles.root, { paddingBottom: keyboardOverlap }, style]}
+        testID={testID}
+      >
+        {hasTopBar ? (
+          <View style={{ paddingTop: padTop ? insets.top : 0 }}>
+            <ScreenHeader
+              backLabel={backLabel}
+              dividerOpacity={scroll ? dividerOpacity : 0}
+              onBack={onBack}
+              right={headerRight}
+              title={compactTitle}
+              titleOpacity={scroll ? titleOpacity : title ? 0 : 1}
+            />
+          </View>
+        ) : null}
 
-      {scroll ? (
-        <Animated.ScrollView
-          automaticallyAdjustKeyboardInsets
-          contentContainerStyle={[
-            styles.content,
-            contentPadding,
-            centered ? styles.centered : null,
-            contentContainerStyle,
-          ]}
-          keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-          keyboardShouldPersistTaps="handled"
-          onScroll={
-            hasTopBar
-              ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-                  useNativeDriver: true,
-                })
-              : undefined
-          }
-          refreshControl={refreshControl}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-        >
-          {titleBlock}
-          {children}
-        </Animated.ScrollView>
-      ) : (
-        <View
-          style={[
-            styles.content,
-            styles.fill,
-            contentPadding,
-            centered ? styles.centered : null,
-            contentContainerStyle,
-          ]}
-        >
-          {titleBlock}
-          {children}
-        </View>
-      )}
+        {scroll ? (
+          <Animated.ScrollView
+            automaticallyAdjustKeyboardInsets
+            contentContainerStyle={[
+              styles.content,
+              contentPadding,
+              centered ? styles.centered : null,
+              contentContainerStyle,
+            ]}
+            keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+            keyboardShouldPersistTaps="handled"
+            onScroll={handleScroll}
+            ref={scrollRef}
+            refreshControl={refreshControl}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+          >
+            {titleBlock}
+            {children}
+          </Animated.ScrollView>
+        ) : (
+          <View
+            style={[
+              styles.content,
+              styles.fill,
+              contentPadding,
+              centered ? styles.centered : null,
+              contentContainerStyle,
+            ]}
+          >
+            {titleBlock}
+            {children}
+          </View>
+        )}
 
-      {footer ? (
-        <View style={[styles.footer, { paddingBottom: (padBottom ? insets.bottom : 0) + spacing.md }]}>
-          {footer}
-        </View>
-      ) : null}
+        {footer ? (
+          <View style={[styles.footer, { paddingBottom: (padBottom ? insets.bottom : 0) + spacing.md }]}>
+            {footer}
+          </View>
+        ) : null}
 
-      {!hasTopBar && padTop ? (
-        <View pointerEvents="none" style={[styles.statusBarScrim, { height: insets.top }]} />
-      ) : null}
-    </View>
+        {!hasTopBar && padTop ? (
+          <View pointerEvents="none" style={[styles.statusBarScrim, { height: insets.top }]} />
+        ) : null}
+      </View>
+    </FocusedInputRevealProvider>
   );
 }
 

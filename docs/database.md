@@ -237,6 +237,8 @@ Constraints:
 - `cadence` must be one of the allowed values.
 - Templates are readable by authenticated users, but only active templates should be offered in client flows.
 
+As built: the ritual library ships in `supabase/migrations/20261205120000_ritual_library.sql`, not `seed.sql`, so `supabase db push` keeps hosted in step. Ids are `md5('tara-ritual:' || slug)::uuid`; add rituals with a new migration that upserts the same way. Categories must match `RITUAL_CATEGORIES` in `src/features/rituals/constants.ts`. `ensure_daily_ritual` picks by a seven-day category rhythm, skips templates the couple had in the last 60 days, and breaks ties per couple.
+
 ### `couple_rituals`
 
 Ritual instances enabled by a couple.
@@ -466,6 +468,24 @@ RPCs, all `security definer` and couple-checked:
 
 Notifications use `game_invite`, `game_turn`, and `game_result`, behind `notification_preferences.games_enabled`. Turn notifications are skipped while both partners are playing live (a move within the last two minutes). Finished and ended rounds are pruned with the timeline's retention by `prune_couple_history`; rounds untouched for 30 days are cleared too.
 
+#### Doodle rounds, second edition (as built, `20261205140000_doodle_rounds_v2.sql`)
+
+- `start_doodle_round(p_word, p_strokes, p_options)` takes optional `{ "draw_seconds", "guess_seconds", "choices" }`. Timers must be 30, 60, or 90. `choices` is four distinct words including the drawn word; the server lowercases and shuffles them, and that round allows one guess instead of three. Options are copied into `state`.
+- `open_doodle_round(p_game_session_id)`: the first time the guesser opens a timed round, `state.guess_deadline` is set to now plus `guess_seconds`. Returns the deadline.
+- `expire_doodle_round(p_game_session_id)`: either partner can end a timed round once its deadline has passed. The result is `{ "guessed": false, "word", "timed_out": true }`. `submit_doodle_guess` gives 5 seconds of grace, then finishes the round the same way.
+- `invite_partner_to_watch_doodle()`: a `game_invite` notification with `game_type` `doodle_live`. Like the Tap together invite, it is skipped during quiet hours and sent at most every ten minutes.
+- Live drawing uses the private Realtime channel `doodle-live:<couple id>`. `private.can_use_couple_channel` now accepts the `tap-together` and `doodle-live` prefixes. Strokes go over broadcast only and are never stored until the drawer sends.
+
+#### More games (as built, `20261205130000_more_couple_games.sql`)
+
+The app no longer starts This or That or tic-tac-toe (This or That lives on as the two quick picks in Guess my answer, and Connect Four replaced tic-tac-toe). Their old rounds stay readable. Six game types were added:
+
+- `connect_four`: a 6 x 7 board in `state.board` (row 0 is the top). A move is `{ "col": n }`; the piece drops to the lowest open row. Four or more in a row in any direction wins and is stored as `winning_line`.
+- `memory_match`: 16 cards (8 pairs). The layout lives in `private.game_secrets`, which has RLS on and no grants, so neither phone can read it. A move is `{ "card": n }`. The first flip shows in `state.face_up`; the second writes `last_turn` with both symbols. A match is revealed in `state.cards`, scores, and keeps the turn. The first flip of a turn sends no notification.
+- `heart_to_heart`: three prompts and a `level` (`light`, `deep`, or `spicy`). Each partner submits `{ "answers": [...] }` (up to 400 characters each).
+- `finish_sentence`: three sentence starters. Each partner submits `{ "mine": [...], "guesses": [...] }` (up to 120 characters each). After the round finishes, `rate_finish_sentence(p_game_session_id, p_ratings)` records each partner's 0 to 2 ratings of the other's guesses in `state.ratings[user_id]`, once per partner.
+- `two_truths` and `petals` are secret rounds started with `start_secret_round(p_game_type, p_content)`. The secret (`{ "lie": n }` or `{ "word": "..." }`) goes in `game_answers`, and only one round per game can wait at a time. `submit_secret_guess(p_game_session_id, p_guess)` takes `{ "index": n }` for Two truths (one guess), or `{ "letter": "x" }` or `{ "word": "..." }` for Petals. Wrong letters and wrong words each cost one of six misses. The guesser wins by guessing right; otherwise the author wins.
+
 ### Where you are (added in 1.4.0)
 
 A share of one person's current spot on the map. Migrations: `20261128120000_location_shares.sql`, `20261128120100_location_share_workflows.sql`, `20261128120200_location_share_until_stopped.sql`, and `20261129120000_location_share_own_stop_and_map.sql`.
@@ -487,6 +507,17 @@ RPCs, all `security definer` and couple-checked:
 - `delete_location_note(p_note_id)`: only the author. Skips an unsent notification.
 
 The invitation type is `location_share`, behind `notification_preferences.location_enabled`. Its payload is `{ "type": "location_share" }` with no coordinates. If a timed share would already be over by the time quiet hours end, the invitation is not queued. An open-ended share can still be delivered after quiet hours. `purge_expired_location_shares` deletes only shares whose `ends_at` has passed.
+
+The Location page also works out, on the phone only, how far apart you are (your live spot, or this phone's position, against the partner's live spot or latest note), rough travel times, the halfway point, and the partner's local time from `profiles.timezone`. None of that is stored.
+
+### Song of the day and Listen together (as built, `20261205150000_song_of_the_day.sql`)
+
+`song_picks`: one YouTube song per person per day. `picked_on` is the picker's own date from `profiles.timezone` (UTC if unset). It stores `video_id` (11 YouTube id characters), `title` (1 to 150), an optional `channel` (up to 100), and an optional `note` (up to 140). There is a unique constraint on `(user_id, picked_on)`. Both partners can read the couple's picks. There are no direct writes, and the table is in the Realtime publication.
+
+- `share_song_of_the_day(p_video_id, p_title, p_channel, p_note)`: picks or replaces today's song. Only the first pick of the day notifies the partner, with type `music` and payload `{ "type": "music", "music_kind": "song" }`.
+- `invite_partner_to_listen(p_title)`: returns `sent`, `already_invited` (one per 10 minutes), `quiet_hours`, or `muted`. Payload `{ "type": "music", "music_kind": "listen" }`.
+- The `music` notification type is allowed by `notification_queue_type_check` and follows `notification_preferences.presence_enabled` (shown as "Pulses and songs").
+- Listening together uses the private Realtime channel `listen-together:<couple id>`, now accepted by `private.can_use_couple_channel`. Play, pause, seek, and song changes go over broadcast only and are never stored. Titles and channels come from YouTube's public oEmbed endpoint, so no API key is needed.
 
 ## 5. Key constraints
 
