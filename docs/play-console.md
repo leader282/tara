@@ -52,7 +52,7 @@ Tara is for adults in a relationship who both want to be here. You pair with an 
 
 - App icon: `store/icon-512.png`
 - Feature graphic: `store/feature-graphic-1024x500.png`
-- Phone screenshots: `store/screenshots/`
+- Phone screenshots: the five files in `store/screenshots/`, in number order
 
 ## Store settings
 

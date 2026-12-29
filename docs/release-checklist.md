@@ -32,6 +32,12 @@ Preview build (1.7.0, `versionCode` 11) with terms acceptance, report and block,
 change, built from `2eaab94` on `main`, CI green:
 https://expo.dev/accounts/leader282/projects/tara/builds/3dceb416-b4c2-4ae6-af01-332fde1f4690
 
+Checked on two emulators with that build: the sign-up checkbox, report with block, pairing refused
+while blocked, unblock, and play and pause shared by tapping the YouTube video itself. It found that
+"Today's ritual" could not load any library prompt whose id is an md5 hash (105 of 136). Fixed in
+`161fbed`, built here:
+https://expo.dev/accounts/leader282/projects/tara/builds/3d64d7ce-d7f7-45d6-bc6c-568aa63480e9
+
 After the first upload, and before a public release:
 
 - [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.
