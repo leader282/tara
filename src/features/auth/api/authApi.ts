@@ -19,6 +19,11 @@ export type SignUpResponse = AuthResponse & {
   requiresEmailConfirmation: boolean;
 };
 
+export type AuthRedirectResponse = AuthResponse & {
+  /** True when the link came from a password reset email. */
+  isPasswordRecovery: boolean;
+};
+
 const authCallbackPath = "auth/callback";
 const emailOtpTypes = new Set<string>([
   "signup",
@@ -110,7 +115,19 @@ export async function signOut(): Promise<void> {
   assertNoAuthError(error);
 }
 
-export async function completeAuthRedirect(url: string): Promise<AuthResponse> {
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: getAuthEmailRedirectTo(),
+  });
+  assertNoAuthError(error);
+}
+
+export async function updatePassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  assertNoAuthError(error);
+}
+
+export async function completeAuthRedirect(url: string): Promise<AuthRedirectResponse> {
   const params = getAuthCallbackParams(url);
   const errorDescription = params.get("error_description");
 
@@ -118,11 +135,13 @@ export async function completeAuthRedirect(url: string): Promise<AuthResponse> {
     throw new AuthActionError(errorDescription);
   }
 
+  const isPasswordRecovery = params.get("type") === "recovery";
+
   const code = params.get("code");
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     assertNoAuthError(error);
-    return toAuthResponse(data.session, data.session?.user ?? null);
+    return { ...toAuthResponse(data.session, data.session?.user ?? null), isPasswordRecovery };
   }
 
   const tokenHash = params.get("token_hash");
@@ -133,7 +152,7 @@ export async function completeAuthRedirect(url: string): Promise<AuthResponse> {
       type,
     });
     assertNoAuthError(error);
-    return toAuthResponse(data.session, data.user);
+    return { ...toAuthResponse(data.session, data.user), isPasswordRecovery };
   }
 
   const accessToken = params.get("access_token");
@@ -144,10 +163,10 @@ export async function completeAuthRedirect(url: string): Promise<AuthResponse> {
       refresh_token: refreshToken,
     });
     assertNoAuthError(error);
-    return toAuthResponse(data.session, data.user);
+    return { ...toAuthResponse(data.session, data.user), isPasswordRecovery };
   }
 
-  throw new AuthActionError("Confirmation link is missing auth details.");
+  throw new AuthActionError("Email link is missing auth details.");
 }
 
 export async function getCurrentSession(): Promise<AuthResponse> {

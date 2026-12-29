@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "expo-router";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { StyleSheet, type TextInput, View } from "react-native";
+import { Pressable, StyleSheet, type TextInput, View } from "react-native";
 
-import { Button, InlineMessage } from "@/components/ui";
+import { AppText, Button, InlineMessage } from "@/components/ui";
 import { AuthFooterLink } from "@/features/auth/components/AuthFooterLink";
 import { AuthScreenLayout } from "@/features/auth/components/AuthScreenLayout";
 import { ControlledTextField } from "@/features/auth/components/ControlledTextField";
@@ -84,6 +85,13 @@ export function SignInScreen() {
           secureTextEntry
           textContentType="password"
         />
+        <Link asChild href="/(auth)/forgot-password">
+          <Pressable accessibilityRole="link" hitSlop={10} style={styles.forgot}>
+            <AppText color="primaryStrong" variant="label">
+              Forgot password?
+            </AppText>
+          </Pressable>
+        </Link>
       </View>
 
       {submitError ? <InlineMessage message={submitError} tone="danger" /> : null}
@@ -101,5 +109,8 @@ export function SignInScreen() {
 const styles = StyleSheet.create({
   fields: {
     gap: spacing.lg,
+  },
+  forgot: {
+    alignSelf: "flex-end",
   },
 });

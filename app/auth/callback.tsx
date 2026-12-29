@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { GateErrorScreen, GateLoadingScreen } from "@/components/ui";
 import { completeAuthRedirect } from "@/features/auth/api/authApi";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 
-const confirmationErrorMessage =
-  "We couldn't confirm your email from this link. Open the latest confirmation email or sign in again.";
+const linkErrorMessage =
+  "This link didn't work. It may have expired or already been used. Open the latest email from Tara, or ask for a new one.";
 
 export default function AuthCallbackScreen() {
   const linkingUrl = Linking.useLinkingURL();
+  const { isAuthenticated } = useAuth();
   const handledUrlRef = useRef<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -26,13 +28,13 @@ export default function AuthCallbackScreen() {
       handledUrlRef.current = callbackUrl;
 
       try {
-        await completeAuthRedirect(callbackUrl);
+        const { isPasswordRecovery } = await completeAuthRedirect(callbackUrl);
         if (isMounted) {
-          router.replace("/");
+          router.replace(isPasswordRecovery ? "/auth/reset-password" : "/");
         }
       } catch {
         if (isMounted) {
-          setErrorMessage(confirmationErrorMessage);
+          setErrorMessage(linkErrorMessage);
         }
       }
     };
@@ -48,12 +50,13 @@ export default function AuthCallbackScreen() {
     return (
       <GateErrorScreen
         message={errorMessage}
-        onRetry={() => router.replace("/(auth)/sign-in")}
-        retryLabel="Back to sign in"
-        title="Email confirmation failed"
+        // "/" sends a signed-out user to sign-in. The sign-in route itself is closed to a signed-in one.
+        onRetry={() => router.replace("/")}
+        retryLabel={isAuthenticated ? "Back to Tara" : "Back to sign in"}
+        title="That link didn't work"
       />
     );
   }
 
-  return <GateLoadingScreen label="Confirming your email..." />;
+  return <GateLoadingScreen label="Opening your link..." />;
 }

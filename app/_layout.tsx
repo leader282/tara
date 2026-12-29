@@ -59,6 +59,8 @@ function RootNavigator() {
     >
       <Stack.Screen name="index" />
       <Stack.Screen name="auth/callback" />
+      {/* Unguarded: the reset link signs the user in just before this opens. */}
+      <Stack.Screen name="auth/reset-password" />
       <Stack.Protected guard={!isInitializing && !isAuthenticated}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>

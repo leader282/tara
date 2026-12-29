@@ -1,6 +1,6 @@
 # Google Play: what to enter
 
-Answers for Play Console, based on what Tara does in 1.7.0 (`versionCode` 11). Play's wording and
+Answers for Play Console, based on what Tara does in 1.7.0 (`versionCode` 12). Play's wording and
 menu names change, so match by meaning. If a question isn't covered here, don't guess: check it first.
 
 ## Store listing (Grow users → Store presence → Main store listing)

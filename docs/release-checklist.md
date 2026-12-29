@@ -38,6 +38,15 @@ while blocked, unblock, and play and pause shared by tapping the YouTube video i
 `161fbed`, built here:
 https://expo.dev/accounts/leader282/projects/tara/builds/3d64d7ce-d7f7-45d6-bc6c-568aa63480e9
 
+Closed testing production `.aab` (1.7.0, `versionCode` 11), built from `64d5063` on `main`, CI green:
+https://expo.dev/accounts/leader282/projects/tara/builds/3d42941b-108f-47a5-b153-06be652fc9db
+
+`versionCode` 12 adds "Forgot password?" and fixes the dead-end button on a failed email link. Upload
+a build of 12 to closed testing, not 11. Checked on an emulator against local Supabase.
+
+- [ ] Set up custom SMTP in Supabase. The built-in mailer only reaches project team members.
+- [ ] On a phone with the preview build: sign up with an outside address, then reset its password.
+
 After the first upload, and before a public release:
 
 - [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.

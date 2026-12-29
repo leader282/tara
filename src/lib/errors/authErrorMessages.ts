@@ -33,6 +33,17 @@ export function getAuthErrorMessage(error: AuthError | null): string {
     return "Password must be at least 8 characters.";
   }
 
+  if (
+    normalizedMessage.includes("rate limit") ||
+    normalizedMessage.includes("you can only request this")
+  ) {
+    return "Too many emails were requested. Please wait a little and try again.";
+  }
+
+  if (normalizedMessage.includes("different from the old password")) {
+    return "Choose a password that's different from your current one.";
+  }
+
   if (normalizedMessage.includes("signup is disabled")) {
     return "Sign up is currently unavailable. Please try again shortly.";
   }
