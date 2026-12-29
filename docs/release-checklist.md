@@ -43,6 +43,8 @@ https://expo.dev/accounts/leader282/projects/tara/builds/3d42941b-108f-47a5-b153
 
 `versionCode` 12 adds "Forgot password?" and fixes the dead-end button on a failed email link. Upload
 a build of 12 to closed testing, not 11. Checked on an emulator against local Supabase.
+Preview build, from `83232af` on `main`, CI green:
+https://expo.dev/accounts/leader282/projects/tara/builds/0d3c4cea-4e1d-4da3-b533-2ca985dd31b3
 
 - [ ] Set up custom SMTP in Supabase. The built-in mailer only reaches project team members.
 - [ ] On a phone with the preview build: sign up with an outside address, then reset its password.
