@@ -28,6 +28,10 @@ https://expo.dev/accounts/leader282/projects/tara/builds/6f768dbb-7394-49e4-8a9f
 - [x] Install from Play and confirm the map loads.
 - [ ] On the Play install, a notification arrives.
 
+Preview build (1.7.0, `versionCode` 11) with terms acceptance, report and block, and the YouTube tap
+change, built from `2eaab94` on `main`, CI green:
+https://expo.dev/accounts/leader282/projects/tara/builds/3dceb416-b4c2-4ae6-af01-332fde1f4690
+
 After the first upload, and before a public release:
 
 - [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.

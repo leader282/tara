@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ritualTemplateIdSchema } from "@/features/rituals/schemas";
 import {
   MAX_TIMELINE_PAGE_SIZE,
   TIMELINE_ITEM_TYPES,
@@ -29,7 +30,7 @@ export const presenceSentPayloadSchema = z.object({
 
 export const ritualCompletedPayloadSchema = z.object({
   couple_ritual_id: z.string().uuid().optional(),
-  ritual_template_id: z.string().uuid().optional(),
+  ritual_template_id: ritualTemplateIdSchema.optional(),
   scheduled_for: z.string().regex(DATE_ONLY_PATTERN, "Expected YYYY-MM-DD format.").optional(),
   category: z.string().optional(),
 });

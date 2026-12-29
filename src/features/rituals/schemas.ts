@@ -36,6 +36,9 @@ function isValidDateOnlyValue(value: string): boolean {
 }
 
 const uuidSchema = z.string().uuid("A valid ritual id is required.");
+// Library prompt ids are md5 hashes of a slug: UUID-shaped, but without the RFC version and
+// variant digits that `uuid()` requires.
+export const ritualTemplateIdSchema = z.guid();
 const optionalTrimmedStringSchema = z
   .string()
   .trim()
@@ -86,7 +89,7 @@ export const ritualHistoryLimitSchema = z
   .max(100, "Ritual history limit must be 100 or fewer.");
 
 export const ritualTemplateRowSchema = z.object({
-  id: z.string().uuid(),
+  id: ritualTemplateIdSchema,
   title: z.string().min(1),
   description: z.string().nullable(),
   category: z.string().transform((value) => normalizeRitualCategory(value)),
@@ -99,7 +102,7 @@ export const ritualTemplateRowSchema = z.object({
 export const coupleRitualRowSchema = z.object({
   id: z.string().uuid(),
   couple_id: z.string().uuid(),
-  ritual_template_id: z.string().uuid(),
+  ritual_template_id: ritualTemplateIdSchema,
   scheduled_for: ritualDaySchema,
   status: z.string(),
   created_at: z.string().min(1),
