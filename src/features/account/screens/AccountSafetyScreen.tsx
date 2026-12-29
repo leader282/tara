@@ -11,6 +11,7 @@ import { useActiveCoupleState } from "@/features/couple/hooks/useActiveCoupleSta
 import { DataExportRequestCard } from "@/features/account/components/DataExportRequestCard";
 import { DeleteAccountRequestCard } from "@/features/account/components/DeleteAccountRequestCard";
 import { UnpairConfirmationCard } from "@/features/account/components/UnpairConfirmationCard";
+import { ReportPartnerCard } from "@/features/account/components/ReportPartnerCard";
 
 export function AccountSafetyScreen() {
   const router = useRouter();
@@ -71,6 +72,11 @@ export function AccountSafetyScreen() {
           // Not "/": inside the settings group that resolves to the settings home.
           router.replace("/(invite)");
         }}
+      />
+
+      <ReportPartnerCard
+        onBlocked={() => router.replace("/(invite)")}
+        userId={user.id}
       />
 
       <DeleteAccountRequestCard

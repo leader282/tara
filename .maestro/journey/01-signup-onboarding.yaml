@@ -49,6 +49,8 @@ tags:
 - extendedWaitUntil:
     notVisible: "Passwords do not match."
     timeout: 5000
+- hideKeyboard
+- tapOn: "I'm 18 or older.*"
 - tapOn: "Create account"
 
 - extendedWaitUntil:

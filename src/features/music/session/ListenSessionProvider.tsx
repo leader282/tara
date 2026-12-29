@@ -31,7 +31,8 @@ import { colors, radii, spacing } from "@/theme/tokens";
  * shrinks into a small player in the corner, with play, pause, open and stop.
  *
  * YouTube only allows playback while its player is on screen, so it pauses on this phone when Tara
- * leaves the foreground, and never shrinks below YouTube's 200×200 minimum.
+ * leaves the foreground, and never shrinks below YouTube's 200×200 minimum. Nothing may cover it
+ * either, so a tap on the video reaches YouTube and Tara shares the play or pause that follows.
  */
 
 const HEARTBEAT_MS = 5_000;
@@ -40,6 +41,8 @@ const STUCK_AFTER_MS = 2_500;
 // The slide-in of the Listen together screen, so the player doesn't appear before it's in place.
 const SCREEN_TRANSITION_MS = 450;
 const KEEP_AWAKE_TAG = "tara-listen-together";
+// A play or pause this soon after a touch on the video was asked for by that touch.
+const TAP_WINDOW_MS = 2_000;
 
 const MINI_WIDTH = 200;
 const MINI_VIDEO_HEIGHT = 200;
@@ -118,6 +121,7 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
   const [playerStatus, setPlayerStatus] = useState<PlayerStatus>("loading");
   const [playerError, setPlayerError] = useState<number | null>(null);
   const [stuck, setStuck] = useState(false);
+  const touchedAtRef = useRef(0);
 
   const [slotWanted, setSlotWanted] = useState(false);
   const [slotReady, setSlotReady] = useState(false);
@@ -348,6 +352,18 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
     (status: PlayerStatus) => {
       setPlayerStatus(status);
       const state = currentRef.current;
+      if (
+        (status === "playing" || status === "paused") &&
+        Date.now() - touchedAtRef.current < TAP_WINDOW_MS &&
+        isAppOnScreen()
+      ) {
+        touchedAtRef.current = 0;
+        const playing = status === "playing";
+        if (playing !== Boolean(state?.playing)) {
+          act({ playing });
+        }
+        return;
+      }
       if (status === "ended" && state?.playing) {
         remember({ ...state, playing: false, position: 0, at: Date.now() });
         return;
@@ -357,8 +373,12 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
         playerRef.current?.pause();
       }
     },
-    [remember]
+    [act, remember]
   );
+
+  const handleTouch = useCallback(() => {
+    touchedAtRef.current = Date.now();
+  }, []);
 
   const handleTime = useCallback((time: number, duration: number) => {
     timeRef.current = time;
@@ -450,24 +470,23 @@ export function ListenSessionProvider({ coupleId, children }: ProviderProps) {
         {children}
         {song ? (
           <View collapsable={false} onLayout={measureRoot} pointerEvents="box-none" ref={rootRef} style={StyleSheet.absoluteFill}>
-            <View pointerEvents="none" style={[styles.playerBox, playerBoxStyle]}>
+            <View
+              // Invisible while the screen slides in, so it shouldn't take touches then.
+              pointerEvents={!inSlot && slotWanted ? "none" : "auto"}
+              style={[styles.playerBox, playerBoxStyle]}
+            >
               <YouTubePlayer
                 initialVideoId={song.videoId}
                 onError={setPlayerError}
                 onReady={handleReady}
                 onStatus={handleStatus}
                 onTime={handleTime}
+                onTouch={handleTouch}
                 ref={playerRef}
               />
             </View>
             {showMini ? (
               <View style={[styles.mini, { bottom: miniBottom }]}>
-                <Pressable
-                  accessibilityLabel="Open Listen together"
-                  accessibilityRole="button"
-                  onPress={() => router.push("/(couple)/music/listen")}
-                  style={styles.miniVideoTap}
-                />
                 <View style={styles.miniBar}>
                   <Pressable
                     accessibilityLabel={shown?.playing ? "Pause for both of you" : "Play for both of you"}
@@ -567,10 +586,6 @@ const styles = StyleSheet.create({
   mini: {
     position: "absolute",
     right: spacing.md,
-    width: MINI_WIDTH,
-  },
-  miniVideoTap: {
-    height: MINI_VIDEO_HEIGHT,
     width: MINI_WIDTH,
   },
   miniBar: {

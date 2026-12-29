@@ -10,14 +10,21 @@ const mockPlayerMounts = { mounted: 0, unmounted: 0 };
 const mockBroadcast = jest.fn();
 const mockPlayer = { play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(), load: jest.fn() };
 let mockReady: (videoId: string) => void = () => undefined;
+let mockTouch: () => void = () => undefined;
+let mockStatus: (status: "playing" | "paused", seconds: number) => void = () => undefined;
 
 jest.mock("@/features/music/components/YouTubePlayer", () => {
   const { forwardRef, useEffect: useMockEffect, useImperativeHandle } = require("react") as typeof import("react");
   const { View } = require("react-native") as typeof import("react-native");
   return {
-    YouTubePlayer: forwardRef(function MockPlayer(props: { onReady: (videoId: string) => void }, ref) {
+    YouTubePlayer: forwardRef(function MockPlayer(
+      props: { onReady: (videoId: string) => void; onTouch: () => void; onStatus: typeof mockStatus },
+      ref
+    ) {
       useImperativeHandle(ref, () => mockPlayer);
       mockReady = props.onReady;
+      mockTouch = props.onTouch;
+      mockStatus = props.onStatus;
       useMockEffect(() => {
         mockPlayerMounts.mounted += 1;
         return () => {
@@ -146,5 +153,22 @@ describe("listen session", () => {
 
     moveTo("active");
     expect(mockPlayer.play).toHaveBeenCalled();
+  });
+
+  it("shares a pause made by tapping the video, but not one the player made itself", () => {
+    AppState.currentState = "active";
+    render(<Harness showScreen />);
+    act(() => mockReady("dQw4w9WgXcQ"));
+    fireEvent.press(screen.getByTestId("screen-play"));
+    mockBroadcast.mockClear();
+
+    act(() => mockStatus("paused", 1));
+    expect(mockBroadcast).not.toHaveBeenCalled();
+
+    act(() => {
+      mockTouch();
+      mockStatus("paused", 2);
+    });
+    expect(mockBroadcast).toHaveBeenCalledWith(expect.objectContaining({ playing: false }));
   });
 });

@@ -1,14 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { StyleSheet, type TextInput, View } from "react-native";
+import { Linking, Pressable, StyleSheet, type TextInput, View } from "react-native";
 
-import { Button, InlineMessage } from "@/components/ui";
+import { AppText, Button, InlineMessage, OptionCard } from "@/components/ui";
 import { AuthFooterLink } from "@/features/auth/components/AuthFooterLink";
 import { AuthScreenLayout } from "@/features/auth/components/AuthScreenLayout";
 import { ControlledTextField } from "@/features/auth/components/ControlledTextField";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { signUpSchema, type SignUpInput } from "@/features/auth/schemas";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "@/features/settings/privacyLinks";
 import { toAuthActionMessage } from "@/lib/errors/authErrorMessages";
 import { spacing } from "@/theme/tokens";
 
@@ -19,6 +20,7 @@ export function SignUpScreen() {
   const { signUp } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const passwordRef = useRef<TextInput>(null);
   const confirmPasswordRef = useRef<TextInput>(null);
 
@@ -108,7 +110,7 @@ export function SignUpScreen() {
           leftIcon="shield-checkmark-outline"
           name="confirmPassword"
           onSubmitEditing={() => {
-            if (formState.isValid) {
+            if (formState.isValid && acceptedTerms) {
               void onSubmit();
             }
           }}
@@ -120,12 +122,33 @@ export function SignUpScreen() {
         />
       </View>
 
+      <View style={styles.terms}>
+        <OptionCard
+          indicator="check"
+          label="I'm 18 or older and agree to the Terms and Privacy Policy"
+          onPress={() => setAcceptedTerms((current) => !current)}
+          selected={acceptedTerms}
+        />
+        <View style={styles.termsLinks}>
+          <Pressable accessibilityRole="link" hitSlop={10} onPress={() => void Linking.openURL(TERMS_URL)}>
+            <AppText color="primaryStrong" variant="label">
+              Read the terms
+            </AppText>
+          </Pressable>
+          <Pressable accessibilityRole="link" hitSlop={10} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}>
+            <AppText color="primaryStrong" variant="label">
+              Privacy policy
+            </AppText>
+          </Pressable>
+        </View>
+      </View>
+
       {notice ? <InlineMessage message={notice} title="Almost there" tone="success" /> : null}
 
       {submitError ? <InlineMessage message={submitError} tone="danger" /> : null}
 
       <Button
-        disabled={!formState.isValid || formState.isSubmitting}
+        disabled={!formState.isValid || !acceptedTerms || formState.isSubmitting}
         loading={formState.isSubmitting}
         onPress={onSubmit}
         title="Create account"
@@ -137,5 +160,13 @@ export function SignUpScreen() {
 const styles = StyleSheet.create({
   fields: {
     gap: spacing.lg,
+  },
+  terms: {
+    gap: spacing.md,
+  },
+  termsLinks: {
+    flexDirection: "row",
+    gap: spacing.xl,
+    justifyContent: "center",
   },
 });

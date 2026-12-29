@@ -24,15 +24,17 @@ Before the first Play upload:
 First production `.aab` (1.7.0, `versionCode` 10), built from `29dbe34` on `main`, CI green:
 https://expo.dev/accounts/leader282/projects/tara/builds/6f768dbb-7394-49e4-8a9f-c0cce3cfc0b8
 
-- [ ] Upload it to the Play internal testing track and add both partners as testers.
+- [x] Upload it to the Play internal testing track and add both partners as testers.
+- [x] Install from Play and confirm the map loads.
+- [ ] On the Play install, a notification arrives.
 
 After the first upload, and before a public release:
 
 - [ ] Add the Play app signing SHA-1 to the Maps API key restrictions.
 - [x] Block the unused `SYSTEM_ALERT_WINDOW` permission (`android.blockedPermissions`).
-- [ ] Remove the tap-blocking layer over the YouTube player and sync taps on the video.
-- [ ] Add a contact email and the third-party services to the privacy policy.
-- [ ] Add terms acceptance and a way to report or block a partner.
+- [x] Remove the tap-blocking layer over the YouTube player and sync taps on the video (`versionCode` 11).
+- [x] Add a contact email and the third-party services to the privacy policy.
+- [x] Add terms acceptance and a way to report or block a partner (`20261229120000_partner_safety`).
 - [ ] Complete the background location, precise location, and foreground service declarations.
 - [ ] Closed test with 12 testers opted in for 14 days, then apply for production access.
 

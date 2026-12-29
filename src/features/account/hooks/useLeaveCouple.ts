@@ -7,7 +7,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { toAccountActionMessage } from "@/lib/errors/accountErrorMessages";
 import { queryKeys } from "@/lib/query/queryKeys";
 
-async function clearCoupleScopedQueries(userId: string, queryClient: QueryClient) {
+export async function clearCoupleScopedQueries(userId: string, queryClient: QueryClient) {
   await Promise.all([
     queryClient.invalidateQueries({
       queryKey: queryKeys.couple.activeState(userId),

@@ -88,6 +88,8 @@ export async function signUpWithPassword({
   const { data, error } = await supabase.auth.signUp({
     email,
     options: {
+      // The sign-up screen only allows this call once the terms are ticked.
+      data: { terms_accepted_at: new Date().toISOString() },
       emailRedirectTo: getAuthEmailRedirectTo(),
     },
     password,

@@ -6,6 +6,8 @@ export type AccountErrorCode =
   | "no_active_couple"
   | "not_paired"
   | "request_already_pending"
+  | "no_partner_to_report"
+  | "too_many_reports"
   | "request_not_found"
   | "request_cannot_be_canceled"
   | "permission_denied"
@@ -20,6 +22,8 @@ const accountErrorMessages: Record<AccountErrorCode, string> = {
   request_not_found: "We couldn't find that request anymore. Please refresh and try again.",
   request_cannot_be_canceled: "This request can no longer be canceled.",
   permission_denied: "This account action isn't available from your account right now.",
+  no_partner_to_report: "There's no partner to report on this account yet.",
+  too_many_reports: "You've sent several reports today. To add more, email us from the address in the privacy policy.",
   network_error: "Connection looks unstable. Please try again in a moment.",
   unknown: "We couldn't complete this account action right now. Please try again.",
 };
@@ -60,6 +64,14 @@ function getAccountErrorCodeFromPostgrest(error: PostgrestError): AccountErrorCo
     ])
   ) {
     return "invalid_confirmation";
+  }
+
+  if (includesAny(searchableText, ["no partner to report"])) {
+    return "no_partner_to_report";
+  }
+
+  if (includesAny(searchableText, ["too many reports"])) {
+    return "too_many_reports";
   }
 
   if (includesAny(searchableText, ["no paired active couple", "not paired"])) {

@@ -17,3 +17,14 @@ export const DATA_EXPORT_REQUEST_STATUSES = [
   "failed",
   "canceled",
 ] as const;
+
+export const REPORT_DETAILS_MAX_LENGTH = 1000;
+
+export const REPORT_REASONS = [
+  { value: "harassment", label: "Harassment or bullying" },
+  { value: "inappropriate_content", label: "Something they shared" },
+  { value: "safety_concern", label: "I'm worried about my safety" },
+  { value: "other", label: "Something else" },
+] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number]["value"];

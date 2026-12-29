@@ -22,6 +22,7 @@ export const queryKeys = {
     all: ["account"] as const,
     deletionRequest: (userId: string) => ["account", "deletionRequest", userId] as const,
     dataExportRequests: (userId: string) => ["account", "dataExportRequests", userId] as const,
+    blocked: (userId: string) => ["account", "blocked", userId] as const,
   },
   couple: {
     all: ["couple"] as const,

@@ -9,6 +9,7 @@ import {
   leaveCurrentCoupleResultSchema,
   requestAccountDeletionInputSchema,
 } from "@/features/account/schemas";
+import type { ReportReason } from "@/features/account/constants";
 import type {
   AccountDeletionRequest,
   DataExportRequest,
@@ -214,6 +215,58 @@ export async function getCurrentDataExportRequests(
     throwIfSupabaseError(error);
 
     return (data ?? []).map((row) => dataExportRequestSchema.parse(row));
+  } catch (error) {
+    throw toAccountActionError(error);
+  }
+}
+
+export type BlockedAccount = {
+  blockedId: string;
+  name: string;
+};
+
+/** Reports the current or most recent partner. Returns true if they were also blocked. */
+export async function reportPartner(input: {
+  reason: ReportReason;
+  details: string;
+  block: boolean;
+}): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.rpc("report_partner", {
+      p_reason: input.reason,
+      p_details: input.details.trim() || undefined,
+      p_block: input.block,
+    });
+
+    throwIfSupabaseError(error);
+    return data === true;
+  } catch (error) {
+    throw toAccountActionError(error);
+  }
+}
+
+export async function getBlockedAccounts(): Promise<BlockedAccount[]> {
+  try {
+    const { data, error } = await supabase
+      .from("user_blocks")
+      .select("blocked_id, blocked_name")
+      .order("created_at", { ascending: false });
+
+    throwIfSupabaseError(error);
+    return (data ?? []).map((row) => ({ blockedId: row.blocked_id, name: row.blocked_name }));
+  } catch (error) {
+    throw toAccountActionError(error);
+  }
+}
+
+export async function unblockAccount(blockedId: string): Promise<void> {
+  try {
+    const { error } = await supabase
+      .from("user_blocks")
+      .delete()
+      .eq("blocked_id", accountUserIdSchema.parse(blockedId));
+
+    throwIfSupabaseError(error);
   } catch (error) {
     throw toAccountActionError(error);
   }

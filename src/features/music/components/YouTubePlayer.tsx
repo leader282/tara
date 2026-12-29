@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Linking, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
 import { z } from "zod";
@@ -24,6 +24,8 @@ type YouTubePlayerProps = {
   onStatus?: (status: PlayerStatus, seconds: number) => void;
   onTime?: (seconds: number, duration: number) => void;
   onError?: (code: number) => void;
+  /** Someone touched the video itself, so the next play or pause is theirs. */
+  onTouch?: () => void;
 };
 
 const messageSchema = z.discriminatedUnion("type", [
@@ -76,11 +78,11 @@ var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe
 }
 
 /**
- * The official YouTube IFrame player in a WebView, with its own controls hidden so every play,
- * pause and seek goes through Tara (and so through the partner's phone too).
+ * The official YouTube IFrame player in a WebView, with its own control bar hidden. Nothing is
+ * drawn over it, as YouTube requires, so a tap on the video reaches YouTube.
  */
 export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>(function YouTubePlayer(
-  { initialVideoId, style, onReady, onStatus, onTime, onError },
+  { initialVideoId, style, onReady, onStatus, onTime, onError, onTouch },
   ref
 ) {
   const webViewRef = useRef<WebView>(null);
@@ -122,20 +124,26 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
   };
 
   return (
-    <View style={[styles.frame, style]}>
+    <View onTouchStart={onTouch} style={[styles.frame, style]}>
       <WebView
         allowsInlineMediaPlayback
         javaScriptEnabled
         mediaPlaybackRequiresUserAction={false}
         onMessage={handleMessage}
+        // The title and logo lead to YouTube itself; keep the player here and open them outside.
+        onShouldStartLoadWithRequest={(request) => {
+          if (!/^https:\/\/((www|m)\.youtube\.com\/(watch|channel|@)|youtu\.be\/)/.test(request.url)) {
+            return true;
+          }
+          void Linking.openURL(request.url);
+          return false;
+        }}
         originWhitelist={["*"]}
         ref={webViewRef}
         scrollEnabled={false}
         source={{ html, baseUrl: PLAYER_ORIGIN }}
         style={styles.webView}
       />
-      {/* Taps go to Tara's controls, not YouTube's, so both phones stay in step. */}
-      <View style={StyleSheet.absoluteFill} />
     </View>
   );
 });

@@ -76,6 +76,10 @@ export function getInviteErrorMessage(error: PostgrestError | null): string {
     return ownInviteErrorMessage;
   }
 
+  if (includesAny(searchableText, ["cannot be paired"])) {
+    return invalidInviteErrorMessage;
+  }
+
   if (includesAny(searchableText, ["expired"])) {
     return expiredInviteErrorMessage;
   }

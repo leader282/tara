@@ -4,7 +4,7 @@ import { Linking } from "react-native";
 import { useGoBack } from "@/components/navigation/useGoBack";
 import { Button, Screen } from "@/components/ui";
 import { PrivacyExplanationCard } from "@/features/settings/components/PrivacyExplanationCard";
-import { DATA_DELETION_URL, PRIVACY_POLICY_URL } from "@/features/settings/privacyLinks";
+import { DATA_DELETION_URL, PRIVACY_POLICY_URL, TERMS_URL } from "@/features/settings/privacyLinks";
 
 export function PrivacyCenterScreen() {
   const router = useRouter();
@@ -61,6 +61,14 @@ export function PrivacyCenterScreen() {
           void Linking.openURL(PRIVACY_POLICY_URL);
         }}
         title="Read the privacy policy"
+        variant="outline"
+      />
+      <Button
+        icon="reader-outline"
+        onPress={() => {
+          void Linking.openURL(TERMS_URL);
+        }}
+        title="Read the terms"
         variant="outline"
       />
       <Button

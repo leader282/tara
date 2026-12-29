@@ -158,7 +158,7 @@ export function SettingsHomeScreen() {
             title="Privacy center"
           />
           <ListRow
-            description="Unpair, request data export, or request account deletion"
+            description="Report or block, unpair, export your data, or delete your account"
             icon="lock-closed-outline"
             iconTone="neutral"
             onPress={() => router.push("/(settings)/account")}

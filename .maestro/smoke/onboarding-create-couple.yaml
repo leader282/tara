@@ -31,6 +31,8 @@ env:
 - tapOn: "Confirm password"
 - inputText: ${E2E_PASSWORD}
 - runFlow: ../shared/hide-keyboard.yaml
+- hideKeyboard
+- tapOn: "I'm 18 or older.*"
 - tapOn: "Create account"
 
 - extendedWaitUntil:

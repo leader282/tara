@@ -48,6 +48,8 @@ tags:
 - tapOn: "Confirm password"
 - inputText: ${J_PASSWORD}
 - runFlow: ../shared/hide-keyboard.yaml
+- hideKeyboard
+- tapOn: "I'm 18 or older.*"
 - tapOn: "Create account"
 - extendedWaitUntil:
     visible: "An account with this email may already exist. Try signing in instead."
