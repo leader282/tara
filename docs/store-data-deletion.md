@@ -25,7 +25,7 @@ Still required before `eas submit`:
 
 ## Google Play Data safety answers
 
-Answer from what the app does today.
+The current answers are in [play-console.md](play-console.md). The table below is the earlier draft.
 
 | Question | Answer |
 | --- | --- |
