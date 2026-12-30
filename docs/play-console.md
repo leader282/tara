@@ -185,6 +185,10 @@ Record on a real phone, about 30 to 60 seconds:
 
 Keep notes on what testers tell you. The production application asks about it.
 
+Under **Testers → Feedback URL or email address**, enter the feedback form:
+`https://docs.google.com/forms/d/e/1FAIpQLScD0rad3D4KjRDE0EGxN1FHykX0Sovhy2lIu0pOnUI9PpF12w/viewform`.
+The tester page links to it too. Answers are in the form's **Responses** tab.
+
 Release notes:
 
 ```

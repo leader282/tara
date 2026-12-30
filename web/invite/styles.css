@@ -60,6 +60,10 @@ body {
   text-align: center;
 }
 
+.card.document a.button.secondary {
+  color: #b8524a;
+}
+
 .mark.centered {
   display: block;
   margin: 0 auto;
