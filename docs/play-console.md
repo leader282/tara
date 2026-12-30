@@ -176,7 +176,7 @@ Record on a real phone, about 30 to 60 seconds:
 ## Testing → Closed testing
 
 1. Create a closed track and choose countries. Under **Testers**, choose **Google Groups** and add
-   `tara-app-testers@googlegroups.com` (a group at groups.google.com that anyone on the web can
+   `tara-app-tester@googlegroups.com` (a group at groups.google.com that anyone on the web can
    join). People on an email list must join the group too. Anyone who opted into internal testing
    must opt out of it first. The link to share is `https://tara-invite.vercel.app/test`.
 2. Upload the newest production `.aab`.
