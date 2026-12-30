@@ -55,6 +55,16 @@ body {
   color: #b8524a;
 }
 
+.card.document a.button {
+  color: #fff8f5;
+  text-align: center;
+}
+
+.mark.centered {
+  display: block;
+  margin: 0 auto;
+}
+
 .mark {
   border-radius: 16px;
 }

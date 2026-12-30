@@ -87,7 +87,10 @@ device. No invite code or email confirmation is needed.
 ### Content rating (IARC questionnaire)
 
 - Category: the communication or social option
-- Violence, sexual content, profanity, drugs, gambling: **No** to all that ask about content the app ships
+- Violence, profanity, drugs, gambling: **No**
+- Sexual content: **No** to nudity, sexual activity and explicit material. **Yes** if asked about mild
+  suggestive or romantic references: the "Spicy" Heart to heart deck asks about kisses, attraction and
+  "a lazy morning in bed together"
 - Users can interact or exchange content: **Yes** (only with their one partner)
 - Shares the user's location with other users: **Yes**
 - Digital purchases: **No**
@@ -98,6 +101,11 @@ device. No invite code or email confirmation is needed.
 Play counts data as "shared" when it goes to a third party. Sending it to your partner is something
 the user asks for, and Supabase, Sentry, Google and Expo act as service providers, so answer
 **collected: yes, shared: no**.
+
+To fill the form by import, open **Data safety**, choose **Import from CSV** and pick
+`store/data-safety.csv`, which holds the answers below. It was filled in from this app's own **Export to
+CSV** file (Google's sample file is missing required questions). If the form gains questions, export
+again and fill that. Importing replaces earlier answers.
 
 - Data encrypted in transit: **Yes**
 - Account creation: **email and password**
@@ -167,12 +175,30 @@ Record on a real phone, about 30 to 60 seconds:
 
 ## Testing → Closed testing
 
-1. Create a closed track, add an email list with at least 12 testers, and choose countries.
+1. Create a closed track and choose countries. Under **Testers**, choose **Google Groups** and add
+   `tara-app-testers@googlegroups.com` (a group at groups.google.com that anyone on the web can
+   join). People on an email list must join the group too. Anyone who opted into internal testing
+   must opt out of it first. The link to share is `https://tara-invite.vercel.app/test`.
 2. Upload the newest production `.aab`.
 3. Send for review, then send testers the opt-in link. Each one must accept and install.
 4. Keep at least 12 opted in for 14 days in a row, then **Apply for production** on the Dashboard.
 
 Keep notes on what testers tell you. The production application asks about it.
+
+Release notes:
+
+```
+<en-US>
+First test release of Tara, a private space for two. Pair with an invite code, then try pulses, rituals, games, songs, capsules and live location sharing.
+</en-US>
+```
+
+Message for testers:
+
+```
+I made Tara, a private app for two 💜 Looking for Android testers (18+) for 14 days. Bring your partner or a friend:
+https://tara-invite.vercel.app/test
+```
 
 ## Reviewing reports
 
